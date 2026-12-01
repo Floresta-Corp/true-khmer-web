@@ -61,6 +61,8 @@ const AuthTwoFactorTotpVerifyRequest = AuthTwoFactorSessionRequest.and(z.object(
 const AuthLoginTwoFactorSessionRequest = z.object({ twoFactorToken: z.string().min(1) });
 const AuthLoginTwoFactorTotpVerifyRequest = AuthLoginTwoFactorSessionRequest.and(z.object({ code: z.string().min(6).max(6), trustDevice: z.boolean().optional() }));
 
+const AuthTwoFactorEmailSendResponse = z.object({ status: z.boolean(), expiresAt: z.string() });
+
 const AuthStatusResponse = z.object({ status: z.boolean() });
 const AuthTwoFactorEmailVerifyRequest = AuthTwoFactorSessionRequest.and(z.object({ code: z.string().min(6).max(6), trustDevice: z.boolean().optional() }));
 const AuthLoginTwoFactorEmailVerifyRequest = AuthLoginTwoFactorSessionRequest.and(z.object({ code: z.string().min(6).max(6), trustDevice: z.boolean().optional() }));
@@ -486,13 +488,13 @@ const PresignLaunchpadDocumentUploadResult = z.object({ uploadUrl: z.string(), m
 
 const PresignLaunchpadDocumentUploadResponse = z.object({ ok: z.literal(true), upload: PresignLaunchpadDocumentUploadResult });
 
-const CreateLaunchpadRequest = z.object({ name: z.string().min(1).max(120), description: z.string().nullish(), categoryId: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i), cityId: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i), deadline: z.string(), coverKey: z.string().min(1).max(255), role: z.array(z.object({ name: z.string().min(1).max(100), description: z.string().nullish(), capacity: z.number().int().gt(0).lte(1000).optional().default(1) })).min(1), materialDocumentKey: z.array(z.string().min(1).max(255)).min(1).max(5), materialDocumentName: z.array(z.string().min(1).max(255)).min(1).max(5), phoneNumber: z.string(), email: z.string().max(255).email(), telegramUsername: z.string().nullish() });
+const CreateLaunchpadRequest = z.object({ name: z.string().min(1).max(120), description: z.string().nullish(), categoryId: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i), cityId: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i), deadline: z.string(), coverKey: z.string().min(1).max(255), role: z.array(z.object({ name: z.string().min(1).max(100), description: z.string().nullish(), responsibilities: z.array(z.string()).max(20).nullish(), requirements: z.array(z.string()).max(20).nullish(), capacity: z.number().int().gt(0).lte(1000).optional().default(1) })).min(1), materialDocumentKey: z.array(z.string().min(1).max(255)).min(1).max(5), materialDocumentName: z.array(z.string().min(1).max(255)).min(1).max(5), phoneNumber: z.string(), email: z.string().max(255).email(), telegramUsername: z.string().nullish() });
 
 const CreateLaunchpadResponse = z.object({ ok: z.literal(true), launchpad: z.object({ id: z.string(), name: z.string(), description: z.string().nullable(), deadline: z.string().nullable(), status: z.enum(["DRAFT", "LIVE", "IN_PROGRESS", "COMPLETED", "CANCELED", "SUSPENDED"]), suspendedAt: z.string().nullable(), suspensionReason: z.string().nullable(), coverKey: z.string().nullable(), documentKeys: z.array(z.string()), documentNames: z.array(z.string()), phoneNumber: z.string().nullable(), email: z.string().nullable(), telegramUsername: z.string().nullable(), totalView: z.number(), createdBy: z.object({ id: z.string(), name: z.string(), avatarKey: z.string().nullable(), launchpadCount: z.number() }), createdAt: z.string(), category: z.object({ id: z.string(), name: z.string() }).optional(), city: z.object({ id: z.string(), name: z.string() }).optional(), roles: z.array(z.object({ id: z.string(), title: z.string(), description: z.string().nullable(), responsibilities: z.array(z.string()), requirements: z.array(z.string()), capacity: z.number(), viewerApplied: z.boolean() })) }) });
 
 const GetLaunchpadsResponse = z.object({ ok: z.literal(true), launchpads: z.array(z.object({ id: z.string(), name: z.string(), description: z.string().nullable(), deadline: z.string().nullable(), status: z.enum(["DRAFT", "LIVE", "IN_PROGRESS", "COMPLETED", "CANCELED", "SUSPENDED"]), suspendedAt: z.string().nullable(), suspensionReason: z.string().nullable(), coverKey: z.string().nullable(), documentKeys: z.array(z.string()), documentNames: z.array(z.string()), phoneNumber: z.string().nullable(), email: z.string().nullable(), telegramUsername: z.string().nullable(), createdBy: z.object({ id: z.string(), name: z.string(), avatarKey: z.string().nullable(), launchpadCount: z.number() }), createdAt: z.string(), category: z.object({ id: z.string(), name: z.string() }).optional(), city: z.object({ id: z.string(), name: z.string() }).optional(), totalRoles: z.number(), totalView: z.number(), isSaved: z.boolean() })), nextCursor: z.string().nullable() });
 
-const UpdateLaunchpadRoleRequest = z.object({ id: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i).optional(), name: z.string().min(1).max(100), description: z.string().nullish(), capacity: z.number().int().gt(0).lte(1000).optional().default(1) });
+const UpdateLaunchpadRoleRequest = z.object({ id: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i).optional(), name: z.string().min(1).max(100), description: z.string().nullish(), responsibilities: z.array(z.string()).max(20).nullish(), requirements: z.array(z.string()).max(20).nullish(), capacity: z.number().int().gt(0).lte(1000).optional().default(1) });
 
 const UpdateLaunchpadRequest = z.object({ name: z.string(), description: z.string().nullable(), categoryId: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i), cityId: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i), deadline: z.string(), coverKey: z.string().min(1).max(255), role: z.array(UpdateLaunchpadRoleRequest).min(1), materialDocumentKey: z.array(z.string().min(1).max(255)).min(1).max(5), materialDocumentName: z.array(z.string().min(1).max(255)).min(1).max(5), phoneNumber: z.string(), email: z.string().max(255).email(), telegramUsername: z.string().nullable() }).partial();
 
@@ -606,11 +608,13 @@ const ManagePostingSubmission = z.object({ submissionKey: z.string(), roles: z.a
 
 const ManagePostingApplicantPrivateNote = z.object({ id: z.string(), note: z.string(), createdBy: z.string(), updatedBy: z.string(), createdAt: z.string(), updatedAt: z.string() });
 
-const ManagePostingApplicant = z.object({ candidate: z.object({ id: z.string(), name: z.string(), email: z.string(), phoneNumber: z.string().nullable(), telegramUsername: z.string().nullable(), avatarKey: z.string().nullable() }), submissions: z.array(ManagePostingSubmission), submissionCount: z.number().int().gte(0), totalRoleApplied: z.number().int().gte(0), overallStatus: ManagePostingApplicantStatus, lastAppliedAt: z.string(), updatedAt: z.string(), contact: z.object({ email: z.string(), phoneNumber: z.string().nullable(), telegramUsername: z.string().nullable() }), privateNote: ManagePostingApplicantPrivateNote.nullable() });
+const ManagePostingApplicantNoteEntry = z.object({ id: z.string(), note: z.string(), createdAt: z.string(), author: z.object({ id: z.string(), name: z.string() }) });
+
+const ManagePostingApplicant = z.object({ candidate: z.object({ id: z.string(), name: z.string(), email: z.string(), phoneNumber: z.string().nullable(), telegramUsername: z.string().nullable(), avatarKey: z.string().nullable() }), submissions: z.array(ManagePostingSubmission), submissionCount: z.number().int().gte(0), totalRoleApplied: z.number().int().gte(0), overallStatus: ManagePostingApplicantStatus, lastAppliedAt: z.string(), updatedAt: z.string(), contact: z.object({ email: z.string(), phoneNumber: z.string().nullable(), telegramUsername: z.string().nullable() }), privateNote: ManagePostingApplicantPrivateNote.nullable(), privateNotes: z.array(ManagePostingApplicantNoteEntry) });
 
 const ManagePostingCandidateDetailResponse = z.object({ ok: z.literal(true), applicant: ManagePostingApplicant });
 
-const UpsertManagePostingCandidateNoteRequest = z.object({ note: z.string().max(5000) });
+const UpsertManagePostingCandidateNoteRequest = z.object({ note: z.string().min(1).max(5000) });
 
 const UpsertManagePostingCandidateNoteResponse = z.object({ ok: z.literal(true), applicant: ManagePostingApplicant });
 
@@ -665,7 +669,7 @@ const BlogPostAuthor = z.object({ id: z.string().uuid().nullable(), name: z.stri
 
 const BlogPostModeration = z.object({ submittedAt: z.string().nullable(), reviewedAt: z.string().nullable(), reviewedBy: z.string().uuid().nullable(), rejectionReason: z.string().nullable(), unpublishedAt: z.string().nullable(), unpublishedByAdminId: z.string().uuid().nullable(), unpublishedByUserId: z.string().uuid().nullable(), unpublishReason: z.enum(["AUTHOR_REQUEST", "POLICY_VIOLATION", "MODERATOR_DECISION", "OUTDATED_CONTENT"]).nullable(), unpublishNote: z.string().nullable() });
 
-const BlogPostSummaryResponse = z.object({ id: z.string().uuid(), title: z.string(), slug: z.string(), excerpt: z.string(), coverImageKey: z.string().nullable(), coverImageUrl: z.string().nullable(), coverImageAlt: z.string().nullable(), coverImageCaption: z.string().nullable(), authorName: z.string().nullable(), authorRole: z.string().nullable(), tags: z.array(z.string()), categoryId: z.string().uuid().nullable(), categoryName: z.string().nullish(), isFeatured: z.boolean(), commentCount: z.number().int().gte(0), status: z.enum(["DRAFT", "PENDING_REVIEW", "PUBLISHED", "REJECTED", "UNPUBLISHED"]), placement: z.enum(["HOME", "CONTACT", "NONE"]), publishedAt: z.string().nullable(), authorId: z.string().uuid().nullable(), author: BlogPostAuthor, moderation: BlogPostModeration, createdBy: z.string().uuid().nullable(), updatedBy: z.string().uuid().nullable(), createdAt: z.string(), updatedAt: z.string() });
+const BlogPostSummaryResponse = z.object({ id: z.string().uuid(), title: z.string(), slug: z.string(), excerpt: z.string(), coverImageKey: z.string().nullable(), coverImageUrl: z.string().nullable(), coverImageAlt: z.string().nullable(), coverImageCaption: z.string().nullable(), authorName: z.string().nullable(), authorRole: z.string().nullable(), tags: z.array(z.string()), categoryId: z.string().uuid().nullable(), categoryName: z.string().nullish(), isFeatured: z.boolean(), commentCount: z.number().int().gte(0), likeCount: z.number().int().gte(0), status: z.enum(["DRAFT", "PENDING_REVIEW", "PUBLISHED", "REJECTED", "UNPUBLISHED"]), placement: z.enum(["HOME", "CONTACT", "NONE"]), publishedAt: z.string().nullable(), authorId: z.string().uuid().nullable(), author: BlogPostAuthor, moderation: BlogPostModeration, createdBy: z.string().uuid().nullable(), updatedBy: z.string().uuid().nullable(), createdAt: z.string(), updatedAt: z.string() });
 
 const PaginationMeta = z.object({ page: z.number().int().gt(0), pageSize: z.number().int().gt(0), total: z.number().int().gte(0), totalPages: z.number().int().gte(0) });
 
@@ -675,7 +679,7 @@ const ListModerationBlogPostsResponse = z.object({ ok: z.boolean(), data: z.arra
 
 const BlogPostErrorResponse = z.object({ ok: z.literal(false), error: z.string() });
 
-const BlogPostResponse = z.object({ id: z.string().uuid(), title: z.string(), slug: z.string(), excerpt: z.string(), coverImageKey: z.string().nullable(), coverImageUrl: z.string().nullable(), coverImageAlt: z.string().nullable(), coverImageCaption: z.string().nullable(), authorName: z.string().nullable(), authorRole: z.string().nullable(), content: z.string(), tags: z.array(z.string()), categoryId: z.string().uuid().nullable(), categoryName: z.string().nullish(), isFeatured: z.boolean(), commentCount: z.number().int().gte(0), status: z.enum(["DRAFT", "PENDING_REVIEW", "PUBLISHED", "REJECTED", "UNPUBLISHED"]), placement: z.enum(["HOME", "CONTACT", "NONE"]), publishedAt: z.string().nullable(), authorId: z.string().uuid().nullable(), author: BlogPostAuthor, moderation: BlogPostModeration, createdBy: z.string().uuid().nullable(), updatedBy: z.string().uuid().nullable(), createdAt: z.string(), updatedAt: z.string() });
+const BlogPostResponse = z.object({ id: z.string().uuid(), title: z.string(), slug: z.string(), excerpt: z.string(), coverImageKey: z.string().nullable(), coverImageUrl: z.string().nullable(), coverImageAlt: z.string().nullable(), coverImageCaption: z.string().nullable(), authorName: z.string().nullable(), authorRole: z.string().nullable(), content: z.string(), tags: z.array(z.string()), categoryId: z.string().uuid().nullable(), categoryName: z.string().nullish(), isFeatured: z.boolean(), commentCount: z.number().int().gte(0), likeCount: z.number().int().gte(0), status: z.enum(["DRAFT", "PENDING_REVIEW", "PUBLISHED", "REJECTED", "UNPUBLISHED"]), placement: z.enum(["HOME", "CONTACT", "NONE"]), publishedAt: z.string().nullable(), authorId: z.string().uuid().nullable(), author: BlogPostAuthor, moderation: BlogPostModeration, createdBy: z.string().uuid().nullable(), updatedBy: z.string().uuid().nullable(), createdAt: z.string(), updatedAt: z.string() });
 
 const GetBlogPostResponse = z.object({ ok: z.boolean(), post: BlogPostResponse });
 
@@ -707,13 +711,15 @@ const UpdateBlogPostRequest = z.object({ title: z.string().max(255), slug: z.str
 
 const UnpublishMyBlogPostRequest = z.object({ note: z.string().max(500) }).partial();
 
-const PublicBlogPostListingItemResponse = z.object({ id: z.string().uuid(), title: z.string(), slug: z.string(), excerpt: z.string(), coverImageKey: z.string().nullable(), coverImageUrl: z.string().nullable(), coverImageAlt: z.string().nullable(), coverImageCaption: z.string().nullable(), authorName: z.string().nullable(), authorRole: z.string().nullable(), tags: z.array(z.string()), categoryId: z.string().uuid().nullable(), categoryName: z.string().nullish(), isFeatured: z.boolean(), commentCount: z.number().int().gte(0), status: z.enum(["DRAFT", "PENDING_REVIEW", "PUBLISHED", "REJECTED", "UNPUBLISHED"]), placement: z.enum(["HOME", "CONTACT", "NONE"]), publishedAt: z.string().nullable(), authorId: z.string().uuid().nullable(), author: BlogPostAuthor, createdAt: z.string(), updatedAt: z.string(), previewText: z.string() });
+const BlogPostLikeResponse = z.object({ ok: z.literal(true), liked: z.boolean(), likeCount: z.number().int().gte(0) });
+
+const PublicBlogPostListingItemResponse = z.object({ id: z.string().uuid(), title: z.string(), slug: z.string(), excerpt: z.string(), coverImageKey: z.string().nullable(), coverImageUrl: z.string().nullable(), coverImageAlt: z.string().nullable(), coverImageCaption: z.string().nullable(), authorName: z.string().nullable(), authorRole: z.string().nullable(), tags: z.array(z.string()), categoryId: z.string().uuid().nullable(), categoryName: z.string().nullish(), isFeatured: z.boolean(), commentCount: z.number().int().gte(0), likeCount: z.number().int().gte(0), status: z.enum(["DRAFT", "PENDING_REVIEW", "PUBLISHED", "REJECTED", "UNPUBLISHED"]), placement: z.enum(["HOME", "CONTACT", "NONE"]), publishedAt: z.string().nullable(), authorId: z.string().uuid().nullable(), author: BlogPostAuthor, createdAt: z.string(), updatedAt: z.string(), previewText: z.string() });
 
 const ListPublicBlogPostsResponse = z.object({ ok: z.boolean(), data: z.array(PublicBlogPostListingItemResponse), meta: PaginationMeta, featuredPost: PublicBlogPostListingItemResponse.nullable() });
 
-const PublicBlogPostResponse = z.object({ id: z.string().uuid(), title: z.string(), slug: z.string(), excerpt: z.string(), coverImageKey: z.string().nullable(), coverImageUrl: z.string().nullable(), coverImageAlt: z.string().nullable(), coverImageCaption: z.string().nullable(), authorName: z.string().nullable(), authorRole: z.string().nullable(), content: z.string(), tags: z.array(z.string()), categoryId: z.string().uuid().nullable(), categoryName: z.string().nullish(), isFeatured: z.boolean(), commentCount: z.number().int().gte(0), status: z.enum(["DRAFT", "PENDING_REVIEW", "PUBLISHED", "REJECTED", "UNPUBLISHED"]), placement: z.enum(["HOME", "CONTACT", "NONE"]), publishedAt: z.string().nullable(), authorId: z.string().uuid().nullable(), author: BlogPostAuthor, createdAt: z.string(), updatedAt: z.string() });
+const PublicBlogPostResponse = z.object({ id: z.string().uuid(), title: z.string(), slug: z.string(), excerpt: z.string(), coverImageKey: z.string().nullable(), coverImageUrl: z.string().nullable(), coverImageAlt: z.string().nullable(), coverImageCaption: z.string().nullable(), authorName: z.string().nullable(), authorRole: z.string().nullable(), content: z.string(), tags: z.array(z.string()), categoryId: z.string().uuid().nullable(), categoryName: z.string().nullish(), isFeatured: z.boolean(), commentCount: z.number().int().gte(0), likeCount: z.number().int().gte(0), status: z.enum(["DRAFT", "PENDING_REVIEW", "PUBLISHED", "REJECTED", "UNPUBLISHED"]), placement: z.enum(["HOME", "CONTACT", "NONE"]), publishedAt: z.string().nullable(), authorId: z.string().uuid().nullable(), author: BlogPostAuthor, createdAt: z.string(), updatedAt: z.string() });
 
-const GetPublicBlogPostResponse = z.object({ ok: z.boolean(), post: PublicBlogPostResponse, relatedPosts: z.array(PublicBlogPostListingItemResponse) });
+const GetPublicBlogPostResponse = z.object({ ok: z.boolean(), post: PublicBlogPostResponse.and(z.object({ viewerLiked: z.boolean() })), relatedPosts: z.array(PublicBlogPostListingItemResponse) });
 
 const RepliedBlogCommentResponse = z.object({ id: z.string(), body: z.string(), author: z.object({ id: z.string(), name: z.string(), avatarKey: z.string().nullable() }), replyCount: z.number(), createdAt: z.string(), updatedAt: z.string(), postId: z.string(), status: z.enum(["PUBLISHED", "SUSPENDED"]), suspendedAt: z.string().nullable(), suspensionReason: z.string().nullable(), replyTo: z.string().nullable() });
 const BlogCommentResponse = RepliedBlogCommentResponse.and(z.object({ repliedComments: z.array(RepliedBlogCommentResponse).nullable() }));
@@ -804,7 +810,7 @@ const GetLearnerCourseQuizResponse = z.object({ ok: z.literal(true), quiz: Learn
 
 const GradeCourseQuizAttemptRequest = z.object({ answers: z.array(z.object({ questionId: z.string().uuid(), optionId: z.string().uuid() })).max(100) });
 
-const GradeCourseQuizAttemptResponse = z.object({ ok: z.literal(true), result: z.object({ correctCount: z.number().int().gte(0), totalCount: z.number().int().gte(0), percent: z.number().int().gte(0).lte(100), passMark: z.number().int(), passed: z.boolean() }) });
+const GradeCourseQuizAttemptResponse = z.object({ ok: z.literal(true), result: z.object({ correctCount: z.number().int().gte(0), totalCount: z.number().int().gte(0), percent: z.number().int().gte(0).lte(100), passMark: z.number().int(), passed: z.boolean(), questions: z.array(z.object({ questionId: z.string(), correct: z.boolean() })) }) });
 
 const LessonLockedResponse = z.object({ ok: z.literal(false), error: z.string(), nextLessonId: z.string().uuid().nullable() });
 
@@ -898,7 +904,9 @@ const SsoUser = z.object({ id: z.string().uuid(), email: z.string(), emailVerifi
 
 const SsoUserResponse = z.object({ ok: z.literal(true), user: SsoUser });
 
-const postV1plumpievents_Body = z.object({ organizationId: z.string().uuid(), title: z.string().min(1).max(100), excerpt: z.string().min(1).max(200), eventCategories: z.array(z.string().uuid()), isOnline: z.boolean(), venueId: z.string().uuid().optional(), venueName: z.string().min(1).optional(), address: z.string().min(1).optional(), googleMapLink: z.string().max(500).url().optional(), eventDates: z.array(z.object({ startAt: z.string(), endAt: z.string() })).min(1), visibility: z.enum(["LISTED", "UNLISTED"]).optional().default("LISTED"), registrationMode: z.enum(["ANYONE", "REQUIRED_APPROVAL", "INVITED_GUESTS_ONLY"]).optional().default("ANYONE"), entryMode: z.enum(["TICKETED", "RSVP", "OPEN_ACCESS"]).optional().default("TICKETED") });
+const postV1plumpievents_Body = z.object({ organizationId: z.string().uuid(), title: z.string(), excerpt: z.string().min(1).max(200), eventCategories: z.array(z.string().uuid()), isOnline: z.boolean(), venueId: z.string().uuid().optional(), venueName: z.string().min(1).optional(), address: z.string().min(1).optional(), googleMapLink: z.string().max(500).url().optional(), eventDates: z.array(z.object({ startAt: z.string(), endAt: z.string() })).min(1), visibility: z.enum(["LISTED", "UNLISTED"]).optional().default("LISTED"), registrationMode: z.enum(["ANYONE", "REQUIRED_APPROVAL", "INVITED_GUESTS_ONLY"]).optional().default("ANYONE"), entryMode: z.enum(["TICKETED", "RSVP", "OPEN_ACCESS"]).optional().default("TICKETED") });
+
+const PlumpiEventCreator = z.object({ id: z.string().uuid(), name: z.string(), avatarKey: z.string().nullable(), profileVisibility: z.enum(["public", "members", "private"]) });
 
 const ContactCategory = z.enum(["support", "privacy", "partnerships", "moderation"]);
 
@@ -942,6 +950,7 @@ export const schemas = {
 	AuthTwoFactorTotpVerifyRequest,
 	AuthLoginTwoFactorSessionRequest,
 	AuthLoginTwoFactorTotpVerifyRequest,
+	AuthTwoFactorEmailSendResponse,
 	AuthStatusResponse,
 	AuthTwoFactorEmailVerifyRequest,
 	AuthLoginTwoFactorEmailVerifyRequest,
@@ -1218,6 +1227,7 @@ export const schemas = {
 	ManagePostingApplicationRole,
 	ManagePostingSubmission,
 	ManagePostingApplicantPrivateNote,
+	ManagePostingApplicantNoteEntry,
 	ManagePostingApplicant,
 	ManagePostingCandidateDetailResponse,
 	UpsertManagePostingCandidateNoteRequest,
@@ -1269,6 +1279,7 @@ export const schemas = {
 	PresignBlogImageUploadResponse,
 	UpdateBlogPostRequest,
 	UnpublishMyBlogPostRequest,
+	BlogPostLikeResponse,
 	PublicBlogPostListingItemResponse,
 	ListPublicBlogPostsResponse,
 	PublicBlogPostResponse,
@@ -1368,6 +1379,7 @@ export const schemas = {
 	SsoUser,
 	SsoUserResponse,
 	postV1plumpievents_Body,
+	PlumpiEventCreator,
 	ContactCategory,
 	SendContactMessageRequest,
 	SendContactMessageResponse,
@@ -4660,7 +4672,7 @@ const endpoints = makeApi([
 				schema: z.object({  }).partial()
 			},
 		],
-		response: z.object({ status: z.boolean() }),
+		response: AuthTwoFactorEmailSendResponse,
 		errors: [
 			{
 				status: 400,
@@ -5514,6 +5526,58 @@ const endpoints = makeApi([
 		]
 	},
 	{
+		method: "put",
+		path: "/v1/blog/posts/:id/like",
+		alias: "putV1blogpostsIdlike",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "id",
+				type: "Path",
+				schema: z.string().uuid()
+			},
+		],
+		response: BlogPostLikeResponse,
+		errors: [
+			{
+				status: 401,
+				description: `Unauthorized`,
+				schema: BlogPostErrorResponse
+			},
+			{
+				status: 404,
+				description: `Blog post not found or not published`,
+				schema: BlogPostErrorResponse
+			},
+		]
+	},
+	{
+		method: "delete",
+		path: "/v1/blog/posts/:id/like",
+		alias: "deleteV1blogpostsIdlike",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "id",
+				type: "Path",
+				schema: z.string().uuid()
+			},
+		],
+		response: BlogPostLikeResponse,
+		errors: [
+			{
+				status: 401,
+				description: `Unauthorized`,
+				schema: BlogPostErrorResponse
+			},
+			{
+				status: 404,
+				description: `Blog post not found or not published`,
+				schema: BlogPostErrorResponse
+			},
+		]
+	},
+	{
 		method: "post",
 		path: "/v1/blog/posts/:id/submit",
 		alias: "postV1blogpostsIdsubmit",
@@ -5677,6 +5741,11 @@ const endpoints = makeApi([
 			},
 			{
 				name: "categorySlug",
+				type: "Query",
+				schema: z.string().optional()
+			},
+			{
+				name: "search",
 				type: "Query",
 				schema: z.string().optional()
 			},
@@ -10008,7 +10077,7 @@ const endpoints = makeApi([
 				schema: z.string().min(1).max(255)
 			},
 		],
-		response: z.object({ ok: z.literal(true), organizer: z.record(z.string(), z.unknown().nullable()) }),
+		response: z.object({ ok: z.literal(true), organizer: z.record(z.string(), z.unknown().nullable()), creator: PlumpiEventCreator.nullable() }),
 		errors: [
 			{
 				status: 400,
@@ -10226,6 +10295,57 @@ const endpoints = makeApi([
 			{
 				status: 403,
 				description: `Plumpi operation is not allowed`,
+				schema: z.object({ ok: z.literal(false), error: z.string(), code: z.string().optional() })
+			},
+			{
+				status: 500,
+				description: `Internal server error`,
+				schema: z.object({ ok: z.literal(false), error: z.string(), code: z.string().optional() })
+			},
+			{
+				status: 502,
+				description: `Unsuccessful Plumpi response`,
+				schema: z.object({ ok: z.literal(false), error: z.string(), code: z.string().optional() })
+			},
+			{
+				status: 503,
+				description: `Plumpi integration is unavailable`,
+				schema: z.object({ ok: z.literal(false), error: z.string(), code: z.string().optional() })
+			},
+		]
+	},
+	{
+		method: "get",
+		path: "/v1/plumpi/myevents/:eventId",
+		alias: "getV1plumpimyeventsEventId",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "eventId",
+				type: "Path",
+				schema: z.string().uuid()
+			},
+		],
+		response: z.object({ ok: z.literal(true), event: z.record(z.string(), z.unknown().nullable()) }),
+		errors: [
+			{
+				status: 400,
+				description: `Invalid event id`,
+				schema: z.object({ ok: z.literal(false), error: z.string(), code: z.string().optional() })
+			},
+			{
+				status: 401,
+				description: `True Khmer authentication required`,
+				schema: z.object({ ok: z.literal(false), error: z.string(), code: z.string().optional() })
+			},
+			{
+				status: 403,
+				description: `Plumpi operation is not allowed`,
+				schema: z.object({ ok: z.literal(false), error: z.string(), code: z.string().optional() })
+			},
+			{
+				status: 404,
+				description: `Event not found`,
 				schema: z.object({ ok: z.literal(false), error: z.string(), code: z.string().optional() })
 			},
 			{
@@ -12135,7 +12255,7 @@ const endpoints = makeApi([
 			{
 				name: "body",
 				type: "Body",
-				schema: z.object({ note: z.string().max(5000) })
+				schema: z.object({ note: z.string().min(1).max(5000) })
 			},
 			{
 				name: "sourceType",
@@ -12415,6 +12535,7 @@ export type AuthTwoFactorSessionRequest = z.infer<typeof schemas.AuthTwoFactorSe
 export type AuthTwoFactorTotpVerifyRequest = z.infer<typeof schemas.AuthTwoFactorTotpVerifyRequest>;
 export type AuthLoginTwoFactorSessionRequest = z.infer<typeof schemas.AuthLoginTwoFactorSessionRequest>;
 export type AuthLoginTwoFactorTotpVerifyRequest = z.infer<typeof schemas.AuthLoginTwoFactorTotpVerifyRequest>;
+export type AuthTwoFactorEmailSendResponse = z.infer<typeof schemas.AuthTwoFactorEmailSendResponse>;
 export type AuthStatusResponse = z.infer<typeof schemas.AuthStatusResponse>;
 export type AuthTwoFactorEmailVerifyRequest = z.infer<typeof schemas.AuthTwoFactorEmailVerifyRequest>;
 export type AuthLoginTwoFactorEmailVerifyRequest = z.infer<typeof schemas.AuthLoginTwoFactorEmailVerifyRequest>;
@@ -12691,6 +12812,7 @@ export type ManagePostingApplicantStatus = z.infer<typeof schemas.ManagePostingA
 export type ManagePostingApplicationRole = z.infer<typeof schemas.ManagePostingApplicationRole>;
 export type ManagePostingSubmission = z.infer<typeof schemas.ManagePostingSubmission>;
 export type ManagePostingApplicantPrivateNote = z.infer<typeof schemas.ManagePostingApplicantPrivateNote>;
+export type ManagePostingApplicantNoteEntry = z.infer<typeof schemas.ManagePostingApplicantNoteEntry>;
 export type ManagePostingApplicant = z.infer<typeof schemas.ManagePostingApplicant>;
 export type ManagePostingCandidateDetailResponse = z.infer<typeof schemas.ManagePostingCandidateDetailResponse>;
 export type UpsertManagePostingCandidateNoteRequest = z.infer<typeof schemas.UpsertManagePostingCandidateNoteRequest>;
@@ -12742,6 +12864,7 @@ export type PresignBlogImageUploadRequest = z.infer<typeof schemas.PresignBlogIm
 export type PresignBlogImageUploadResponse = z.infer<typeof schemas.PresignBlogImageUploadResponse>;
 export type UpdateBlogPostRequest = z.infer<typeof schemas.UpdateBlogPostRequest>;
 export type UnpublishMyBlogPostRequest = z.infer<typeof schemas.UnpublishMyBlogPostRequest>;
+export type BlogPostLikeResponse = z.infer<typeof schemas.BlogPostLikeResponse>;
 export type PublicBlogPostListingItemResponse = z.infer<typeof schemas.PublicBlogPostListingItemResponse>;
 export type ListPublicBlogPostsResponse = z.infer<typeof schemas.ListPublicBlogPostsResponse>;
 export type PublicBlogPostResponse = z.infer<typeof schemas.PublicBlogPostResponse>;
@@ -12841,6 +12964,7 @@ export type SsoRedeemHandoffRequest = z.infer<typeof schemas.SsoRedeemHandoffReq
 export type SsoUser = z.infer<typeof schemas.SsoUser>;
 export type SsoUserResponse = z.infer<typeof schemas.SsoUserResponse>;
 export type postV1plumpievents_Body = z.infer<typeof schemas.postV1plumpievents_Body>;
+export type PlumpiEventCreator = z.infer<typeof schemas.PlumpiEventCreator>;
 export type ContactCategory = z.infer<typeof schemas.ContactCategory>;
 export type SendContactMessageRequest = z.infer<typeof schemas.SendContactMessageRequest>;
 export type SendContactMessageResponse = z.infer<typeof schemas.SendContactMessageResponse>;

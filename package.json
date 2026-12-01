@@ -19,8 +19,8 @@
     "lint:fix": "eslint . --fix",
     "lint:changed": "bun scripts/lint-changed.js",
     "fix:changed": "bun scripts/lint-changed.js --fix",
-    "api": "openapi-zod-client https://true-khmer-api-stage.bongit.net/docs/openapi.json -o ./app/types/api-client.ts && bun app/lib/fix-api-client.ts",
-    "api-local": "openapi-zod-client http://localhost:3000/docs/openapi.json -o ./app/types/api-client.ts && bun app/lib/fix-api-client.ts"
+    "api": "bunx openapi-zod-client@1.18.3 https://true-khmer-api-stage.bongit.net/docs/openapi.json -o ./app/types/api-client.ts && bun app/lib/fix-api-client.ts",
+    "api-local": "bunx openapi-zod-client@1.18.3 http://localhost:3000/docs/openapi.json -o ./app/types/api-client.ts && bun app/lib/fix-api-client.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.2.8",

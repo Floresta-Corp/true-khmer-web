@@ -194,7 +194,11 @@ function StatusSummary({
                   : isCompleted
                     ? "This application has been completed."
                     : closedBySystem
-                      ? "This application closed without a decision, for example because the opportunity ended. You can archive it."
+                      ? `This application closed without a decision, for example because the opportunity ended.${
+                          canArchive && !isArchived
+                            ? " You can archive it."
+                            : ""
+                        }`
                       : isWithdrawn
                         ? "This application has been withdrawn by you."
                         : isClosed
@@ -658,7 +662,7 @@ export default function MyApplicationDetailPage() {
               >
                 <CompletedNextStepsCard
                   sourceType={sourceType}
-                  pointsEarned={detail.pointsEarned ?? 0}
+                  pointsEarned={detail.pointsEarned}
                 />
               </motion.div>
             ) : null}
