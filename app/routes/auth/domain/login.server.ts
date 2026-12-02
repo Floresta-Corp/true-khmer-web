@@ -18,6 +18,7 @@ import {
   createUserSession,
 } from "~/lib/server/session.server";
 import { redirectIfAuthenticated } from "~/lib/server/route-guards.server";
+import { sendLoginEmailOtp } from "~/api/two-factor/two-factor.server";
 import { sanitizeRedirectPath } from "~/lib/redirects";
 import { destinationAfterAuth } from "./auth-flow.server";
 
@@ -74,6 +75,24 @@ export async function action({ request }: ActionFunctionArgs) {
   try {
     const auth = await loginUser(email, password, request);
     if (isTwoFactorRequiredResponse(auth)) {
+      // Email is the method the 2FA page opens on, so send its code now
+      // rather than making the user find a "send" button first.
+      const emailAvailable =
+        auth.twoFactorMethods.includes("email") ||
+        auth.twoFactorMethods.includes("otp");
+      let emailSent = false;
+      if (emailAvailable) {
+        try {
+          await sendLoginEmailOtp(request, {
+            twoFactorToken: auth.twoFactorToken,
+          });
+          emailSent = true;
+        } catch (error) {
+          // The 2FA page still offers "Send code", so sign-in can continue.
+          console.error("Failed to send login email code", error);
+        }
+      }
+
       return createPendingTwoFactorLogin(
         request,
         {
@@ -82,7 +101,7 @@ export async function action({ request }: ActionFunctionArgs) {
           expiresAt: new Date(Date.now() + auth.expiresIn * 1000).toISOString(),
           rememberMe,
         },
-        `/login/2fa?redirectTo=${encodeURIComponent(redirectTo)}`,
+        `/login/2fa?redirectTo=${encodeURIComponent(redirectTo)}${emailSent ? "&emailSent=1" : ""}`,
       );
     }
 
