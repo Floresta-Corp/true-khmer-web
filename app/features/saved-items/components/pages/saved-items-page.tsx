@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFetcher, useLoaderData, useSearchParams } from "react-router";
-import { motion, useReducedMotion } from "motion/react";
 import { Loader2 } from "lucide-react";
 import SavedItemsFilterBar from "../saved-items-filter-bar";
 import SavedItemsGrid from "../saved-items-gride";
@@ -11,7 +10,7 @@ import {
   type SavedItemCard,
   type SavedItemCounts,
 } from "~/features/saved-items/types";
-import { ForumPageLayout } from "~/features/forum/components/forum-page-layout";
+import WorkSpacePageLayout from "~/layout/workspace-page-layout";
 
 const VALID_FILTERS: FilterId[] = [
   "all",
@@ -32,7 +31,6 @@ function getFilterFromParams(searchParams: URLSearchParams): FilterId {
 }
 
 export default function SaveItemPage() {
-  const prefersReducedMotion = useReducedMotion();
   const loaderData = useLoaderData<typeof loader>() as SavedItemsLoaderData;
   const [searchParams, setSearchParams] = useSearchParams();
   const listFetcher = useFetcher<typeof loader>();
@@ -161,54 +159,40 @@ export default function SaveItemPage() {
   }, [unsaveFetcher.state, unsaveFetcher.data]);
 
   return (
-    <ForumPageLayout className="min-h-full lg:px-10">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: prefersReducedMotion ? 0 : 0.5,
-          ease: "easeOut",
-        }}
-      >
-        <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between lg:mb-16">
-          <div>
-            <h1 className="mb-2 text-4xl font-bold tracking-tight text-slate-950 lg:text-5xl">
-              Saved Items
-            </h1>
-            <p className="text-[15px] font-medium text-slate-500 sm:text-base">
-              Managing all your saved items across the platform ({counts.all}{" "}
-              total).
-            </p>
+    <WorkSpacePageLayout
+      title="Saved Items"
+      subtitle={`Managing all your saved items across the platform (${counts.all} total).`}
+    >
+      {/* Filters sit under the title, like the Workspace list pages; beside
+          it they squeezed the subtitle onto two lines. */}
+      <div className="mb-6">
+        <SavedItemsFilterBar
+          activeFilter={activeFilter}
+          onFilterChange={handleFilterChange}
+        />
+      </div>
+
+      <div className="min-w-0">
+        <SavedItemsGrid
+          activeFilter={activeFilter}
+          items={items}
+          removingIds={removingIds}
+          onUnsave={handleUnsave}
+          userId={loaderData.userId ?? undefined}
+          isLoading={
+            listFetcher.state !== "idle" &&
+            !lastFetchUrl.current.includes("cursor=")
+          }
+        />
+
+        {nextCursor && (
+          <div ref={sentinelRef} className="flex justify-center py-8">
+            {listFetcher.state === "loading" && (
+              <Loader2 className="size-6 animate-spin text-slate-400" />
+            )}
           </div>
-
-          <SavedItemsFilterBar
-            activeFilter={activeFilter}
-            onFilterChange={handleFilterChange}
-          />
-        </div>
-
-        <main className="min-w-0">
-          <SavedItemsGrid
-            activeFilter={activeFilter}
-            items={items}
-            removingIds={removingIds}
-            onUnsave={handleUnsave}
-            userId={loaderData.userId ?? undefined}
-            isLoading={
-              listFetcher.state !== "idle" &&
-              !lastFetchUrl.current.includes("cursor=")
-            }
-          />
-
-          {nextCursor && (
-            <div ref={sentinelRef} className="flex justify-center py-8">
-              {listFetcher.state === "loading" && (
-                <Loader2 className="size-6 animate-spin text-slate-400" />
-              )}
-            </div>
-          )}
-        </main>
-      </motion.div>
-    </ForumPageLayout>
+        )}
+      </div>
+    </WorkSpacePageLayout>
   );
 }

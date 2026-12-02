@@ -101,7 +101,7 @@ export default function MyEventsPage() {
         </Button>
       }
     >
-      <div className="-mt-5 mb-6">
+      <div className="mb-6">
         <MyEventsFilters
           filter={filter}
           searchInput={searchInput}

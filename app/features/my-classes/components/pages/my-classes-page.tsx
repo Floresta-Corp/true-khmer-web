@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLoaderData, useNavigation, useSearchParams } from "react-router";
-import { motion, useReducedMotion } from "motion/react";
 import { Search } from "lucide-react";
 import { Input } from "~/components/ui/input";
 import SpacePagination from "~/components/space-pagination";
+import WorkSpacePageLayout from "~/layout/workspace-page-layout";
 import { debounce } from "~/lib/utils";
 import type { loader } from "../../route/my-classes";
 import { MyClassTabSchema, type MyClassTab } from "~/features/my-classes/types";
@@ -26,7 +26,6 @@ export default function MyClassesPage() {
     useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigation = useNavigation();
-  const prefersReducedMotion = useReducedMotion();
 
   const [searchInput, setSearchInput] = useState(search);
 
@@ -81,23 +80,10 @@ export default function MyClassesPage() {
   const activeTab = MyClassTabSchema.catch("learning").parse(tab);
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-6 sm:px-8 sm:py-10">
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: prefersReducedMotion ? 0 : 0.28 }}
-        className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
-      >
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-[#1A1A2E] sm:text-3xl">
-            My classes
-          </h1>
-          <p className="text-sm text-[#8A94A6]">
-            Pick up where you left off, or look back at what you&apos;ve
-            finished.
-          </p>
-        </div>
-
+    <WorkSpacePageLayout
+      title="My Classes"
+      subtitle="Pick up where you left off, or look back at what you've finished."
+      action={
         <div className="relative w-full min-w-0 sm:w-64">
           <Search
             size={16}
@@ -112,9 +98,9 @@ export default function MyClassesPage() {
             onChange={(event) => onSearchChange(event.target.value)}
           />
         </div>
-      </motion.div>
-
-      <div className="mt-6">
+      }
+    >
+      <div>
         <MyClassesTabs
           active={activeTab}
           counts={counts}
@@ -149,7 +135,8 @@ export default function MyClassesPage() {
           )}
         </div>
 
-        {!isLoading && pagination.total > 0 && (
+        {/* Stays put while a page reloads so the list doesn't change height. */}
+        {pagination.total > 0 && (
           <div className="mt-4">
             <SpacePagination
               total={pagination.total}
@@ -169,6 +156,6 @@ export default function MyClassesPage() {
           />
         </div>
       )}
-    </div>
+    </WorkSpacePageLayout>
   );
 }

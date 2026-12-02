@@ -11,7 +11,7 @@ export default function ManagePostCardSkeleton() {
         <Skeleton className="h-6 w-20 rounded-full" />
       </div>
 
-      <Skeleton className="aspect-[2.15/1] w-full rounded-2xl" />
+      <Skeleton className="aspect-[2.55/1] w-full rounded-2xl" />
 
       <div className="flex flex-col gap-2">
         <Skeleton className="h-6 w-4/5" />
