@@ -70,6 +70,8 @@ interface SanitizedHtmlProps {
   extraAllowedTags?: string[];
   /** Extra per-tag attributes to allow on top of the base allow-list */
   extraAllowedAttributes?: Record<string, string[]>;
+  /** Extra per-tag inline styles to allow, e.g. `{ span: { color: [/^#[0-9a-f]{6}$/i] } }` */
+  extraAllowedStyles?: Record<string, Record<string, RegExp[]>>;
 }
 
 export function SanitizedHtml({
@@ -78,6 +80,7 @@ export function SanitizedHtml({
   as: Tag = "div",
   extraAllowedTags,
   extraAllowedAttributes,
+  extraAllowedStyles,
 }: SanitizedHtmlProps) {
   const allowedTags = extraAllowedTags
     ? [...BASE_ALLOWED_TAGS, ...extraAllowedTags]
@@ -90,7 +93,9 @@ export function SanitizedHtml({
   const clean = sanitize(html, {
     allowedTags,
     allowedAttributes,
-    allowedStyles: ALLOWED_INLINE_STYLES,
+    allowedStyles: extraAllowedStyles
+      ? mergeAllowedStyles(ALLOWED_INLINE_STYLES, extraAllowedStyles)
+      : ALLOWED_INLINE_STYLES,
     allowedSchemes: ["http", "https", "mailto"],
     transformTags: {
       a: sanitize.simpleTransform("a", {
@@ -106,6 +111,19 @@ export function SanitizedHtml({
       dangerouslySetInnerHTML={{ __html: clean }}
     />
   );
+}
+
+function mergeAllowedStyles(
+  base: sanitize.IOptions["allowedStyles"],
+  extra: Record<string, Record<string, RegExp[]>>,
+): sanitize.IOptions["allowedStyles"] {
+  const merged: Record<string, Record<string, RegExp[]>> = {
+    ...(base as Record<string, Record<string, RegExp[]>>),
+  };
+  for (const [tag, styles] of Object.entries(extra)) {
+    merged[tag] = { ...(merged[tag] ?? {}), ...styles };
+  }
+  return merged;
 }
 
 function mergeAllowedAttributes(

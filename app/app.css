@@ -489,6 +489,125 @@ body {
   text-underline-offset: 4px;
 }
 
+/* Highlight keeps dark text so it stays readable in dark mode. */
+.blog-tiptap mark,
+.blog-rich-text mark {
+  border-radius: 0.2em;
+  padding: 0 0.1em;
+  color: #111827 !important;
+}
+
+.blog-tiptap sup,
+.blog-tiptap sub,
+.blog-rich-text sup,
+.blog-rich-text sub {
+  line-height: 0;
+}
+
+.blog-tiptap pre code,
+.blog-rich-text pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+  font-size: 0.9em;
+}
+
+.blog-tiptap hr,
+.blog-rich-text hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid
+    color-mix(in oklab, var(--blog-content) 18%, transparent);
+}
+
+.blog-tiptap table,
+.blog-rich-text table {
+  margin: 1.5rem 0;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+/* Published tables scroll sideways on narrow screens instead of overflowing. */
+.blog-rich-text table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.blog-tiptap th,
+.blog-tiptap td,
+.blog-rich-text th,
+.blog-rich-text td {
+  border: 1px solid color-mix(in oklab, var(--blog-content) 16%, transparent);
+  padding: 0.5rem 0.75rem;
+  min-width: 6rem;
+  vertical-align: top;
+  text-align: left;
+}
+.blog-tiptap th,
+.blog-rich-text th {
+  background: color-mix(in oklab, var(--blog-primary) 8%, var(--blog-surface));
+  font-weight: 600;
+}
+.blog-tiptap .selectedCell {
+  background: color-mix(in oklab, var(--blog-primary) 16%, var(--blog-surface));
+}
+.blog-tiptap .tableWrapper {
+  overflow-x: auto;
+}
+
+.blog-tiptap ul[data-type="taskList"],
+.blog-rich-text ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.25rem;
+}
+.blog-tiptap li[data-type="taskItem"],
+.blog-rich-text li[data-type="taskItem"] {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+.blog-tiptap li[data-type="taskItem"] > div,
+.blog-rich-text li[data-type="taskItem"] > div {
+  flex: 1;
+  min-width: 0;
+}
+.blog-tiptap li[data-type="taskItem"] > label {
+  flex: none;
+  margin-top: 0.35em;
+}
+.blog-tiptap li[data-type="taskItem"] input[type="checkbox"] {
+  width: 1.05em;
+  height: 1.05em;
+  cursor: pointer;
+  accent-color: var(--blog-primary);
+}
+/* The sanitizer strips the checkbox input, so published posts draw the box
+   (and hide the empty span the input's label leaves behind). */
+.blog-rich-text li[data-type="taskItem"] > span:empty {
+  display: none;
+}
+.blog-rich-text li[data-type="taskItem"]::before {
+  content: "";
+  flex: none;
+  margin-top: 0.4em;
+  width: 1.05em;
+  height: 1.05em;
+  border: 2px solid color-mix(in oklab, var(--blog-content) 40%, transparent);
+  border-radius: 0.3em;
+}
+.blog-rich-text li[data-type="taskItem"][data-checked="true"]::before {
+  border-color: var(--blog-primary);
+  background: var(--blog-primary)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / 80% no-repeat;
+}
+.blog-tiptap li[data-type="taskItem"][data-checked="true"] > div,
+.blog-rich-text li[data-type="taskItem"][data-checked="true"] > div {
+  color: color-mix(in oklab, var(--blog-content) 55%, transparent);
+  text-decoration: line-through;
+}
+
 .blog-rich-text p:empty {
   display: block;
   min-height: 1.1em;

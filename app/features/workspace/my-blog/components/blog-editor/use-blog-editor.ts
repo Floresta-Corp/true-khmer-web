@@ -1,7 +1,13 @@
 import { Node as TiptapNode } from "@tiptap/core";
+import Highlight from "@tiptap/extension-highlight";
 import Link from "@tiptap/extension-link";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
 import Placeholder from "@tiptap/extension-placeholder";
+import Subscript from "@tiptap/extension-subscript";
+import Superscript from "@tiptap/extension-superscript";
+import { TableKit } from "@tiptap/extension-table";
 import TextAlign from "@tiptap/extension-text-align";
+import { Color, TextStyle } from "@tiptap/extension-text-style";
 import Typography from "@tiptap/extension-typography";
 import { useEditor, type Editor, type UseEditorOptions } from "@tiptap/react";
 import { clsx } from "clsx";
@@ -56,6 +62,14 @@ function getEditorOptions(
         heading: { levels: [...HEADING_LEVELS] },
       }),
       Typography,
+      TextStyle,
+      Color,
+      Highlight.configure({ multicolor: true }),
+      Subscript,
+      Superscript,
+      TaskList,
+      TaskItem.configure({ nested: true }),
+      TableKit.configure({ table: { resizable: false } }),
       TextAlign.configure({ types: ["heading", "paragraph", "blockquote"] }),
       Placeholder.configure({ placeholder: "Start writing..." }),
       Link.configure({
