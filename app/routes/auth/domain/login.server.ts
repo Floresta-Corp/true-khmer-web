@@ -22,6 +22,10 @@ import { sendLoginEmailOtp } from "~/api/two-factor/two-factor.server";
 import { sanitizeRedirectPath } from "~/lib/redirects";
 import { destinationAfterAuth } from "./auth-flow.server";
 
+// A stalled email service must not hold up sign-in: after this long the 2FA
+// page opens anyway and offers "Send code to my email".
+const AUTO_SEND_EMAIL_TIMEOUT_MS = 5000;
+
 export async function loader({ request }: LoaderFunctionArgs) {
   const authRedirect = await redirectIfAuthenticated(request);
   if (authRedirect) throw authRedirect;
@@ -83,12 +87,14 @@ export async function action({ request }: ActionFunctionArgs) {
       let emailSent = false;
       if (emailAvailable) {
         try {
-          await sendLoginEmailOtp(request, {
-            twoFactorToken: auth.twoFactorToken,
-          });
+          await sendLoginEmailOtp(
+            request,
+            { twoFactorToken: auth.twoFactorToken },
+            { signal: AbortSignal.timeout(AUTO_SEND_EMAIL_TIMEOUT_MS) },
+          );
           emailSent = true;
         } catch (error) {
-          // The 2FA page still offers "Send code", so sign-in can continue.
+          // Failed or timed out: the 2FA page still offers "Send code".
           console.error("Failed to send login email code", error);
         }
       }
@@ -100,8 +106,9 @@ export async function action({ request }: ActionFunctionArgs) {
           methods: auth.twoFactorMethods,
           expiresAt: new Date(Date.now() + auth.expiresIn * 1000).toISOString(),
           rememberMe,
+          emailSent,
         },
-        `/login/2fa?redirectTo=${encodeURIComponent(redirectTo)}${emailSent ? "&emailSent=1" : ""}`,
+        `/login/2fa?redirectTo=${encodeURIComponent(redirectTo)}`,
       );
     }
 

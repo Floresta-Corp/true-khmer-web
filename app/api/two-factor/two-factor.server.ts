@@ -153,6 +153,7 @@ async function publicTwoFactorRequest<T, K extends object>(
   request: Request,
   path: string,
   body: K,
+  options: { signal?: AbortSignal } = {},
 ) {
   const base = resolveApiBase(request);
   const headers = new Headers({
@@ -165,6 +166,7 @@ async function publicTwoFactorRequest<T, K extends object>(
     credentials: "include",
     headers,
     body: JSON.stringify(body),
+    signal: options.signal,
   });
 
   const payload = (await response.json().catch(() => ({}))) as {
@@ -256,11 +258,12 @@ export function disableEmailOtp(
 export function sendLoginEmailOtp(
   request: Request,
   body: AuthLoginTwoFactorSessionRequest,
+  options: { signal?: AbortSignal } = {},
 ) {
   return publicTwoFactorRequest<
     AuthStatusResponse,
     AuthLoginTwoFactorSessionRequest
-  >(request, "/auth/login/2fa/email/send", body);
+  >(request, "/auth/login/2fa/email/send", body, options);
 }
 
 export function verifyLoginEmailOtp(

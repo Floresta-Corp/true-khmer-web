@@ -36,7 +36,7 @@ export function meta() {
 }
 
 export default function LoginTwoFactorPage() {
-  const { methods, expiresAt } = useLoaderData<typeof loader>();
+  const { methods, expiresAt, emailSent } = useLoaderData<typeof loader>();
   const actionData = useActionData<LoginTwoFactorActionData>();
   const navigation = useNavigation();
   const [searchParams] = useSearchParams();
@@ -51,9 +51,6 @@ export default function LoginTwoFactorPage() {
   const isSubmitting = navigation.state === "submitting";
   const activeIntent = navigation.formData?.get("intent");
   const isSendingEmail = isSubmitting && activeIntent === "send-email";
-  // The login action sends the first email code; a resend reports a message.
-  const emailSent =
-    searchParams.get("emailSent") === "1" || Boolean(actionData?.message);
   const expiresAtLabel = useMemo(
     () =>
       new Intl.DateTimeFormat("en", {
