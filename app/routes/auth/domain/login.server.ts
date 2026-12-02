@@ -79,6 +79,11 @@ export async function action({ request }: ActionFunctionArgs) {
   try {
     const auth = await loginUser(email, password, request);
     if (isTwoFactorRequiredResponse(auth)) {
+      // Fix the deadline before the email send, which can take a few seconds,
+      // so the pending cookie never outlives the server's challenge token.
+      const expiresAt = new Date(
+        Date.now() + auth.expiresIn * 1000,
+      ).toISOString();
       // Email is the method the 2FA page opens on, so send its code now
       // rather than making the user find a "send" button first.
       const emailAvailable =
@@ -104,7 +109,7 @@ export async function action({ request }: ActionFunctionArgs) {
         {
           twoFactorToken: auth.twoFactorToken,
           methods: auth.twoFactorMethods,
-          expiresAt: new Date(Date.now() + auth.expiresIn * 1000).toISOString(),
+          expiresAt,
           rememberMe,
           emailSent,
         },
