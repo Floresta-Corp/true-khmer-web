@@ -1,34 +1,42 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Outlet, useLocation, useNavigationType } from "react-router";
 import AppSidebar, { type AppSidebarProps } from "~/components/app-sidebar";
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { TooltipProvider } from "~/components/ui/tooltip";
 
-/**
- * The content area scrolls itself, not the window, so the root
- * `<ScrollRestoration>` never touches it. Without this, a page opened from the
- * sidebar starts at the previous page's scroll offset. New pages start at the
- * top; back/forward returns to where that entry was left. Search-param changes
- * on the same page (filters, tabs) keep their position.
- */
+const insetScrollByEntry = new Map<string, number>();
+
 function useInsetScrollRestoration() {
   const location = useLocation();
   const navigationType = useNavigationType();
   const insetRef = useRef<HTMLElement | null>(null);
-  const positions = useRef(new Map<string, number>());
-  const previous = useRef({ key: location.key, pathname: location.pathname });
+  const entryKey = useRef(location.key);
+  // null until the first run, so a fresh mount counts as a new page.
+  const lastPathname = useRef<string | null>(null);
+
+  // Record offsets as the user scrolls, while the page is still on screen.
+  // Measuring at navigation time would read the incoming page instead, whose
+  // shorter content has already clamped scrollTop.
+  useEffect(() => {
+    const inset = insetRef.current;
+    if (!inset) return;
+    const record = () => {
+      insetScrollByEntry.set(entryKey.current, inset.scrollTop);
+    };
+    inset.addEventListener("scroll", record, { passive: true });
+    return () => inset.removeEventListener("scroll", record);
+  }, []);
 
   useLayoutEffect(() => {
     const inset = insetRef.current;
-    const prev = previous.current;
-    if (!inset || prev.key === location.key) return;
-
-    positions.current.set(prev.key, inset.scrollTop);
-    previous.current = { key: location.key, pathname: location.pathname };
+    if (!inset) return;
+    const previousPathname = lastPathname.current;
+    entryKey.current = location.key;
+    lastPathname.current = location.pathname;
 
     if (navigationType === "POP") {
-      inset.scrollTop = positions.current.get(location.key) ?? 0;
-    } else if (prev.pathname !== location.pathname) {
+      inset.scrollTop = insetScrollByEntry.get(location.key) ?? 0;
+    } else if (previousPathname !== location.pathname) {
       inset.scrollTop = 0;
     }
   }, [location.key, location.pathname, navigationType]);

@@ -143,6 +143,7 @@ export default function MyClassesPage() {
               totalPages={pagination.totalPages}
               pageSize={pageSize}
               itemLabel="courses"
+              disabled={isLoading}
             />
           </div>
         )}
