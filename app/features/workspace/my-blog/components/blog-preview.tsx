@@ -3,6 +3,7 @@ import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import {
   BLOG_CONTENT_EXTRA_ALLOWED_ATTRIBUTES,
+  BLOG_CONTENT_EXTRA_ALLOWED_STYLES,
   BLOG_CONTENT_EXTRA_ALLOWED_TAGS,
 } from "~/lib/blog-content-sanitize";
 import { AuthorAvatar } from "~/components/author-avatar";
@@ -138,6 +139,7 @@ export function BlogPreview({ draft }: { draft: BlogPreviewDraft | null }) {
                 className="blog-rich-text max-w-none"
                 extraAllowedTags={BLOG_CONTENT_EXTRA_ALLOWED_TAGS}
                 extraAllowedAttributes={BLOG_CONTENT_EXTRA_ALLOWED_ATTRIBUTES}
+                extraAllowedStyles={BLOG_CONTENT_EXTRA_ALLOWED_STYLES}
               />
             </article>
           </div>

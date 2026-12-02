@@ -5,18 +5,33 @@ import {
   AlignJustify,
   AlignLeft,
   AlignRight,
+  Baseline,
+  BetweenHorizontalEnd,
+  BetweenHorizontalStart,
+  BetweenVerticalEnd,
+  BetweenVerticalStart,
   Bold,
   Check,
   ChevronDown,
   Code,
+  Ellipsis,
   Image as ImageIcon,
   Italic,
   Link as LinkIcon,
   List,
   ListOrdered,
+  ListTodo,
+  Plus,
   Quote,
   Redo2,
+  RemoveFormatting,
+  SeparatorHorizontal,
+  SquareCode,
   Strikethrough,
+  Subscript as SubscriptIcon,
+  Superscript as SuperscriptIcon,
+  Table2,
+  Trash2,
   Underline as UnderlineIcon,
   Undo2,
 } from "lucide-react";
@@ -28,6 +43,33 @@ import type { BlogEditorState } from "./use-blog-editor";
 const HEADING_LEVELS = [1, 2, 3, 4, 5, 6] as const;
 const TEXT_ALIGN_OPTIONS = ["left", "center", "right", "justify"] as const;
 type TextAlignValue = (typeof TEXT_ALIGN_OPTIONS)[number];
+
+// Mid-tone colours that stay readable on both the light and dark page.
+const TEXT_COLORS = [
+  { label: "Gray", value: "#6b7280" },
+  { label: "Red", value: "#dc2626" },
+  { label: "Orange", value: "#ea580c" },
+  { label: "Green", value: "#16a34a" },
+  { label: "Blue", value: "#2563eb" },
+  { label: "Purple", value: "#7c3aed" },
+] as const;
+
+const HIGHLIGHT_COLORS = [
+  { label: "Yellow", value: "#fef08a" },
+  { label: "Green", value: "#bbf7d0" },
+  { label: "Blue", value: "#bfdbfe" },
+  { label: "Pink", value: "#fbcfe8" },
+] as const;
+
+type ToolbarMenu =
+  | "style"
+  | "align"
+  | "link"
+  | "image"
+  | "color"
+  | "format"
+  | "insert"
+  | "table";
 
 function normalizeLinkUrl(value: string) {
   const trimmed = value.trim();
@@ -124,6 +166,91 @@ function ToolbarDivider() {
   );
 }
 
+function ToolbarMenuButton({
+  menu,
+  openMenu,
+  setOpenMenu,
+  title,
+  active = false,
+  children,
+}: {
+  menu: ToolbarMenu;
+  openMenu: ToolbarMenu | null;
+  setOpenMenu: React.Dispatch<React.SetStateAction<ToolbarMenu | null>>;
+  title: string;
+  active?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <ToolbarButton
+      onClick={() => setOpenMenu((current) => (current === menu ? null : menu))}
+      active={active || openMenu === menu}
+      title={title}
+      className="gap-0.5"
+    >
+      {children}
+      <ChevronDown className="h-3 w-3" />
+    </ToolbarButton>
+  );
+}
+
+function ToolbarPanel({
+  children,
+  className = "w-52",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={clsx(
+        "absolute top-12 left-0 z-40 mt-1 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+function ColorSwatch({
+  label,
+  color,
+  active,
+  kind,
+  onClick,
+}: {
+  label: string;
+  color: string | null;
+  active: boolean;
+  kind: "text" | "highlight";
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      aria-pressed={active}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={onClick}
+      className={clsx(
+        "flex size-8 cursor-pointer items-center justify-center rounded-lg border text-sm font-semibold transition-colors",
+        active
+          ? "border-[var(--blog-primary)] ring-2 ring-[var(--blog-primary)]/25"
+          : "border-slate-200 hover:border-slate-400 dark:border-slate-700",
+      )}
+      style={
+        kind === "highlight" && color
+          ? { backgroundColor: color, color: "#111827" }
+          : { color: color ?? undefined }
+      }
+    >
+      {color ? "A" : <span className="text-xs text-slate-400">✕</span>}
+    </button>
+  );
+}
+
 function ToolbarMenuItem({
   label,
   onClick,
@@ -168,9 +295,10 @@ function BlogToolbarInner({
   editor: Editor;
   handleInsertImage: () => void;
 }) {
-  const [openMenu, setOpenMenu] = useState<
-    null | "style" | "align" | "link" | "image"
-  >(null);
+  const [openMenu, setOpenMenu] = useState<ToolbarMenu | null>(null);
+  const isInTable = editor.isActive("table");
+  const activeTextColor = String(editor.getAttributes("textStyle").color ?? "");
+  const activeHighlight = String(editor.getAttributes("highlight").color ?? "");
   const [linkText, setLinkText] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
   const [imageUrl, setImageUrl] = useState("");
@@ -331,7 +459,7 @@ function BlogToolbarInner({
       ref={toolbarRef}
       className="mx-auto flex max-w-[1180px] items-center overflow-visible px-4 text-slate-900 lg:px-6 dark:text-slate-100"
     >
-      <div className="flex w-full items-center justify-center">
+      <div className="flex w-full flex-wrap items-center justify-center gap-y-1">
         <div className="flex items-center gap-0.5 pr-1">
           <ToolbarButton
             onClick={() => editor.chain().focus().undo().run()}
@@ -438,6 +566,127 @@ function BlogToolbarInner({
           >
             <Code className="h-4 w-4" />
           </ToolbarButton>
+          <div className="relative">
+            <ToolbarMenuButton
+              menu="color"
+              openMenu={openMenu}
+              setOpenMenu={setOpenMenu}
+              title="Text colour and highlight"
+              active={Boolean(activeTextColor || activeHighlight)}
+            >
+              <Baseline
+                className="h-4 w-4"
+                style={activeTextColor ? { color: activeTextColor } : undefined}
+              />
+            </ToolbarMenuButton>
+            {openMenu === "color" ? (
+              <ToolbarPanel className="w-60 p-3">
+                <p className="mb-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Text colour
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  <ColorSwatch
+                    kind="text"
+                    label="Default colour"
+                    color={null}
+                    active={!activeTextColor}
+                    onClick={() => {
+                      editor.chain().focus().unsetColor().run();
+                      setOpenMenu(null);
+                    }}
+                  />
+                  {TEXT_COLORS.map((option) => (
+                    <ColorSwatch
+                      key={option.value}
+                      kind="text"
+                      label={option.label}
+                      color={option.value}
+                      active={activeTextColor === option.value}
+                      onClick={() => {
+                        editor.chain().focus().setColor(option.value).run();
+                        setOpenMenu(null);
+                      }}
+                    />
+                  ))}
+                </div>
+                <p className="mt-3 mb-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Highlight
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  <ColorSwatch
+                    kind="highlight"
+                    label="No highlight"
+                    color={null}
+                    active={!activeHighlight}
+                    onClick={() => {
+                      editor.chain().focus().unsetHighlight().run();
+                      setOpenMenu(null);
+                    }}
+                  />
+                  {HIGHLIGHT_COLORS.map((option) => (
+                    <ColorSwatch
+                      key={option.value}
+                      kind="highlight"
+                      label={`${option.label} highlight`}
+                      color={option.value}
+                      active={activeHighlight === option.value}
+                      onClick={() => {
+                        editor
+                          .chain()
+                          .focus()
+                          .setHighlight({ color: option.value })
+                          .run();
+                        setOpenMenu(null);
+                      }}
+                    />
+                  ))}
+                </div>
+              </ToolbarPanel>
+            ) : null}
+          </div>
+          <div className="relative">
+            <ToolbarMenuButton
+              menu="format"
+              openMenu={openMenu}
+              setOpenMenu={setOpenMenu}
+              title="More formatting"
+              active={
+                editor.isActive("superscript") || editor.isActive("subscript")
+              }
+            >
+              <Ellipsis className="h-4 w-4" />
+            </ToolbarMenuButton>
+            {openMenu === "format" ? (
+              <ToolbarPanel>
+                <ToolbarMenuItem
+                  label="Superscript"
+                  active={editor.isActive("superscript")}
+                  onClick={() => {
+                    editor.chain().focus().toggleSuperscript().run();
+                    setOpenMenu(null);
+                  }}
+                  leading={<SuperscriptIcon className="h-4 w-4" />}
+                />
+                <ToolbarMenuItem
+                  label="Subscript"
+                  active={editor.isActive("subscript")}
+                  onClick={() => {
+                    editor.chain().focus().toggleSubscript().run();
+                    setOpenMenu(null);
+                  }}
+                  leading={<SubscriptIcon className="h-4 w-4" />}
+                />
+                <ToolbarMenuItem
+                  label="Clear formatting"
+                  onClick={() => {
+                    editor.chain().focus().unsetAllMarks().clearNodes().run();
+                    setOpenMenu(null);
+                  }}
+                  leading={<RemoveFormatting className="h-4 w-4" />}
+                />
+              </ToolbarPanel>
+            ) : null}
+          </div>
         </div>
 
         <ToolbarDivider />
@@ -554,6 +803,124 @@ function BlogToolbarInner({
           >
             <ListOrdered className="h-4 w-4" />
           </ToolbarButton>
+          <ToolbarButton
+            onClick={() => editor.chain().focus().toggleTaskList().run()}
+            active={editor.isActive("taskList")}
+            title="Checklist"
+          >
+            <ListTodo className="h-4 w-4" />
+          </ToolbarButton>
+        </div>
+
+        <ToolbarDivider />
+
+        <div className="flex items-center gap-0.5">
+          <div className="relative">
+            <ToolbarMenuButton
+              menu="insert"
+              openMenu={openMenu}
+              setOpenMenu={setOpenMenu}
+              title="Insert"
+            >
+              <Plus className="h-4 w-4" />
+            </ToolbarMenuButton>
+            {openMenu === "insert" ? (
+              <ToolbarPanel>
+                <ToolbarMenuItem
+                  label="Divider"
+                  onClick={() => {
+                    editor.chain().focus().setHorizontalRule().run();
+                    setOpenMenu(null);
+                  }}
+                  leading={<SeparatorHorizontal className="h-4 w-4" />}
+                />
+                <ToolbarMenuItem
+                  label="Code block"
+                  active={editor.isActive("codeBlock")}
+                  onClick={() => {
+                    editor.chain().focus().toggleCodeBlock().run();
+                    setOpenMenu(null);
+                  }}
+                  leading={<SquareCode className="h-4 w-4" />}
+                />
+                <ToolbarMenuItem
+                  label="Table"
+                  onClick={() => {
+                    editor
+                      .chain()
+                      .focus()
+                      .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+                      .run();
+                    setOpenMenu(null);
+                  }}
+                  leading={<Table2 className="h-4 w-4" />}
+                />
+              </ToolbarPanel>
+            ) : null}
+          </div>
+          {isInTable ? (
+            <div className="relative">
+              <ToolbarMenuButton
+                menu="table"
+                openMenu={openMenu}
+                setOpenMenu={setOpenMenu}
+                title="Table options"
+                active
+              >
+                <Table2 className="h-4 w-4" />
+              </ToolbarMenuButton>
+              {openMenu === "table" ? (
+                <ToolbarPanel className="w-60">
+                  {(
+                    [
+                      [
+                        "Add row above",
+                        BetweenHorizontalStart,
+                        (c) => c.addRowBefore(),
+                      ],
+                      [
+                        "Add row below",
+                        BetweenHorizontalEnd,
+                        (c) => c.addRowAfter(),
+                      ],
+                      [
+                        "Add column left",
+                        BetweenVerticalStart,
+                        (c) => c.addColumnBefore(),
+                      ],
+                      [
+                        "Add column right",
+                        BetweenVerticalEnd,
+                        (c) => c.addColumnAfter(),
+                      ],
+                      ["Delete row", Trash2, (c) => c.deleteRow()],
+                      ["Delete column", Trash2, (c) => c.deleteColumn()],
+                      ["Toggle header row", Table2, (c) => c.toggleHeaderRow()],
+                      ["Delete table", Trash2, (c) => c.deleteTable()],
+                    ] as const satisfies ReadonlyArray<
+                      readonly [
+                        string,
+                        React.ComponentType<{ className?: string }>,
+                        (
+                          chain: ReturnType<Editor["chain"]>,
+                        ) => ReturnType<Editor["chain"]>,
+                      ]
+                    >
+                  ).map(([label, Icon, command]) => (
+                    <ToolbarMenuItem
+                      key={label}
+                      label={label}
+                      onClick={() => {
+                        command(editor.chain().focus()).run();
+                        setOpenMenu(null);
+                      }}
+                      leading={<Icon className="h-4 w-4" />}
+                    />
+                  ))}
+                </ToolbarPanel>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
         <ToolbarDivider />
