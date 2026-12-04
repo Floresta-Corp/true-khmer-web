@@ -119,7 +119,7 @@ export default function ManagePostingPage() {
       subtitle="Manage and monitor your volunteer opportunity postings."
       action={<CreateOpportunityDialog />}
     >
-      <div className="-mt-5 mb-5 max-w-none">
+      <div className="mb-6 max-w-none">
         <ManagePostFilters
           filter={filter}
           searchInput={searchInput}
@@ -144,10 +144,10 @@ export default function ManagePostingPage() {
             ))}
             {isLastPage && (
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 10 }}
-                transition={{ duration: 0.3 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.24 }}
               >
                 <CreateOpportunityDialog
                   trigger={

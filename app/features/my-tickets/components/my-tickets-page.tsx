@@ -9,6 +9,7 @@ import TicketModal from "./ticket-modal";
 import TicketLoadingModal from "./ticket-loading-modal";
 import MyTicketsSkeleton from "./my-tickets-skeleton";
 import SpacePagination from "~/components/space-pagination";
+import WorkSpacePageLayout from "~/layout/workspace-page-layout";
 
 export default function MyTicketsPage() {
   const { tab, tickets, pagination, counts } = useLoaderData<typeof loader>();
@@ -60,9 +61,12 @@ export default function MyTicketsPage() {
     setError(null);
   }
   return (
-    <main className="flex min-h-full bg-white px-4 py-8 sm:px-6 sm:py-10 lg:p-12">
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col">
-        <h1 className="mb-6 text-3xl font-medium">My Tickets</h1>
+    <WorkSpacePageLayout
+      title="My Tickets"
+      subtitle="Tickets for the events you've registered for."
+    >
+      {/* Ticket cards are light grey, so they sit on a white panel. */}
+      <div className="flex flex-1 flex-col rounded-2xl bg-white p-4 sm:p-6 lg:p-8">
         <nav
           aria-label="Ticket filters"
           className="flex gap-2 border-b border-gray-200 px-0 sm:gap-10 sm:px-5"
@@ -140,6 +144,6 @@ export default function MyTicketsPage() {
           <TicketModal key={eventId} data={detail} onClose={closeDetails} />
         )}
       </div>
-    </main>
+    </WorkSpacePageLayout>
   );
 }

@@ -51,11 +51,13 @@ export default function CourseManagePage() {
   };
 
   return (
+    // Same frame and single fade as WorkSpacePageLayout; the course header
+    // carries its own cover, stats and actions.
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: prefersReducedMotion ? 0 : 0.28 }}
-      className="mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8"
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className="mx-auto w-full max-w-7xl px-4 pt-4 pb-12 sm:px-6 sm:pt-8 md:pt-10 lg:px-8"
     >
       <CourseManageHeader
         course={course}

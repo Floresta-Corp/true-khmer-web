@@ -2,9 +2,8 @@ import {
   useSearchParams,
   type ShouldRevalidateFunctionArgs,
 } from "react-router";
-import { motion } from "motion/react";
 import BackToButton from "~/components/back-to-button";
-import { ForumPageLayout } from "~/features/forum/components/forum-page-layout";
+import WorkSpacePageLayout from "~/layout/workspace-page-layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { communityStandingLoader } from "../services/community-standing.loader";
 import { StandingPointsTab } from "../components/standing/standing-points-tab";
@@ -68,38 +67,19 @@ export default function CommunityStandingPage({
   };
 
   return (
-    <ForumPageLayout className="min-h-full bg-transparent">
-      <div className="flex flex-col gap-6 rounded-2xl bg-white p-4 sm:p-6 lg:mx-12 lg:p-8 dark:bg-slate-900">
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
-          className="space-y-4"
-        >
-          <BackToButton text="Back" to="/myspace" />
-          <div className="space-y-2">
-            <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-slate-900 sm:text-[40px] dark:text-white">
-              Community Standing
-            </h1>
-            <p className="text-base font-medium text-slate-500 sm:text-lg dark:text-slate-400">
-              Track your points, community ranking, and tier progress.
-            </p>
-          </div>
-        </motion.div>
-
+    <WorkSpacePageLayout
+      title="Community Standing"
+      subtitle="Track your points, community ranking, and tier progress."
+      leading={<BackToButton text="Back" to="/myspace" />}
+    >
+      <div className="flex flex-col gap-6 rounded-2xl bg-white p-4 sm:p-6 lg:p-8 dark:bg-slate-900">
         {tiers && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
-          >
-            <StandingSummary
-              totalPoints={tiers.totalPoints}
-              rank={leaderboard?.me.rank ?? null}
-              tiers={tiers.tiers}
-              currentTierId={tiers.currentTierId}
-            />
-          </motion.div>
+          <StandingSummary
+            totalPoints={tiers.totalPoints}
+            rank={leaderboard?.me.rank ?? null}
+            tiers={tiers.tiers}
+            currentTierId={tiers.currentTierId}
+          />
         )}
 
         <Tabs value={tab} onValueChange={handleTabChange}>
@@ -131,6 +111,6 @@ export default function CommunityStandingPage({
           </TabsContent>
         </Tabs>
       </div>
-    </ForumPageLayout>
+    </WorkSpacePageLayout>
   );
 }

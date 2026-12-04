@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import BackToButton from "~/components/back-to-button";
+import WorkSpacePageLayout from "~/layout/workspace-page-layout";
 import EditProfileCertificatesCard from "~/features/myspace/components/edit-profile-certificates-card";
 import VisibilitySettingCard, {
   VISIBILITY_OPTIONS,
@@ -598,43 +599,24 @@ export default function EditProfile() {
   };
 
   return (
-    <motion.div
-      className="min-h-full shrink-0 px-2 py-8 pb-28 sm:px-3 md:pb-16 lg:px-4"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-    >
-      <div className="mx-auto max-w-7xl space-y-8">
-        {/* Header Section */}
-        <motion.div
-          className="space-y-4"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <BackToButton text="Back to My Space" to="/myspace" />
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.1, duration: 0.5 }}
+    <WorkSpacePageLayout
+      title="Edit Profile"
+      subtitle="Update your personal information, photo, and privacy settings."
+      leading={<BackToButton text="Back to My Space" to="/myspace" />}
+      titleAdornment={
+        hasChanges ? (
+          <Badge
+            variant="outline"
+            className="border-amber-300 bg-amber-50 text-amber-700"
           >
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-4xl font-bold text-gray-900">Edit Profile</h1>
-              {hasChanges && (
-                <Badge
-                  variant="outline"
-                  className="border-amber-300 bg-amber-50 text-amber-700"
-                >
-                  Unsaved changes
-                </Badge>
-              )}
-            </div>
-            <p className="mt-2 text-base text-gray-600">
-              Update your personal information, photo, and privacy settings.
-            </p>
-          </motion.div>
-        </motion.div>
-
+            Unsaved changes
+          </Badge>
+        ) : null
+      }
+      // Room for the sticky save bar on small screens.
+      className="pb-16 md:pb-4"
+    >
+      <div className="space-y-8">
         <Form
           method="PATCH"
           noValidate
@@ -642,20 +624,20 @@ export default function EditProfile() {
         >
           <motion.div
             className="grid grid-cols-1 gap-8 lg:grid-cols-5"
-            initial={{ opacity: 0 }}
+            initial={false}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2, duration: 0.5 }}
           >
             {/* Left Column - Main Form */}
             <motion.div
               className="space-y-6 lg:col-span-3 lg:row-start-1"
-              initial={{ opacity: 0, x: -20 }}
+              initial={false}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3, duration: 0.5 }}
             >
               {/* Profile Picture Card */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.35, duration: 0.4 }}
               >
@@ -670,7 +652,7 @@ export default function EditProfile() {
                       )}
                     >
                       <motion.div
-                        initial={{ scale: 0.8, opacity: 0 }}
+                        initial={false}
                         animate={{ scale: 1, opacity: 1 }}
                         transition={{
                           type: "spring",
@@ -692,7 +674,7 @@ export default function EditProfile() {
                       </motion.div>
                       <motion.div
                         className="space-y-3"
-                        initial={{ opacity: 0, x: -10 }}
+                        initial={false}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: 0.4, duration: 0.3 }}
                       >
@@ -754,7 +736,7 @@ export default function EditProfile() {
                     <motion.div
                       className="grid grid-cols-1 gap-6 md:grid-cols-2"
                       variants={containerVariants}
-                      initial="hidden"
+                      initial={false}
                       animate="visible"
                     >
                       <motion.div className="space-y-2" variants={itemVariants}>
@@ -814,7 +796,7 @@ export default function EditProfile() {
                     <motion.div
                       className="grid grid-cols-1 gap-6 sm:grid-cols-2"
                       variants={containerVariants}
-                      initial="hidden"
+                      initial={false}
                       animate="visible"
                     >
                       <motion.div className="space-y-2" variants={itemVariants}>
@@ -883,7 +865,7 @@ export default function EditProfile() {
                     <motion.div
                       className="grid grid-cols-1 gap-6 sm:grid-cols-2"
                       variants={containerVariants}
-                      initial="hidden"
+                      initial={false}
                       animate="visible"
                     >
                       <motion.div variants={itemVariants}>
@@ -944,7 +926,7 @@ export default function EditProfile() {
                     <motion.div
                       className="grid grid-cols-2 gap-6"
                       variants={containerVariants}
-                      initial="hidden"
+                      initial={false}
                       animate="visible"
                     >
                       <motion.div
@@ -981,7 +963,7 @@ export default function EditProfile() {
 
                     <motion.div
                       className="space-y-2"
-                      initial={{ opacity: 0, y: 20 }}
+                      initial={false}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.55, duration: 0.4 }}
                     >
@@ -1019,7 +1001,7 @@ export default function EditProfile() {
 
               {/* Skills Section */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4, duration: 0.4 }}
               >
@@ -1173,14 +1155,14 @@ export default function EditProfile() {
                     )}
                     <motion.div
                       className="flex flex-wrap gap-2"
-                      initial={{ opacity: 0 }}
+                      initial={false}
                       animate={{ opacity: 1 }}
                       transition={{ delay: 0.45, staggerChildren: 0.05 }}
                     >
                       {skills.map((skill, index) => (
                         <motion.div
                           key={skill}
-                          initial={{ opacity: 0, scale: 0.8 }}
+                          initial={false}
                           animate={{ opacity: 1, scale: 1 }}
                           exit={{ opacity: 0, scale: 0.8 }}
                           transition={{
@@ -1214,7 +1196,7 @@ export default function EditProfile() {
 
               {/* Social Links Section */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.45, duration: 0.4 }}
               >
@@ -1226,7 +1208,7 @@ export default function EditProfile() {
                     <motion.div
                       className="grid grid-cols-1 gap-6 sm:grid-cols-2"
                       variants={containerVariants}
-                      initial="hidden"
+                      initial={false}
                       animate="visible"
                     >
                       <motion.div className="space-y-2" variants={itemVariants}>
@@ -1283,7 +1265,7 @@ export default function EditProfile() {
                     <motion.div
                       className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2"
                       variants={containerVariants}
-                      initial="hidden"
+                      initial={false}
                       animate="visible"
                     >
                       <motion.div className="space-y-2" variants={itemVariants}>
@@ -1343,7 +1325,7 @@ export default function EditProfile() {
 
               {/* Contact Details Section */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5, duration: 0.4 }}
               >
@@ -1355,7 +1337,7 @@ export default function EditProfile() {
                     <motion.div
                       className="grid grid-cols-1 gap-6 sm:grid-cols-2"
                       variants={containerVariants}
-                      initial="hidden"
+                      initial={false}
                       animate="visible"
                     >
                       <motion.div className="space-y-2" variants={itemVariants}>
@@ -1453,7 +1435,7 @@ export default function EditProfile() {
 
               {/* Certificates Card */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5, duration: 0.4 }}
               >
@@ -1467,12 +1449,12 @@ export default function EditProfile() {
             {/* Right Column - Profile Visibility */}
             <motion.div
               className="space-y-4 lg:sticky lg:top-8 lg:col-span-2 lg:col-start-4 lg:row-start-1 lg:self-start"
-              initial={{ opacity: 0, x: 20 }}
+              initial={false}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.35, duration: 0.5 }}
             >
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4, duration: 0.4 }}
               >
@@ -1491,7 +1473,7 @@ export default function EditProfile() {
                     </p>
                     <motion.div
                       className="space-y-5"
-                      initial={{ opacity: 0 }}
+                      initial={false}
                       animate={{ opacity: 1 }}
                       transition={{ delay: 0.45, duration: 0.4 }}
                     >
@@ -1526,7 +1508,7 @@ export default function EditProfile() {
                           return (
                             <motion.div
                               key={key}
-                              initial={{ opacity: 0, y: 10 }}
+                              initial={false}
                               animate={{ opacity: 1, y: 0 }}
                               transition={{ delay: 0.45, duration: 0.4 }}
                             >
@@ -1560,7 +1542,7 @@ export default function EditProfile() {
           {/* Action Buttons */}
           <motion.div
             className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-end"
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.55, duration: 0.4 }}
           >
@@ -1633,6 +1615,6 @@ export default function EditProfile() {
           </motion.div>
         </Form>
       </div>
-    </motion.div>
+    </WorkSpacePageLayout>
   );
 }

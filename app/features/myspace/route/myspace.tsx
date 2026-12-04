@@ -1,11 +1,13 @@
 import * as React from "react";
-import { motion } from "motion/react";
 import { myspaceLoader } from "../services/myspace.loader";
 import type { Route } from "./+types/myspace";
-import { PageHeader } from "../components/myspace-page-header";
+import {
+  getMySpaceHeaderCopy,
+  MySpaceHeaderActions,
+} from "../components/myspace-page-header";
 import { ProfileHeader } from "../components/myspace-profile-header";
 import { MyAchievementsCard } from "../components/myspace-my-achievements-card";
-import { ForumPageLayout } from "~/features/forum/components/forum-page-layout";
+import WorkSpacePageLayout from "~/layout/workspace-page-layout";
 import { useFetcher, useNavigate, useSearchParams } from "react-router";
 import MyspaceBioCard from "../components/myspace-bio-card";
 import { CommunityStandingCard } from "../components/myspace-community-standing-cards";
@@ -98,30 +100,19 @@ export default function MySpacePage({ loaderData }: Route.ComponentProps) {
 
   if (isPublicView) {
     return (
-      <ForumPageLayout className="min-h-full bg-transparent">
-        <motion.div
-          className="space-y-6 rounded-2xl border border-[#e1e7ef] bg-white p-4 sm:p-6 lg:mx-12 lg:p-8"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.3 }}
-        >
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-          >
-            <PageHeader
-              isPublicView={true}
-              onToggleView={handleToggleView}
-              profileId={userId}
-            />
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
-          >
+      <WorkSpacePageLayout
+        {...getMySpaceHeaderCopy(true)}
+        action={
+          <MySpaceHeaderActions
+            isPublicView
+            onToggleView={handleToggleView}
+            profileId={userId}
+          />
+        }
+      >
+        {/* A preview of the public profile page, so it keeps that page's card. */}
+        <div className="space-y-6 rounded-2xl border border-[#e1e7ef] bg-white p-4 sm:p-6 lg:p-8">
+          <div>
             <ProfileHeaderCard
               profileImage={me.profile.avatarKey ?? ""}
               profileName={displayName}
@@ -133,13 +124,9 @@ export default function MySpacePage({ loaderData }: Route.ComponentProps) {
               website={me.socialLinks?.website ?? ""}
               profileId={userId ?? undefined}
             />
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
-          >
+          <div>
             <Tabs
               defaultValue="about"
               onValueChange={(value) => {
@@ -283,33 +270,26 @@ export default function MySpacePage({ loaderData }: Route.ComponentProps) {
                 </div>
               </TabsContent>
             </Tabs>
-          </motion.div>
-        </motion.div>
-      </ForumPageLayout>
+          </div>
+        </div>
+      </WorkSpacePageLayout>
     );
   }
 
   return (
-    <ForumPageLayout className="bg-transparent">
-      <div className="grid grid-cols-1 items-start gap-6 rounded-2xl bg-white p-4 pb-24 sm:p-6 sm:pb-6 lg:mx-12 lg:grid-cols-12 lg:p-8">
+    <WorkSpacePageLayout
+      {...getMySpaceHeaderCopy(false)}
+      action={
+        <MySpaceHeaderActions
+          isPublicView={false}
+          onToggleView={handleToggleView}
+          profileId={userId}
+        />
+      }
+    >
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <div className="col-span-1 space-y-6 lg:col-span-12">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-          >
-            <PageHeader
-              isPublicView={isPublicView}
-              onToggleView={handleToggleView}
-              profileId={userId}
-            />
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
-          >
+          <div>
             <ProfileHeader
               displayName={displayName}
               avatarKey={me.profile.avatarKey}
@@ -325,30 +305,21 @@ export default function MySpacePage({ loaderData }: Route.ComponentProps) {
               tier={me.progress.tier.name}
               socialLinks={me.socialLinks}
             />
-          </motion.div>
+          </div>
         </div>
 
         <div className="col-span-1 lg:col-span-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
-          >
+          <div>
             <MyspaceBioCard
               bio={me.profile.bio || "No bio available."}
               skills={me.skills.map((skill) => skill.name)}
             />
-          </motion.div>
+          </div>
         </div>
 
         <aside className="col-span-1 lg:col-span-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-1 lg:grid-cols-1">
-            <motion.div
-              className="w-full min-w-0"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3, ease: "easeOut" }}
-            >
+            <div className="w-full min-w-0">
               <CommunityStandingCard
                 totalPoints={me.progress.totalPoints}
                 tier={me.progress.tier}
@@ -356,32 +327,22 @@ export default function MySpacePage({ loaderData }: Route.ComponentProps) {
                 nextTier={me.progress.nextTier}
                 pointsUntilNextTier={me.progress.pointsUntilNextTier}
               />
-            </motion.div>
+            </div>
 
-            <motion.div
-              className="w-full min-w-0"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.4, ease: "easeOut" }}
-            >
+            <div className="w-full min-w-0">
               <MyAchievementsCard badges={me.badges} />
-            </motion.div>
+            </div>
 
-            <motion.div
-              className="w-full min-w-0"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.5, ease: "easeOut" }}
-            >
+            <div className="w-full min-w-0">
               <ProfileCertificatesCard
                 certificates={certificates}
                 isOwner
                 recipientName={displayName}
               />
-            </motion.div>
+            </div>
           </div>
         </aside>
       </div>
-    </ForumPageLayout>
+    </WorkSpacePageLayout>
   );
 }

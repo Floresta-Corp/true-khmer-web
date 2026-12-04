@@ -134,7 +134,7 @@ export default function CourseListingPage() {
         </Button>
       }
     >
-      <div className="-mt-5 mb-5 max-w-none">
+      <div className="mb-6 max-w-none">
         <CourseListingFilters
           tab={tab}
           searchInput={searchInput}

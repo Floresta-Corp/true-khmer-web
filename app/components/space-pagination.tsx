@@ -7,6 +7,11 @@ type Props = {
   pageSize: number;
   /** Plural noun used in the "Showing x of y" line. */
   itemLabel?: string;
+  /**
+   * Holds the controls while the list is reloading, so a page click can't
+   * replace a navigation that is still in flight (e.g. a new search).
+   */
+  disabled?: boolean;
 };
 
 /**
@@ -20,6 +25,7 @@ export default function SpacePagination({
   totalPages: paginationTotalPages,
   pageSize,
   itemLabel = "items",
+  disabled = false,
 }: Props) {
   const [searchParams, setSearchParams] = useSearchParams();
   const totalPages = Math.max(
@@ -57,7 +63,7 @@ export default function SpacePagination({
             size="icon"
             className="h-8 w-8"
             onClick={() => goToPage(currentPage - 1)}
-            disabled={currentPage === 1}
+            disabled={disabled || currentPage === 1}
             aria-label="Previous page"
           >
             ‹
@@ -82,6 +88,7 @@ export default function SpacePagination({
                     : "h-8 w-8"
                 }
                 onClick={() => goToPage(page)}
+                disabled={disabled}
                 aria-label={`Page ${page}`}
                 aria-current={currentPage === page ? "page" : undefined}
               >
@@ -94,7 +101,7 @@ export default function SpacePagination({
             size="icon"
             className="h-8 w-8"
             onClick={() => goToPage(currentPage + 1)}
-            disabled={currentPage === totalPages}
+            disabled={disabled || currentPage === totalPages}
             aria-label="Next page"
           >
             ›

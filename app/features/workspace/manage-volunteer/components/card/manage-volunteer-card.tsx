@@ -46,14 +46,9 @@ export default function ManagePostCard({ posting, index = 0 }: Props) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 15 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{
-        type: "spring",
-        stiffness: 260,
-        damping: 20,
-        delay: index * 0.05,
-      }}
+      transition={{ duration: 0.24, delay: Math.min(index, 6) * 0.03 }}
       className="h-full"
     >
       <div

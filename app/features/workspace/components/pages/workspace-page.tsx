@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useLoaderData, useNavigation, useSearchParams } from "react-router";
+import {
+  useLoaderData,
+  useLocation,
+  useNavigation,
+  useSearchParams,
+} from "react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { MessageCircleQuestion, Search } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -149,8 +154,13 @@ export default function WorkSpacePage() {
   const hasActiveFilters =
     !!currentSearch || !!currentSortBy || !!currentCategory;
 
+  const location = useLocation();
+  // Only this page's own reloads (filters, sort) show the skeleton; leaving
+  // for another page must not blank the list while that page loads.
   const isLoading =
-    navigation.state === "loading" || navigation.state === "submitting";
+    navigation.state === "submitting" ||
+    (navigation.state === "loading" &&
+      navigation.location?.pathname === location.pathname);
 
   // Client-side search + sort for questions
   const myQuestions = questions.questions;

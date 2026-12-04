@@ -40,13 +40,9 @@ export default function WorkspaceQuestionItem({
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: 0.3,
-        delay: index * 0.07,
-        ease: [0.25, 0.1, 0.25, 1],
-      }}
+      transition={{ duration: 0.24, delay: Math.min(index, 6) * 0.03 }}
       onHoverStart={() => {
         setIsHovered(true);
       }}
