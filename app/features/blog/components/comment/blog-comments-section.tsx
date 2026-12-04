@@ -50,7 +50,7 @@ export default function BlogCommentsSection({
 
   return (
     <motion.section
-      className="mt-20 flex flex-col gap-6 border-t border-slate-200 pt-10 dark:border-white/10"
+      className="mt-14 flex flex-col gap-6 border-t border-slate-200 pt-8 dark:border-white/10"
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: 0.1, ease: [0.25, 0.1, 0.25, 1] }}
