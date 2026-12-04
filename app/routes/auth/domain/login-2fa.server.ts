@@ -1,4 +1,5 @@
 import {
+  data,
   redirect,
   type ActionFunctionArgs,
   type LoaderFunctionArgs,
@@ -13,6 +14,7 @@ import {
   createUserSession,
   destroyPendingTwoFactorLogin,
   getPendingTwoFactorLogin,
+  markPendingTwoFactorEmailSent,
 } from "~/lib/server/session.server";
 import { sanitizeRedirectPath } from "~/lib/redirects";
 import { destinationAfterAuth } from "./auth-flow.server";
@@ -40,6 +42,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
   return {
     methods: pendingLogin.methods,
     expiresAt: pendingLogin.expiresAt,
+    // Kept in the session so a later failed resend or wrong code doesn't
+    // send the page back to "Send code to my email".
+    emailSent: pendingLogin.emailSent === true,
   };
 }
 
@@ -65,7 +70,11 @@ export async function action({ request }: ActionFunctionArgs) {
       await sendLoginEmailOtp(request, {
         twoFactorToken: pendingLogin.twoFactorToken,
       });
-      return { message: "A new verification code was sent to your email." };
+      const setCookie = await markPendingTwoFactorEmailSent(request);
+      return data(
+        { message: "A new verification code was sent to your email." },
+        setCookie ? { headers: { "Set-Cookie": setCookie } } : undefined,
+      );
     } catch (error) {
       return {
         errors: {

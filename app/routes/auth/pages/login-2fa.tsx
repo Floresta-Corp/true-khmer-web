@@ -36,7 +36,7 @@ export function meta() {
 }
 
 export default function LoginTwoFactorPage() {
-  const { methods, expiresAt } = useLoaderData<typeof loader>();
+  const { methods, expiresAt, emailSent } = useLoaderData<typeof loader>();
   const actionData = useActionData<LoginTwoFactorActionData>();
   const navigation = useNavigation();
   const [searchParams] = useSearchParams();
@@ -50,6 +50,7 @@ export default function LoginTwoFactorPage() {
   const [trustDevice, setTrustDevice] = useState(false);
   const isSubmitting = navigation.state === "submitting";
   const activeIntent = navigation.formData?.get("intent");
+  const isSendingEmail = isSubmitting && activeIntent === "send-email";
   const expiresAtLabel = useMemo(
     () =>
       new Intl.DateTimeFormat("en", {
@@ -71,8 +72,8 @@ export default function LoginTwoFactorPage() {
       rightPanelContentClassName="items-stretch justify-stretch text-left"
       showRightPanelOverlay={false}
     >
-      <div className="space-y-8">
-        <header className="space-y-3">
+      <div className="space-y-8 text-center">
+        <header className="flex flex-col items-center space-y-3">
           <div className="flex size-12 items-center justify-center rounded-xl bg-[#EEF3FD]">
             <ShieldCheck className="size-6 text-[#2F6FE4]" />
           </div>
@@ -81,8 +82,14 @@ export default function LoginTwoFactorPage() {
               Verify your sign in
             </h1>
             <p className="text-base leading-6 font-normal text-[#4B5563]">
-              Enter a 6-digit code to finish signing in. This challenge expires
-              at {expiresAtLabel}.
+              {method === "totp"
+                ? "Enter the 6-digit code from your authenticator app."
+                : emailSent
+                  ? "We sent a 6-digit code to your email. Enter it below to finish signing in."
+                  : "Send a 6-digit code to your email to finish signing in."}
+            </p>
+            <p className="text-xs leading-5 text-[#6B7280]">
+              This sign-in request expires at {expiresAtLabel}.
             </p>
           </div>
         </header>
@@ -129,6 +136,40 @@ export default function LoginTwoFactorPage() {
           </button>
         </div>
 
+        {method === "email" ? (
+          <Form method="post" className="-mt-2">
+            <input type="hidden" name="redirectTo" value={redirectTo} />
+            <input type="hidden" name="method" value="email" />
+            {emailSent ? (
+              <p className="text-sm leading-5 text-[#4B5563]">
+                Didn&apos;t get it?{" "}
+                <Button
+                  type="submit"
+                  name="intent"
+                  value="send-email"
+                  variant="link"
+                  disabled={isSubmitting}
+                  className="h-auto p-0 text-sm leading-5 font-semibold text-[#1C5DD4] hover:text-[#164CB0]"
+                >
+                  {isSendingEmail ? "Sending..." : "Resend code"}
+                </Button>
+              </p>
+            ) : (
+              <Button
+                type="submit"
+                name="intent"
+                value="send-email"
+                variant="outline"
+                disabled={isSubmitting}
+                className="h-10 w-full rounded-lg border-[#2F6FE4] text-sm font-semibold text-[#1C5DD4] hover:bg-[#EEF3FD]"
+              >
+                <Mail className="size-4" />
+                {isSendingEmail ? "Sending..." : "Send code to my email"}
+              </Button>
+            )}
+          </Form>
+        ) : null}
+
         <Form method="post" className="space-y-6">
           <input type="hidden" name="redirectTo" value={redirectTo} />
           <input type="hidden" name="method" value={method} />
@@ -140,16 +181,14 @@ export default function LoginTwoFactorPage() {
           <input type="hidden" name="code" value={code} />
 
           <div className="space-y-3">
-            <Label className="block text-sm leading-5 font-semibold text-[#111827]">
-              Verification code
-            </Label>
+            <Label className="sr-only">Verification code</Label>
             <InputOTP
               maxLength={6}
               value={code}
               onChange={setCode}
-              containerClassName="w-full"
+              containerClassName="w-full justify-center"
             >
-              <InputOTPGroup className="w-full justify-between">
+              <InputOTPGroup className="w-full justify-center gap-2 sm:gap-3">
                 {Array.from({ length: 6 }).map((_, index) => (
                   <InputOTPSlot
                     key={index}
@@ -165,7 +204,7 @@ export default function LoginTwoFactorPage() {
             ) : null}
           </div>
 
-          <Label className="flex items-center gap-2 text-sm leading-5 font-semibold text-[#1D283A]">
+          <Label className="flex items-center justify-center gap-2 text-sm leading-5 font-semibold text-[#1D283A]">
             <Checkbox
               checked={trustDevice}
               onCheckedChange={(checked) => setTrustDevice(checked === true)}
@@ -182,25 +221,10 @@ export default function LoginTwoFactorPage() {
             disabled={isSubmitting || code.length !== 6}
             className="h-10 w-full rounded-lg bg-[#2F6FE4] px-6 text-sm font-medium text-white transition-colors hover:bg-[#1F62DF] disabled:bg-[#2F6FE4] disabled:opacity-50"
           >
-            {isSubmitting && activeIntent !== "send-email"
+            {isSubmitting && !isSendingEmail
               ? "Verifying..."
               : "Verify and sign in"}
           </Button>
-
-          {method === "email" ? (
-            <Button
-              type="submit"
-              name="intent"
-              value="send-email"
-              variant="link"
-              disabled={isSubmitting}
-              className="h-auto w-full px-0 text-sm leading-5 font-semibold text-[#1C5DD4] hover:text-[#164CB0]"
-            >
-              {isSubmitting && activeIntent === "send-email"
-                ? "Sending..."
-                : "Send email code"}
-            </Button>
-          ) : null}
         </Form>
 
         <p className="text-center text-sm leading-5 font-normal text-[#4B5563]">

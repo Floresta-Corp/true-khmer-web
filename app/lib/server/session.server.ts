@@ -343,19 +343,23 @@ export type PendingTwoFactorLogin = {
   methods: string[];
   expiresAt: string;
   rememberMe: boolean;
+  /** An email code has been sent for this sign-in (automatically or on request). */
+  emailSent?: boolean;
 };
+
+function pendingTwoFactorMaxAge(expiresAt: string) {
+  return Math.max(
+    1,
+    Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000),
+  );
+}
 
 export async function createPendingTwoFactorLogin(
   request: Request,
   pendingLogin: PendingTwoFactorLogin,
   redirectTo: string,
 ) {
-  const expiresInSeconds = Math.max(
-    1,
-    Math.floor(
-      (new Date(pendingLogin.expiresAt).getTime() - Date.now()) / 1000,
-    ),
-  );
+  const expiresInSeconds = pendingTwoFactorMaxAge(pendingLogin.expiresAt);
   const session = await twoFactorPendingLoginStorage.getSession(
     request.headers.get("Cookie"),
   );
@@ -363,6 +367,7 @@ export async function createPendingTwoFactorLogin(
   session.set("methods", pendingLogin.methods);
   session.set("expiresAt", pendingLogin.expiresAt);
   session.set("rememberMe", pendingLogin.rememberMe);
+  session.set("emailSent", pendingLogin.emailSent === true);
 
   return redirect(redirectTo, {
     headers: {
@@ -383,6 +388,7 @@ export async function getPendingTwoFactorLogin(
   const methods = session.get("methods");
   const expiresAt = session.get("expiresAt");
   const rememberMe = session.get("rememberMe") === true;
+  const emailSent = session.get("emailSent") === true;
 
   if (
     typeof twoFactorToken !== "string" ||
@@ -403,7 +409,25 @@ export async function getPendingTwoFactorLogin(
     ),
     expiresAt,
     rememberMe,
+    emailSent,
   };
+}
+
+/**
+ * Records that an email code went out for this pending sign-in. Returns the
+ * Set-Cookie header, or null when there is no live pending sign-in.
+ */
+export async function markPendingTwoFactorEmailSent(request: Request) {
+  const session = await twoFactorPendingLoginStorage.getSession(
+    request.headers.get("Cookie"),
+  );
+  const expiresAt = session.get("expiresAt");
+  if (typeof expiresAt !== "string") return null;
+
+  session.set("emailSent", true);
+  return twoFactorPendingLoginStorage.commitSession(session, {
+    maxAge: pendingTwoFactorMaxAge(expiresAt),
+  });
 }
 
 export async function destroyPendingTwoFactorLogin(request: Request) {

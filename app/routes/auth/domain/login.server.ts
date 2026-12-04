@@ -18,8 +18,13 @@ import {
   createUserSession,
 } from "~/lib/server/session.server";
 import { redirectIfAuthenticated } from "~/lib/server/route-guards.server";
+import { sendLoginEmailOtp } from "~/api/two-factor/two-factor.server";
 import { sanitizeRedirectPath } from "~/lib/redirects";
 import { destinationAfterAuth } from "./auth-flow.server";
+
+// A stalled email service must not hold up sign-in: after this long the 2FA
+// page opens anyway and offers "Send code to my email".
+const AUTO_SEND_EMAIL_TIMEOUT_MS = 5000;
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const authRedirect = await redirectIfAuthenticated(request);
@@ -74,13 +79,39 @@ export async function action({ request }: ActionFunctionArgs) {
   try {
     const auth = await loginUser(email, password, request);
     if (isTwoFactorRequiredResponse(auth)) {
+      // Fix the deadline before the email send, which can take a few seconds,
+      // so the pending cookie never outlives the server's challenge token.
+      const expiresAt = new Date(
+        Date.now() + auth.expiresIn * 1000,
+      ).toISOString();
+      // Email is the method the 2FA page opens on, so send its code now
+      // rather than making the user find a "send" button first.
+      const emailAvailable =
+        auth.twoFactorMethods.includes("email") ||
+        auth.twoFactorMethods.includes("otp");
+      let emailSent = false;
+      if (emailAvailable) {
+        try {
+          await sendLoginEmailOtp(
+            request,
+            { twoFactorToken: auth.twoFactorToken },
+            { signal: AbortSignal.timeout(AUTO_SEND_EMAIL_TIMEOUT_MS) },
+          );
+          emailSent = true;
+        } catch (error) {
+          // Failed or timed out: the 2FA page still offers "Send code".
+          console.error("Failed to send login email code", error);
+        }
+      }
+
       return createPendingTwoFactorLogin(
         request,
         {
           twoFactorToken: auth.twoFactorToken,
           methods: auth.twoFactorMethods,
-          expiresAt: new Date(Date.now() + auth.expiresIn * 1000).toISOString(),
+          expiresAt,
           rememberMe,
+          emailSent,
         },
         `/login/2fa?redirectTo=${encodeURIComponent(redirectTo)}`,
       );
