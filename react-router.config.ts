@@ -10,6 +10,9 @@ export default {
   ssr: true,
   future: {
     v8_viteEnvironmentApi: isCloudflare,
+    // Route middleware: the root uses it to gate switched-off areas before
+    // any loader runs.
+    v8_middleware: true,
   },
   // Allows action requests forwarded through the VS Code dev tunnel used to
   // test the OAuth popup flow against the true-khmer-auth example app, whose

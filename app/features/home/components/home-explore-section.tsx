@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { motion, MotionConfig } from "motion/react";
 import { slideUpVariants, staggerContainerVariants } from "./home-motion";
+import { useIsPathEnabled } from "~/hooks/use-features";
 
 const EXPLORE_LINKS = [
   {
@@ -36,6 +37,11 @@ const EXPLORE_LINKS = [
 ] as const;
 
 export function HomeExploreSection() {
+  const isPathEnabled = useIsPathEnabled();
+  // Areas switched off in tk-admin are left out; the desktop grid spans
+  // however many shortcuts remain instead of leaving empty columns.
+  const links = EXPLORE_LINKS.filter((link) => isPathEnabled(link.to));
+
   return (
     <MotionConfig reducedMotion="user">
       <motion.section
@@ -46,8 +52,13 @@ export function HomeExploreSection() {
         viewport={{ once: true, amount: 0.15 }}
       >
         <div className="site-container">
-          <div className="flex gap-3 overflow-x-auto px-4 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-4 sm:px-0 lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible [&::-webkit-scrollbar]:hidden">
-            {EXPLORE_LINKS.map((link) => (
+          <div
+            className="flex gap-3 overflow-x-auto px-4 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-4 sm:px-0 lg:grid lg:gap-4 lg:overflow-visible [&::-webkit-scrollbar]:hidden"
+            style={{
+              gridTemplateColumns: `repeat(${links.length}, minmax(0, 1fr))`,
+            }}
+          >
+            {links.map((link) => (
               <motion.div
                 key={link.title}
                 variants={slideUpVariants}

@@ -7,7 +7,11 @@ import {
   type AuthFlow,
   type NormalizedAuthFlow,
 } from "~/lib/server/auth/access-control.server";
-import { getUser } from "~/lib/server/session.server";
+import {
+  getAccessToken,
+  getRefreshToken,
+  getUser,
+} from "~/lib/server/session.server";
 import type { AuthenticatedBackendUser } from "~/services/auth/api.server";
 
 export type AuthSession = {
@@ -117,14 +121,37 @@ function setCachedAuthSession(key: string, session: AuthSession) {
   trimCacheToMaxEntries();
 }
 
+// A page load runs the app layout's guard and the page's guard in parallel,
+// and both used to call /auth/session when the cache was cold. Concurrent
+// calls with the same credentials now share one request. Keyed by the tokens,
+// not just the user: another browser of the same user may hold an expired
+// token, and its failure must not sign this one out.
+const inflightAuthSessions = new Map<string, Promise<AuthSession>>();
+
+async function inflightKey(request: Request, userKey: string) {
+  const [accessToken, refreshToken] = await Promise.all([
+    getAccessToken(request),
+    getRefreshToken(request),
+  ]);
+  return `${userKey}\u0000${accessToken ?? ""}\u0000${refreshToken ?? ""}`;
+}
+
 export async function invalidateAuthSessionCacheForRequest(request: Request) {
-  authSessionCache.delete(await userCacheKey(request));
+  const key = await userCacheKey(request);
+  authSessionCache.delete(key);
+  // A request already in flight may return the state from before the change;
+  // the next read must start its own.
+  for (const pendingKey of inflightAuthSessions.keys()) {
+    if (pendingKey.startsWith(`${key}\u0000`)) {
+      inflightAuthSessions.delete(pendingKey);
+    }
+  }
 }
 
 export async function getAuthSession(
   request: Request,
   options: GetAuthSessionOptions = {},
-) {
+): Promise<{ session: AuthSession; setCookie?: string }> {
   const key = await userCacheKey(request);
 
   if (!options.forceFresh) {
@@ -132,12 +159,32 @@ export async function getAuthSession(
     if (cached) return { session: cached };
   }
 
-  const result = await apiRequestWithSession<unknown>(request, "/auth/session");
-  const session = parseAuthSessionResponse(result.data);
-  setCachedAuthSession(key, session);
+  const pendingKey = await inflightKey(request, key);
+  if (!options.forceFresh) {
+    const inflight = inflightAuthSessions.get(pendingKey);
+    // A joiner gets the session but never the Set-Cookie: a refreshed token
+    // belongs to the request (and browser) that made the call.
+    if (inflight) return { session: await inflight };
+  }
 
-  return {
-    session,
-    setCookie: result.setCookie,
-  };
+  const call = apiRequestWithSession<unknown>(request, "/auth/session").then(
+    (result) => {
+      const session = parseAuthSessionResponse(result.data);
+      setCachedAuthSession(key, session);
+      return { session, setCookie: result.setCookie };
+    },
+  );
+  const sessionOnly = call.then((result) => result.session);
+  // Joiners handle their own errors through the shared promise; don't leave
+  // it unhandled when nobody joins.
+  sessionOnly.catch(() => {});
+  inflightAuthSessions.set(pendingKey, sessionOnly);
+
+  try {
+    return await call;
+  } finally {
+    if (inflightAuthSessions.get(pendingKey) === sessionOnly) {
+      inflightAuthSessions.delete(pendingKey);
+    }
+  }
 }

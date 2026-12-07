@@ -937,16 +937,18 @@ export default function PartnerEditPage() {
                       {formatPartnerDateTime(partner.createdAt)}
                     </span>
                   </div>
-                  {partner.updatedAt && (
-                    <div className="flex justify-between">
-                      <span className="font-medium text-slate-600 dark:text-slate-300">
-                        Last Updated:
-                      </span>
-                      <span className="text-slate-500 dark:text-slate-400">
-                        {formatPartnerDateTime(partner.updatedAt)}
-                      </span>
-                    </div>
-                  )}
+                  {/* The generated type allows `unknown` here; only render a real date. */}
+                  {typeof partner.updatedAt === "string" &&
+                    partner.updatedAt && (
+                      <div className="flex justify-between">
+                        <span className="font-medium text-slate-600 dark:text-slate-300">
+                          Last Updated:
+                        </span>
+                        <span className="text-slate-500 dark:text-slate-400">
+                          {formatPartnerDateTime(partner.updatedAt)}
+                        </span>
+                      </div>
+                    )}
                 </div>
               </div>
             </div>

@@ -2,6 +2,7 @@
   "extends": "./tsconfig.json",
   "include": [
     ".react-router/types/+server-build.d.ts",
+    ".react-router/types/+future.ts",
     "workers/**/*",
     "worker-configuration.d.ts"
   ],

@@ -64,6 +64,21 @@ export const MyApplicationListTypeSchema = z.enum([
 ]);
 export type MyApplicationListType = z.infer<typeof MyApplicationListTypeSchema>;
 
+/**
+ * The application type the list really shows, given the feature switches:
+ * volunteer rows open Volunteer pages and project rows open Launchpad pages,
+ * so a switched-off area's rows are left out. Null when both areas are off.
+ */
+export function effectiveApplicationType(
+  requested: MyApplicationListType,
+  features: { volunteer: boolean; launchpad: boolean },
+): MyApplicationListType | null {
+  if (features.volunteer && features.launchpad) return requested;
+  if (features.volunteer) return "volunteer";
+  if (features.launchpad) return "projects";
+  return null;
+}
+
 export const MyApplicationFilterSchema = z.enum([
   "all",
   "pending",

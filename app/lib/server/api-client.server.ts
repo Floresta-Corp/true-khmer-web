@@ -67,6 +67,8 @@ type RequestOptions<K extends object = JsonObject> = {
    * latest server state (e.g. data gated by another user's privacy settings).
    */
   cache?: "no-store";
+  /** Aborts the request, including reading the response body. */
+  signal?: AbortSignal;
 };
 
 export type ApiResult<T> = {
@@ -214,6 +216,7 @@ export async function apiRequestPublic<T, K extends object = JsonObject>(
     },
     ...(options.body ? { body: JSON.stringify(options.body) } : {}),
     ...(options.cache ? { cache: options.cache } : {}),
+    ...(options.signal ? { signal: options.signal } : {}),
   });
 
   const payload = await parseJson(response);

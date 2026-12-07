@@ -1,4 +1,5 @@
 import { Button } from "~/components/ui/button";
+import { useIsPathEnabled } from "~/hooks/use-features";
 import {
   Dialog,
   DialogContent,
@@ -9,6 +10,8 @@ import {
 
 export type SpaceIntroItem = {
   label: string;
+  /** Where the area lives; used to leave out areas switched off in tk-admin. */
+  to?: string;
   icon: React.ComponentType<{ className?: string }>;
 };
 
@@ -32,6 +35,10 @@ export default function SpaceIntroDialog({
   onConfirm: () => void;
 }) {
   const TileIcon = intro.icon;
+  const isPathEnabled = useIsPathEnabled();
+  const items = intro.items.filter(
+    (item) => !item.to || isPathEnabled(item.to),
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -49,7 +56,7 @@ export default function SpaceIntroDialog({
         </DialogHeader>
 
         <ul className="mt-5 flex flex-col gap-4">
-          {intro.items.map((item) => (
+          {items.map((item) => (
             <li key={item.label} className="flex items-center gap-3">
               <item.icon className="size-5 shrink-0 text-[#2F6FE4]" />
               <span className="text-[15px] font-medium text-[#344256]">

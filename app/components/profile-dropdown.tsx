@@ -12,6 +12,7 @@ import { Button } from "./ui/button";
 import type { AuthenticatedUser } from "~/lib/server/types";
 import { cn } from "~/lib/utils";
 import { useUserDisplay } from "~/hooks/use-user-display";
+import { useIsPathEnabled } from "~/hooks/use-features";
 
 interface ProfileDropDownProps {
   user: AuthenticatedUser;
@@ -44,6 +45,7 @@ function ProfileAvatar({
 
 export default function ProfileDropDown({ user }: ProfileDropDownProps) {
   const { displayName, initials, profileImage } = useUserDisplay(user);
+  const isPathEnabled = useIsPathEnabled();
 
   return (
     <DropdownMenu>
@@ -133,6 +135,7 @@ export default function ProfileDropDown({ user }: ProfileDropDownProps) {
               <span className="text-sm font-semibold">My applications</span>
             </Link>
           </DropdownMenuItem>
+          {isPathEnabled("/my-ticket") ? (
           <DropdownMenuItem
             asChild
             className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-xs font-normal text-[#344256] hover:bg-[#f3f4f6]"
@@ -142,6 +145,7 @@ export default function ProfileDropDown({ user }: ProfileDropDownProps) {
               <span className="text-sm font-semibold">My tickets</span>
             </Link>
           </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem
             asChild
             className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-xs font-normal text-[#344256] hover:bg-[#f3f4f6]"

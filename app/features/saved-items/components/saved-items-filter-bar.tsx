@@ -7,7 +7,8 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { cn } from "~/lib/utils";
-import type { FilterId } from "../types";
+import { SAVED_ITEM_FEATURE, type FilterId } from "../types";
+import { useFeatures } from "~/hooks/use-features";
 
 const FILTERS = [
   { id: "all" as const, label: "All", icon: Bookmark },
@@ -27,9 +28,15 @@ export default function SavedItemsFilterBar({
   activeFilter,
   onFilterChange,
 }: SavedItemsFilterBarProps) {
+  const features = useFeatures();
+  // Tabs for areas switched off in tk-admin are left out.
+  const filters = FILTERS.filter(
+    ({ id }) => id === "all" || features[SAVED_ITEM_FEATURE[id]],
+  );
+
   return (
     <div className="scrollbar-hide flex max-w-full items-center gap-1 overflow-x-auto rounded-2xl bg-slate-200 p-1.5">
-      {FILTERS.map(({ id, label, icon: Icon }) => {
+      {filters.map(({ id, label, icon: Icon }) => {
         const isActive = activeFilter === id;
 
         return (
