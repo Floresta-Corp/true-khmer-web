@@ -25,6 +25,7 @@ import MobileNavSheet from "~/components/mobile-nav-sheet";
 import { useIsPathEnabled } from "~/hooks/use-features";
 import {
   mySpaceSidebarConfig,
+  useWorkspaceEntryPath,
   workSpaceSidebarConfig,
 } from "~/components/app-sidebar";
 
@@ -97,6 +98,7 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
       ? "workspace"
       : lastSection;
 
+  const workspaceEntry = useWorkspaceEntryPath();
   const sectionLink: NavLink =
     activeSection === "myspace"
       ? {
@@ -107,11 +109,13 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
           isSection: true,
         }
       : {
-          to: "/workspace/volunteer",
+          // The first Workspace page that is switched on; hidden if none is.
+          to: workspaceEntry ?? "/workspace",
           label: "Workspace",
           icon: LayoutDashboard,
           forceActive: isInWorkspace,
           isSection: true,
+          hide: !workspaceEntry,
         };
 
   const isPathEnabled = useIsPathEnabled();
@@ -122,7 +126,7 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
     );
 
   const navLinks: NavLink[] = withFeatureSwitches([
-    { ...sectionLink, hide: !user },
+    { ...sectionLink, hide: !user || sectionLink.hide },
     { to: "/", label: "Home", icon: House },
 
     { to: "/forum", label: "Forum", icon: MessagesSquare },
@@ -138,7 +142,7 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
   // The bottom bar holds five; Khmer Voices fills the last slot when
   // Launchpad is off (or for visitors, who have no Workspace item).
   const mobileNavLinks: NavLink[] = withFeatureSwitches([
-    { ...sectionLink, hide: !user },
+    { ...sectionLink, hide: !user || sectionLink.hide },
     { to: "/", label: "Home", icon: House },
     { to: "/forum", label: "Forum", icon: MessagesSquare },
     { to: "/volunteer", label: "Volunteer", icon: HeartHandshake },

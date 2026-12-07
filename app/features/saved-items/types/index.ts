@@ -96,11 +96,18 @@ export const EMPTY_SAVED_ITEM_COUNTS: SavedItemCounts = {
  * The tab bar has always used "launchpad" in the URL; the API calls the same
  * thing "project". Kept so existing bookmarks keep working.
  */
+/**
+ * The item type a `?filter=` value asks for. With `features`, a type whose area
+ * is switched off falls back to undefined (all items), as its tab is hidden.
+ */
 export function filterIdToItemType(
   filter: string | null,
+  features?: Record<FeatureKey, boolean>,
 ): SavedItemType | undefined {
   if (!filter || filter === "all") return undefined;
   const normalized = filter === "launchpad" ? "project" : filter;
   const parsed = SavedItemTypeSchema.safeParse(normalized);
-  return parsed.success ? parsed.data : undefined;
+  if (!parsed.success) return undefined;
+  if (features && !features[SAVED_ITEM_FEATURE[parsed.data]]) return undefined;
+  return parsed.data;
 }

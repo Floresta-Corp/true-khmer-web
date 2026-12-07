@@ -9,28 +9,20 @@ import {
   type FilterId,
   type SavedItemCard,
   type SavedItemCounts,
+  filterIdToItemType,
   SAVED_ITEM_FEATURE,
   SavedItemTypeSchema,
 } from "~/features/saved-items/types";
+import type { FeatureMap } from "~/lib/features";
 import WorkSpacePageLayout from "~/layout/workspace-page-layout";
 import { useFeatures } from "~/hooks/use-features";
 
-const VALID_FILTERS: FilterId[] = [
-  "all",
-  "forum",
-  "volunteer",
-  "project",
-  "course",
-  "event",
-];
-
-function getFilterFromParams(searchParams: URLSearchParams): FilterId {
-  const raw = searchParams.get("filter");
-  // "launchpad" is what older links used for what the API calls "project".
-  const normalized = raw === "launchpad" ? "project" : raw;
-  return VALID_FILTERS.includes(normalized as FilterId)
-    ? (normalized as FilterId)
-    : "all";
+/** The tab a URL selects; a switched-off area's tab falls back to "all". */
+function getFilterFromParams(
+  searchParams: URLSearchParams,
+  features: FeatureMap,
+): FilterId {
+  return filterIdToItemType(searchParams.get("filter"), features) ?? "all";
 }
 
 export default function SaveItemPage() {
@@ -56,7 +48,7 @@ export default function SaveItemPage() {
     loaderData.nextCursor,
   );
   const [activeFilter, setActiveFilter] = useState<FilterId>(() =>
-    getFilterFromParams(searchParams),
+    getFilterFromParams(searchParams, features),
   );
   const [removingIds, setRemovingIds] = useState<Set<string>>(new Set());
 
@@ -73,7 +65,14 @@ export default function SaveItemPage() {
 
   // A filter change arriving through the URL (back button, shared link).
   useEffect(() => {
-    const urlFilter = getFilterFromParams(searchParams);
+    const urlFilter = getFilterFromParams(searchParams, features);
+    // A link to a switched-off area's tab: drop it from the URL as well.
+    const rawFilter = searchParams.get("filter");
+    if (rawFilter && rawFilter !== urlFilter && urlFilter === "all") {
+      const params = new URLSearchParams(searchParams);
+      params.delete("filter");
+      setSearchParams(params, { replace: true, preventScrollReset: true });
+    }
     if (urlFilter !== activeFilter) {
       setActiveFilter(urlFilter);
       setNextCursor(null);

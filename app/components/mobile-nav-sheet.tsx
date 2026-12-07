@@ -14,7 +14,10 @@ import {
 import { cn } from "~/lib/utils";
 import type { AuthenticatedUser } from "~/lib/server/types";
 import LogoSvg from "~/components/icons/logoSvg";
-import type { AppSidebarProps } from "~/components/app-sidebar";
+import {
+  useEnabledSpaceFooter,
+  type AppSidebarProps,
+} from "~/components/app-sidebar";
 import { useIsPathEnabled } from "~/hooks/use-features";
 
 type NavLink = {
@@ -60,6 +63,7 @@ export default function MobileNavSheet({
   const isPathEnabled = useIsPathEnabled();
   // Areas switched off in tk-admin drop out of the space menu.
   const spaceItems = spaceNav?.items.filter((item) => isPathEnabled(item.to));
+  const switchFooter = useEnabledSpaceFooter(spaceNav?.footer);
   const activeSpaceItemId =
     spaceItems?.reduce<string | null>((match, item) => {
       const matches =
@@ -163,17 +167,17 @@ export default function MobileNavSheet({
           </ul>
         </nav>
 
-        {spaceNav && (
+        {spaceNav && switchFooter && (
           <div className="mt-auto border-t border-[#f1f5f9] p-4">
             <Button
               asChild
               onClick={() => setOpen(false)}
               className={cn(
                 "h-12 w-full rounded-xl text-sm font-bold text-white",
-                spaceNav.footer.className,
+                switchFooter.className,
               )}
             >
-              <Link to={spaceNav.footer.to}>{spaceNav.footer.label}</Link>
+              <Link to={switchFooter.to}>{switchFooter.label}</Link>
             </Button>
           </div>
         )}

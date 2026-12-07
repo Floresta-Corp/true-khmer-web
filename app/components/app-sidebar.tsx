@@ -80,6 +80,7 @@ export default function AppSidebar({
   const isPathEnabled = useIsPathEnabled();
   // Areas switched off in tk-admin drop out of the sidebar.
   const items = allItems.filter((item) => isPathEnabled(item.to));
+  const switchFooter = useEnabledSpaceFooter(footer);
 
   if (isMobile) return null;
 
@@ -178,7 +179,7 @@ export default function AppSidebar({
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="p-2">
-        <SpaceSwitchButton {...footer} />
+        {switchFooter && <SpaceSwitchButton {...switchFooter} />}
       </SidebarFooter>
     </Sidebar>
   );
@@ -223,6 +224,20 @@ const workspaceNavItems: SidebarNavItem[] = [
     icon: PenLine,
   },
 ];
+
+export function useWorkspaceEntryPath(): string | null {
+  const isPathEnabled = useIsPathEnabled();
+  return workspaceNavItems.find((item) => isPathEnabled(item.to))?.to ?? null;
+}
+
+export function useEnabledSpaceFooter(
+  footer: SpaceSwitchFooter | undefined,
+): SpaceSwitchFooter | null {
+  const workspaceEntry = useWorkspaceEntryPath();
+  if (!footer) return null;
+  if (footer.spaceId !== "workspace") return footer;
+  return workspaceEntry ? { ...footer, to: workspaceEntry } : null;
+}
 
 export const mySpaceSidebarConfig: AppSidebarProps = {
   roleLabel: "Member",

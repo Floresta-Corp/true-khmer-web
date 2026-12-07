@@ -1,9 +1,11 @@
 import type { Route } from "project-types/myspace/route/+types/my-applications";
+import { data } from "react-router";
 import {
   getMyApplicationResponse,
   type MyApplicationQueryParams,
 } from "~/api/myspace/my-application.server";
 import {
+  effectiveApplicationType,
   MyApplicationFilterSchema,
   MyApplicationListTypeSchema,
   type GetMyApplicationResponse,
@@ -23,11 +25,17 @@ export async function myApplicationsLoader({
   const filterParam = url.searchParams.get("filter") || "all";
   const type = MyApplicationListTypeSchema.safeParse(typeParam);
   const filter = MyApplicationFilterSchema.safeParse(filterParam);
-  // With Launchpad switched off, list volunteer applications only: project
-  // applications would open pages that answer 404.
-  const launchpadOn = context.get(featuresContext).launchpad;
+  // Leave out the rows of a switched-off area: they would open pages that
+  // answer 404. With both areas off there is nothing to list.
+  const effectiveType = effectiveApplicationType(
+    type.success ? type.data : "all",
+    context.get(featuresContext),
+  );
+  if (!effectiveType) {
+    throw data(null, { status: 404, statusText: "Not Found" });
+  }
   const queryParams = {
-    type: !launchpadOn ? "volunteer" : type.success ? type.data : "all",
+    type: effectiveType,
     filter: filter.success ? filter.data : "all",
   } satisfies MyApplicationQueryParams;
 

@@ -105,10 +105,37 @@ function matchesPrefix(pathname: string, prefix: string) {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
+/**
+ * The path as the router matches it: percent-decoded and case-folded, since
+ * routes match case-insensitively (`/EVENTS/all` and `/%65vents/all` both
+ * reach the events page).
+ */
+function normalizePath(pathname: string) {
+  let path = pathname;
+  try {
+    path = decodeURIComponent(pathname);
+  } catch {
+    // A malformed escape: decode what can be decoded, leave the rest.
+    path = pathname.replace(/%[0-9a-f]{2}/gi, (escape) => {
+      try {
+        return decodeURIComponent(escape);
+      } catch {
+        return escape;
+      }
+    });
+  }
+  // React Router's data requests end in ".data"; gate them like the page.
+  return (
+    path
+      .toLowerCase()
+      .replace(/\.data$/, "")
+      .replace(/\/+$/, "") || "/"
+  );
+}
+
 /** The area a path belongs to, or null for shared pages (home, profile, …). */
 export function featureForPath(pathname: string): FeatureKey | null {
-  // React Router's data requests end in ".data"; gate them like the page.
-  const path = pathname.replace(/\.data$/, "").replace(/\/+$/, "") || "/";
+  const path = normalizePath(pathname);
   for (const key of FEATURE_KEYS) {
     const { prefixes, exact = [] } = FEATURE_PATHS[key];
     if (exact.includes(path)) return key;

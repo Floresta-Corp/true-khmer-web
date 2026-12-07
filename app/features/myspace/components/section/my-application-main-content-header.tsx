@@ -1,9 +1,10 @@
 import { motion } from "motion/react";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { useSearchParams } from "react-router";
 import { SingleSelectDropdown } from "~/components/ui/single-select-dropdown";
 import ApplicationStatusTabFilter from "../tab/application-status-tab-filter";
 import { useFeatures } from "~/hooks/use-features";
+import { effectiveApplicationType } from "~/features/myspace/types";
 
 type TypeFilter = "all" | "volunteer" | "projects";
 
@@ -18,13 +19,38 @@ const typeFilterOptions = [
 
 export default function MyApplicationMainContentHeader() {
   const features = useFeatures();
-  // "Projects" belongs to Launchpad; hide it while that area is off.
-  const visibleTypeOptions = typeFilterOptions.filter(
-    (option) => option.value !== "projects" || features.launchpad,
+  const bothAreasOn = features.volunteer && features.launchpad;
+  // Offer only the types whose area is switched on; "All Types" only when
+  // there is more than one.
+  const visibleTypeOptions = typeFilterOptions.filter((option) =>
+    option.value === "all"
+      ? bothAreasOn
+      : option.value === "volunteer"
+        ? features.volunteer
+        : features.launchpad,
   );
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get("tab");
-  const activeType: TypeFilter = isTypeFilter(tabParam) ? tabParam : "all";
+  // Match the loader, which lists only what is switched on.
+  const activeType: TypeFilter =
+    effectiveApplicationType(
+      isTypeFilter(tabParam) ? tabParam : "all",
+      features,
+    ) ?? "all";
+
+  // A link such as ?tab=projects while Launchpad is off: show the type the
+  // list really has in the URL too.
+  useEffect(() => {
+    if (tabParam === null || tabParam === activeType) return;
+    setSearchParams(
+      (prev) => {
+        const nextParams = new URLSearchParams(prev);
+        nextParams.set("tab", activeType);
+        return nextParams;
+      },
+      { replace: true },
+    );
+  }, [tabParam, activeType, setSearchParams]);
 
   const handleTypeChange = useCallback(
     (value: TypeFilter) => {
