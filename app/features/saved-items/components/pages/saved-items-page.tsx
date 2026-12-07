@@ -9,8 +9,11 @@ import {
   type FilterId,
   type SavedItemCard,
   type SavedItemCounts,
+  SAVED_ITEM_FEATURE,
+  SavedItemTypeSchema,
 } from "~/features/saved-items/types";
 import WorkSpacePageLayout from "~/layout/workspace-page-layout";
+import { useFeatures } from "~/hooks/use-features";
 
 const VALID_FILTERS: FilterId[] = [
   "all",
@@ -38,6 +41,17 @@ export default function SaveItemPage() {
 
   const [items, setItems] = useState<SavedItemCard[]>(loaderData.saveItem);
   const [counts, setCounts] = useState<SavedItemCounts>(loaderData.count);
+  const features = useFeatures();
+  // Saved items from areas switched off in tk-admin would link to pages that
+  // answer 404, so they are hidden and left out of the total.
+  const visibleItems = items.filter(
+    (item) => features[SAVED_ITEM_FEATURE[item.type]],
+  );
+  const visibleTotal = SavedItemTypeSchema.options.reduce(
+    (total, type) =>
+      features[SAVED_ITEM_FEATURE[type]] ? total + counts[type] : total,
+    0,
+  );
   const [nextCursor, setNextCursor] = useState<string | null>(
     loaderData.nextCursor,
   );
@@ -161,7 +175,7 @@ export default function SaveItemPage() {
   return (
     <WorkSpacePageLayout
       title="Saved Items"
-      subtitle={`Managing all your saved items across the platform (${counts.all} total).`}
+      subtitle={`Managing all your saved items across the platform (${visibleTotal} total).`}
     >
       {/* Filters sit under the title, like the Workspace list pages; beside
           it they squeezed the subtitle onto two lines. */}
@@ -175,7 +189,7 @@ export default function SaveItemPage() {
       <div className="min-w-0">
         <SavedItemsGrid
           activeFilter={activeFilter}
-          items={items}
+          items={visibleItems}
           removingIds={removingIds}
           onUnsave={handleUnsave}
           userId={loaderData.userId ?? undefined}

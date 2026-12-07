@@ -15,6 +15,16 @@ import { NotFound } from "./features/error/components/not-found";
 import { getScrollRestorationKey } from "./lib/scroll-restoration";
 import { pageMeta, SITE } from "./lib/seo";
 import { isIndexableOrigin, resolveSiteOrigin } from "./lib/seo/origin.server";
+import {
+  featureGateMiddleware,
+  featuresContext,
+} from "./lib/server/features.server";
+
+/**
+ * Runs before every loader and action: pages of an area switched off in
+ * tk-admin answer 404 even when the URL is typed directly.
+ */
+export const middleware: Route.MiddlewareFunction[] = [featureGateMiddleware];
 
 /**
  * Publishes the SEO context every route's `meta` reads back out of `matches`.
@@ -23,9 +33,15 @@ import { isIndexableOrigin, resolveSiteOrigin } from "./lib/seo/origin.server";
  * given only a pathname, and also runs in the browser -- neither the canonical
  * host nor the "is this deployment indexable" decision is knowable there.
  */
-export function loader({ request }: Route.LoaderArgs) {
+export function loader({ request, context }: Route.LoaderArgs) {
   const origin = resolveSiteOrigin(request);
-  return { seo: { origin, indexable: isIndexableOrigin(origin) } };
+  return {
+    seo: { origin, indexable: isIndexableOrigin(origin) },
+    // Read once by the middleware above; the UI hides links to areas that
+    // are off. Switches change rarely, so this follows the root's
+    // no-revalidate rule and refreshes on the next full page load.
+    features: context.get(featuresContext),
+  };
 }
 
 /** The origin cannot change between navigations, so root never refetches. */

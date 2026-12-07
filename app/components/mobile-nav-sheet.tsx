@@ -15,6 +15,7 @@ import { cn } from "~/lib/utils";
 import type { AuthenticatedUser } from "~/lib/server/types";
 import LogoSvg from "~/components/icons/logoSvg";
 import type { AppSidebarProps } from "~/components/app-sidebar";
+import { useIsPathEnabled } from "~/hooks/use-features";
 
 type NavLink = {
   to: string;
@@ -56,15 +57,18 @@ export default function MobileNavSheet({
         ? "bg-blue-50 font-semibold text-blue-600"
         : "text-[#344256] hover:bg-[#f8fafc]",
     );
+  const isPathEnabled = useIsPathEnabled();
+  // Areas switched off in tk-admin drop out of the space menu.
+  const spaceItems = spaceNav?.items.filter((item) => isPathEnabled(item.to));
   const activeSpaceItemId =
-    spaceNav?.items.reduce<string | null>((match, item) => {
+    spaceItems?.reduce<string | null>((match, item) => {
       const matches =
         location.pathname === item.to ||
         location.pathname.startsWith(`${item.to}/`);
       if (!matches) return match;
 
       const bestTo =
-        spaceNav.items.find((candidate) => candidate.id === match)?.to ?? "";
+        spaceItems?.find((candidate) => candidate.id === match)?.to ?? "";
       return item.to.length > bestTo.length ? item.id : match;
     }, null) ?? null;
 
@@ -115,7 +119,7 @@ export default function MobileNavSheet({
                 {spaceNav.label}
               </p>
               <ul className="flex flex-col gap-1">
-                {spaceNav.items.map((item) => (
+                {spaceItems?.map((item) => (
                   <li key={item.id}>
                     <Link
                       to={item.to}

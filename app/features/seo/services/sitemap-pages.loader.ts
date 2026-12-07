@@ -1,5 +1,8 @@
 import { resolveSiteOrigin } from "~/lib/seo/origin.server";
 import { renderUrlset, xmlResponse, type SitemapEntry } from "../lib/xml";
+import type { LoaderFunctionArgs } from "react-router";
+import { isPathEnabled } from "~/lib/features";
+import { featuresContext } from "~/lib/server/features.server";
 
 /**
  * The site's fixed public pages.
@@ -41,7 +44,12 @@ const STATIC_ENTRIES: readonly SitemapEntry[] = [
   },
 ];
 
-export function sitemapPagesLoader({ request }: { request: Request }) {
+export function sitemapPagesLoader({ request, context }: LoaderFunctionArgs) {
   const origin = resolveSiteOrigin(request);
-  return xmlResponse(renderUrlset(origin, STATIC_ENTRIES));
+  // Pages of a switched-off area answer 404; leave them out.
+  const features = context.get(featuresContext);
+  const entries = STATIC_ENTRIES.filter((entry) =>
+    isPathEnabled(entry.path, features),
+  );
+  return xmlResponse(renderUrlset(origin, entries));
 }

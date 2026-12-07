@@ -1,6 +1,7 @@
 import { Facebook, Linkedin, Youtube } from "lucide-react";
 import { Link } from "react-router";
 import LogoSvg from "~/components/icons/logoSvg";
+import { useIsPathEnabled } from "~/hooks/use-features";
 
 // Inline so the icon inherits currentColor (hover/theme) like the lucide icons.
 function TikTok({ className }: { className?: string }) {
@@ -95,6 +96,7 @@ const legalLinks = [
 ];
 
 export function Footer() {
+  const isPathEnabled = useIsPathEnabled();
   return (
     <footer className="w-full border-t border-[#e2e8f0] bg-white">
       <div className="site-container pt-10 pb-28 sm:pt-14 md:pb-14">
@@ -168,16 +170,18 @@ export function Footer() {
                   {column.heading}
                 </h3>
                 <ul className="flex flex-col gap-3">
-                  {column.links.map((link) => (
-                    <li key={link.label}>
-                      <Link
-                        to={link.to}
-                        className="text-sm leading-5 text-[#374151] transition-colors hover:text-[#2f6fe4]"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
+                  {column.links
+                    .filter((link) => isPathEnabled(link.to))
+                    .map((link) => (
+                      <li key={link.label}>
+                        <Link
+                          to={link.to}
+                          className="text-sm leading-5 text-[#374151] transition-colors hover:text-[#2f6fe4]"
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
                 </ul>
               </div>
             ))}

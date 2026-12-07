@@ -271,6 +271,10 @@ export default [
       "features/admin/developer-clients/route/developer-clients.tsx",
     ),
     route(
+      "feature-flags",
+      "features/admin/feature-flags/route/feature-flags.tsx",
+    ),
+    route(
       "manage-forum",
       "features/admin/manage-content/route/manage-forum.tsx",
     ),

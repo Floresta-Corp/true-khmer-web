@@ -121,23 +121,45 @@ export async function invalidateAuthSessionCacheForRequest(request: Request) {
   authSessionCache.delete(await userCacheKey(request));
 }
 
+// A page load runs the app layout's guard and the page's guard in parallel,
+// and both used to call /auth/session when the cache was cold. Concurrent
+// calls for the same user now share one request.
+const inflightAuthSessions = new Map<string, Promise<AuthSession>>();
+
 export async function getAuthSession(
   request: Request,
   options: GetAuthSessionOptions = {},
-) {
+): Promise<{ session: AuthSession; setCookie?: string }> {
   const key = await userCacheKey(request);
 
   if (!options.forceFresh) {
     const cached = getCachedAuthSession(key);
     if (cached) return { session: cached };
+
+    const inflight = inflightAuthSessions.get(key);
+    // A joiner gets the session but never the Set-Cookie: a refreshed token
+    // belongs to the request (and browser) that made the call.
+    if (inflight) return { session: await inflight };
   }
 
-  const result = await apiRequestWithSession<unknown>(request, "/auth/session");
-  const session = parseAuthSessionResponse(result.data);
-  setCachedAuthSession(key, session);
+  const call = apiRequestWithSession<unknown>(request, "/auth/session").then(
+    (result) => {
+      const session = parseAuthSessionResponse(result.data);
+      setCachedAuthSession(key, session);
+      return { session, setCookie: result.setCookie };
+    },
+  );
+  const sessionOnly = call.then((result) => result.session);
+  // Joiners handle their own errors through the shared promise; don't leave
+  // it unhandled when nobody joins.
+  sessionOnly.catch(() => {});
+  inflightAuthSessions.set(key, sessionOnly);
 
-  return {
-    session,
-    setCookie: result.setCookie,
-  };
+  try {
+    return await call;
+  } finally {
+    if (inflightAuthSessions.get(key) === sessionOnly) {
+      inflightAuthSessions.delete(key);
+    }
+  }
 }

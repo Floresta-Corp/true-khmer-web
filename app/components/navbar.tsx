@@ -22,6 +22,7 @@ import type { AuthenticatedUser } from "~/lib/server/types";
 import ProfileDropDown from "./profile-dropdown";
 import LogoSvg from "~/components/icons/logoSvg";
 import MobileNavSheet from "~/components/mobile-nav-sheet";
+import { useIsPathEnabled } from "~/hooks/use-features";
 import {
   mySpaceSidebarConfig,
   workSpaceSidebarConfig,
@@ -113,7 +114,14 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
           isSection: true,
         };
 
-  const navLinks: NavLink[] = [
+  const isPathEnabled = useIsPathEnabled();
+  // Areas switched off in tk-admin drop out of the menus.
+  const withFeatureSwitches = (links: NavLink[]) =>
+    links.map((link) =>
+      link.hide || isPathEnabled(link.to) ? link : { ...link, hide: true },
+    );
+
+  const navLinks: NavLink[] = withFeatureSwitches([
     { ...sectionLink, hide: !user },
     { to: "/", label: "Home", icon: House },
 
@@ -126,14 +134,19 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
     { to: "/khmer-voices", label: "Khmer Voices", icon: ClipboardPen },
     // { to: "/about", label: "About", icon: CircleUser, hide: !!user },
     { to: "/poc", label: "POC", icon: TvMinimalPlay, hide: true },
-  ];
-  const mobileNavLinks: NavLink[] = [
+  ]);
+  // The bottom bar holds five; Khmer Voices fills the last slot when
+  // Launchpad is off (or for visitors, who have no Workspace item).
+  const mobileNavLinks: NavLink[] = withFeatureSwitches([
     { ...sectionLink, hide: !user },
     { to: "/", label: "Home", icon: House },
     { to: "/forum", label: "Forum", icon: MessagesSquare },
     { to: "/volunteer", label: "Volunteer", icon: HeartHandshake },
     { to: "/launchpad", label: "Launchpad", icon: BriefcaseBusiness },
-  ];
+    { to: "/khmer-voices", label: "Voices", icon: ClipboardPen },
+  ])
+    .filter((link) => !link.hide)
+    .slice(0, 5);
 
   const mobileSpaceNav = !user
     ? null

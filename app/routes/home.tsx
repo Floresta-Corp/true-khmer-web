@@ -53,14 +53,14 @@ export default function Home() {
         <>
           <HomeWelcomeHeroSection name={user.name} />
           <HomeExploreSection />
-          <DiscussionFeed items={discussions} />
-          <EventsFeed items={events} />
-          <VolunteerFeed items={volunteers} />
-          <LaunchpadFeed items={launchpads} />
+          {discussions ? <DiscussionFeed items={discussions} /> : null}
+          {events ? <EventsFeed items={events} /> : null}
+          {volunteers ? <VolunteerFeed items={volunteers} /> : null}
+          {launchpads ? <LaunchpadFeed items={launchpads} /> : null}
 
           {/* <OpportunitiesFeed volunteers={volunteers} launchpads={launchpads} /> */}
-          <CoursesFeed items={courses} />
-          <BlogFeed items={blogPosts} />
+          {courses ? <CoursesFeed items={courses} /> : null}
+          {blogPosts ? <BlogFeed items={blogPosts} /> : null}
         </>
       ) : (
         // ── Guest: marketing hero + pillars, then the community feeds ──
@@ -68,11 +68,11 @@ export default function Home() {
           <HomeHeroSection />
           <HomeTrustedBySection />
           <HomePillarsSection />
-          <EventsFeed items={events} />
-          <VolunteerFeed items={volunteers} />
-          <LaunchpadFeed items={launchpads} />
-          <CoursesFeed items={courses} />
-          <BlogFeed items={blogPosts} />
+          {events ? <EventsFeed items={events} /> : null}
+          {volunteers ? <VolunteerFeed items={volunteers} /> : null}
+          {launchpads ? <LaunchpadFeed items={launchpads} /> : null}
+          {courses ? <CoursesFeed items={courses} /> : null}
+          {blogPosts ? <BlogFeed items={blogPosts} /> : null}
         </>
       )}
     </div>

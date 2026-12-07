@@ -38,6 +38,7 @@ import {
   TooltipTrigger,
 } from "~/components/ui/tooltip";
 import { useUserDisplay } from "~/hooks/use-user-display";
+import { useIsPathEnabled } from "~/hooks/use-features";
 import { cn } from "~/lib/utils";
 import type { loader as appLayoutLoader } from "~/layout/app-layout";
 
@@ -66,7 +67,7 @@ const roleBadgeClassName =
 export default function AppSidebar({
   roleLabel,
   roleDescription,
-  items,
+  items: allItems,
   headerAccentSrc,
   footer,
 }: AppSidebarProps) {
@@ -76,6 +77,9 @@ export default function AppSidebar({
     useRouteLoaderData<typeof appLayoutLoader>("layout/app-layout");
   const user = routeData?.user;
   const { displayName, initials, profileImage } = useUserDisplay(user);
+  const isPathEnabled = useIsPathEnabled();
+  // Areas switched off in tk-admin drop out of the sidebar.
+  const items = allItems.filter((item) => isPathEnabled(item.to));
 
   if (isMobile) return null;
 
@@ -263,7 +267,11 @@ export const mySpaceSidebarConfig: AppSidebarProps = {
       title: "Welcome to your Workspace",
       description:
         "This is where you manage everything you post to the community. Here's what you can do:",
-      items: workspaceNavItems.map(({ label, icon }) => ({ label, icon })),
+      items: workspaceNavItems.map(({ label, icon, to }) => ({
+        label,
+        icon,
+        to,
+      })),
       confirmLabel: "Go to Workspace",
     },
   },
