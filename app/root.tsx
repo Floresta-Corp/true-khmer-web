@@ -37,16 +37,20 @@ export function loader({ request, context }: Route.LoaderArgs) {
   const origin = resolveSiteOrigin(request);
   return {
     seo: { origin, indexable: isIndexableOrigin(origin) },
-    // Read once by the middleware above; the UI hides links to areas that
-    // are off. Switches change rarely, so this follows the root's
-    // no-revalidate rule and refreshes on the next full page load.
+    // The snapshot the middleware read for this request, so the UI (menus,
+    // filters) and the page loaders always agree on which areas are on.
     features: context.get(featuresContext),
   };
 }
 
-/** The origin cannot change between navigations, so root never refetches. */
+/**
+ * Refetch on every navigation so the feature switches the UI reads match the
+ * ones the middleware used for this request's loaders. It costs no extra
+ * request (React Router fetches all loaders of a navigation in one) and no API
+ * call (the middleware has already read the cached switches).
+ */
 export function shouldRevalidate() {
-  return false;
+  return true;
 }
 
 /**
