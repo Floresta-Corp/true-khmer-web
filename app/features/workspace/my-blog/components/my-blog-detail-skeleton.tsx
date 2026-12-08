@@ -14,7 +14,7 @@ export function MyBlogFormSkeleton({
     <div
       aria-busy="true"
       aria-label="Loading blog"
-      className="mx-auto max-w-295 animate-in space-y-8 px-0 pt-0 pb-20 duration-300 fade-in"
+      className="animate-in space-y-8 pb-20 duration-300 fade-in"
     >
       {/* Mirrors the form's sticky header (py-4, space-y-4) so the top bar and
           toolbar don't shift when the real form replaces the skeleton. */}
