@@ -291,8 +291,9 @@ export default function VolunteerEditPage() {
     const submitFormData = new FormData();
     submitFormData.append("actionType", "update-volunteer");
 
-    // A new file is uploaded by the action; a pasted image link (a value
-    // that differs from the original cover's resolved URL) is saved as-is.
+    // A new file is uploaded by the action; so is a pasted image link (a
+    // value that differs from the original cover's resolved URL), which the
+    // action downloads first.
     const coverValue = formData.coverImageKey?.value ?? "";
     const isPastedCoverUrl =
       /^https?:\/\//i.test(coverValue) &&
