@@ -4,14 +4,14 @@ import {
   Ban,
   CheckCircle2,
   Clock,
-  Copy,
   EllipsisVertical,
   ExternalLink,
   PartyPopper,
+  Share2,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useFetcher, useLoaderData } from "react-router";
+import { Link, useFetcher, useLoaderData, useLocation } from "react-router";
 import { toast } from "sonner";
 import BackToButton from "~/components/back-to-button";
 import { Badge } from "~/components/ui/badge";
@@ -24,8 +24,13 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { cn, resolveImageURL } from "~/lib/utils";
-import { AppliedRoleCard } from "../components/applied-role-card";
+import {
+  AppliedRoleCard,
+  getRoleAccent,
+  isClosedBySystem,
+} from "../components/applied-role-card";
 import ApplicationStatusConfirmDialog from "../components/application-status-confirm-dialog";
+import { CompletedNextStepsCard } from "../components/completed-next-steps-card";
 import { DetailAndContactCard } from "../components/detail-and-contact-card";
 import { ProjectOverviewCard } from "../components/project-overview-card";
 import { StatusTimeline } from "../components/status-timeline";
@@ -80,6 +85,7 @@ function buildTelegramLink(username?: string | null) {
 
 function StatusSummary({
   status,
+  closedBySystem,
   roleTitle,
   actions,
   isSubmitting,
@@ -90,6 +96,7 @@ function StatusSummary({
   onArchive,
 }: {
   status: string;
+  closedBySystem: boolean;
   roleTitle: string;
   actions?: {
     canConfirm: boolean;
@@ -107,8 +114,8 @@ function StatusSummary({
   const isApproved = normalizedStatus === "APPROVED";
   const isConfirmed = normalizedStatus === "CONFIRMED";
   const isCompleted = normalizedStatus === "COMPLETED";
-  const isWithdrawn = normalizedStatus === "WITHDRAWN";
-  const isClosed = normalizedStatus === "DECLINED";
+  const isWithdrawn = normalizedStatus === "WITHDRAWN" || closedBySystem;
+  const isClosed = normalizedStatus === "DECLINED" && !closedBySystem;
   const canConfirm = actions?.canConfirm ?? isApproved;
   const canDecline = actions?.canDecline ?? isApproved;
   const canWithdraw =
@@ -166,10 +173,10 @@ function StatusSummary({
                 variant="outline"
                 className={cn(
                   "rounded-md border-none px-3 py-1 text-[10px] font-black tracking-widest uppercase shadow-none",
-                  getStatusBadgeClass(status),
+                  getStatusBadgeClass(closedBySystem ? "WITHDRAWN" : status),
                 )}
               >
-                {status.replaceAll("_", " ")}
+                {closedBySystem ? "Closed" : status.replaceAll("_", " ")}
               </Badge>
             </div>
             <p
@@ -186,11 +193,17 @@ function StatusSummary({
                   ? "You have officially accepted this role. You are set for participation."
                   : isCompleted
                     ? "This application has been completed."
-                    : isWithdrawn
-                      ? "This application has been withdrawn by you."
-                      : isClosed
-                        ? "This application is no longer active."
-                        : "The organizer is currently evaluating your application."}
+                    : closedBySystem
+                      ? `This application closed without a decision, for example because the opportunity ended.${
+                          canArchive && !isArchived
+                            ? " You can archive it."
+                            : ""
+                        }`
+                      : isWithdrawn
+                        ? "This application has been withdrawn by you."
+                        : isClosed
+                          ? "This application is no longer active."
+                          : "The organizer is currently evaluating your application."}
             </p>
           </div>
         </div>
@@ -282,6 +295,7 @@ function StatusSummary({
 export default function MyApplicationDetailPage() {
   const { application, applicationTitle, postingId, statusLabel, sourceType } =
     useLoaderData<typeof loader>();
+  const location = useLocation();
   const fetcher = useFetcher();
   const archiveFetcher = useFetcher();
   const pendingStatusAction = useRef<"confirm" | "decline" | "withdraw" | null>(
@@ -367,6 +381,10 @@ export default function MyApplicationDetailPage() {
   const responsibilities = selectedRole?.responsibilities ?? [];
   const requirements = selectedRole?.requirements ?? [];
   const roleStatus = selectedRole?.status ?? statusLabel;
+  const closedBySystem = selectedRole ? isClosedBySystem(selectedRole) : false;
+  const roleAccent = getRoleAccent(roleStatus, closedBySystem);
+  const isCompleted = roleStatus.toUpperCase() === "COMPLETED";
+  const selectedRoleNumber = selectedRole ? roles.indexOf(selectedRole) + 1 : 0;
   const rewardPoints = Number(detail.opportunity.impactRewardPoints ?? 0);
   const scheduleLabel = [
     detail.opportunity.startDate,
@@ -377,10 +395,7 @@ export default function MyApplicationDetailPage() {
     .join(" - ");
   const owner = detail.owner;
   const ownerContact = owner.contact;
-  const ownerAvatar = resolveImageURL(
-    owner.avatarKey,
-    "/images/avatar_placeholder.webp",
-  );
+  const ownerAvatar = resolveImageURL(owner.avatarKey);
   const ownerRole = owner.postedCount
     ? `${owner.postedCount} ${owner.postedCount === 1 ? "post" : "posts"} created`
     : "Organizer";
@@ -483,7 +498,10 @@ export default function MyApplicationDetailPage() {
                 asChild
                 className="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 focus:bg-slate-50"
               >
-                <Link to={postingDetailHref}>
+                <Link
+                  to={postingDetailHref}
+                  state={{ backTo: `${location.pathname}${location.search}` }}
+                >
                   <ExternalLink className="size-4 text-[#1A73E8]" />
                   View posting detail
                 </Link>
@@ -492,7 +510,7 @@ export default function MyApplicationDetailPage() {
                 className="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 focus:bg-slate-50"
                 onClick={handleSharePostingLink}
               >
-                <Copy className="size-4 text-[#1A73E8]" />
+                <Share2 className="size-4 text-[#1A73E8]" />
                 {copiedPostingLink ? "Link copied" : "Share"}
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -572,7 +590,45 @@ export default function MyApplicationDetailPage() {
             </motion.div>
           </section>
 
-          <section className="order-1 flex min-w-0 flex-col gap-6 lg:order-2">
+          {/* Keyed on the role so switching roles replays the entrance and
+              the change of content reads as a change of selection. */}
+          <section
+            key={selectedRole?.applicationId}
+            aria-label={
+              selectedRole ? `Selected role: ${roleTitle}` : undefined
+            }
+            className="order-1 flex min-w-0 flex-col gap-6 lg:order-2"
+          >
+            {selectedRole && (
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.24 }}
+                className="flex items-stretch gap-4"
+              >
+                <span
+                  aria-hidden
+                  className={cn("w-1.5 shrink-0 rounded-full", roleAccent.bar)}
+                />
+                <div className="min-w-0 py-0.5">
+                  <span
+                    className={cn(
+                      "block text-xs font-bold tracking-widest uppercase",
+                      roleAccent.text,
+                    )}
+                  >
+                    Selected role
+                    {roles.length > 1
+                      ? ` \u00b7 ${selectedRoleNumber} of ${roles.length}`
+                      : ""}
+                  </span>
+                  <h2 className="mt-1 truncate text-xl font-extrabold tracking-tight text-[#202124] sm:text-2xl dark:text-white">
+                    {roleTitle}
+                  </h2>
+                </div>
+              </motion.div>
+            )}
+
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -583,6 +639,7 @@ export default function MyApplicationDetailPage() {
             >
               <StatusSummary
                 status={roleStatus}
+                closedBySystem={closedBySystem}
                 roleTitle={roleTitle}
                 actions={selectedRole?.actions}
                 isSubmitting={fetcher.state !== "idle"}
@@ -593,6 +650,22 @@ export default function MyApplicationDetailPage() {
                 onArchive={handleArchive}
               />
             </motion.div>
+
+            {isCompleted ? (
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.28,
+                  delay: prefersReducedMotion ? 0 : 0.08,
+                }}
+              >
+                <CompletedNextStepsCard
+                  sourceType={sourceType}
+                  pointsEarned={detail.pointsEarned}
+                />
+              </motion.div>
+            ) : null}
 
             <motion.div
               initial={{ opacity: 0, y: 18 }}
@@ -620,6 +693,7 @@ export default function MyApplicationDetailPage() {
               }}
             >
               <ProjectOverviewCard
+                roleTitle={roleTitle}
                 overview={overview}
                 sourceType={sourceType}
                 responsibilities={responsibilities}

@@ -3,7 +3,10 @@ import * as z from "zod";
 const RoleSchema = z.object({
   id: z.string(),
   title: z.string(),
-  description: z.string(),
+  // Roles posted before the bullet-list form only carry a free-text description.
+  description: z.string().nullish(),
+  responsibilities: z.array(z.string()),
+  requirements: z.array(z.string()),
   capacity: z.number(),
 });
 
@@ -60,6 +63,7 @@ export type LaunchpadOpportunity = z.infer<typeof LaunchpadOpportunitySchema>;
 export const LaunchpadDetailSchema = z.object({
   id: z.string(),
   name: z.string(),
+  status: z.string(),
   suspendedAt: z.string().nullish(),
   suspensionReason: z.string().nullish(),
   category: CategorySchema,

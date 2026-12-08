@@ -1,4 +1,5 @@
 import * as z from "zod";
+import type { FeatureKey } from "~/lib/features";
 
 /**
  * Hand-written rather than pulled from ~/types/api-client: that file is
@@ -14,6 +15,15 @@ export const SavedItemTypeSchema = z.enum([
   "event",
 ]);
 export type SavedItemType = z.infer<typeof SavedItemTypeSchema>;
+
+/** The area each saved item type belongs to, for the tk-admin switches. */
+export const SAVED_ITEM_FEATURE: Record<SavedItemType, FeatureKey> = {
+  forum: "forum",
+  volunteer: "volunteer",
+  project: "launchpad",
+  course: "education",
+  event: "events",
+};
 
 /** Types that live in our own tables, so they are addressed by id. */
 export const LocalSavedItemTypeSchema = z.enum([
@@ -86,11 +96,18 @@ export const EMPTY_SAVED_ITEM_COUNTS: SavedItemCounts = {
  * The tab bar has always used "launchpad" in the URL; the API calls the same
  * thing "project". Kept so existing bookmarks keep working.
  */
+/**
+ * The item type a `?filter=` value asks for. With `features`, a type whose area
+ * is switched off falls back to undefined (all items), as its tab is hidden.
+ */
 export function filterIdToItemType(
   filter: string | null,
+  features?: Record<FeatureKey, boolean>,
 ): SavedItemType | undefined {
   if (!filter || filter === "all") return undefined;
   const normalized = filter === "launchpad" ? "project" : filter;
   const parsed = SavedItemTypeSchema.safeParse(normalized);
-  return parsed.success ? parsed.data : undefined;
+  if (!parsed.success) return undefined;
+  if (features && !features[SAVED_ITEM_FEATURE[parsed.data]]) return undefined;
+  return parsed.data;
 }

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useFetcher, useNavigate } from "react-router";
 import { BuilderFooter } from "../builder-footer";
 import { BuilderRail } from "../builder-rail";
@@ -15,7 +15,7 @@ import {
   EditSectionModal,
 } from "../section-modals";
 import { isCompleteQuestion, useQuizDraft } from "../../lib/use-quiz-draft";
-import { isYoutubeUrl } from "../../lib/youtube-url";
+import { FIELD_STEP, type BuilderField } from "../../lib/save-field-errors";
 import {
   STEP_DEFINITIONS,
   nextStep,
@@ -32,7 +32,6 @@ import {
   lessonDraftOf,
   lessonTypeOf,
   type CertificateKind,
-  type CourseFormat,
   type QuizQuestion,
   type LessonDraft,
 } from "../../types";
@@ -55,6 +54,8 @@ type SaveResult =
       ok: false;
       error: string;
       fieldErrors: Record<string, string[]>;
+      /** The message only points at `fieldErrors`; fixing them answers it. */
+      fieldsOnly?: boolean;
       courseId?: string;
     }
   | { ok: true; intent: "presign-cover" };
@@ -67,7 +68,6 @@ interface CourseBuilderPageProps {
   canReplaceCurriculum?: boolean;
   canReplaceQuiz?: boolean;
   initialCertificate?: CertificateKind;
-  initialFormat?: CourseFormat;
   initialPassMark?: string;
   initialQuestions?: QuizQuestion[];
   initialCourseId?: string | null;
@@ -89,7 +89,6 @@ export default function CourseBuilderPage({
   canReplaceCurriculum = true,
   canReplaceQuiz = true,
   initialCertificate,
-  initialFormat,
   initialPassMark,
   initialQuestions,
   initialCourseId = null,
@@ -104,36 +103,27 @@ export default function CourseBuilderPage({
   );
   const [courseId, setCourseId] = useState<string | null>(initialCourseId);
   const [localErrors, setLocalErrors] = useState<Record<string, string[]>>({});
+  const [serverErrors, setServerErrors] = useState<Record<string, string[]>>(
+    {},
+  );
+  /* The refusal from the last save, held apart from `fetcher.data` so a retry
+     or a fix can take it down without waiting for the next answer. */
+  const [formFailure, setFormFailure] = useState<{
+    message: string;
+    pointsAtFields: boolean;
+  } | null>(null);
 
   const [sections, setSections] = useState<BuilderSection[]>(
     () => initialSections ?? [],
   );
   const [lessonUploading, setLessonUploading] = useState(false);
-  const [format, setFormat] = useState<CourseFormat>(initialFormat ?? "multi");
   const [openSections, setOpenSections] = useState<Set<string>>(
     () => new Set((initialSections ?? []).map((section) => section.id)),
   );
   const added = useRef(0);
 
-  const savedSingle =
-    initialFormat === "single" ? (initialSections?.[0] ?? null) : null;
-  const savedSingleLesson = savedSingle?.lessons[0] ?? null;
-
-  const [lesson, setLesson] = useState<LessonDraft>(() =>
-    savedSingleLesson ? lessonDraftOf(savedSingleLesson) : emptyLessonDraft(),
-  );
-
-  const singleIds = useRef({
-    sectionId: savedSingle?.id,
-    lessonId: savedSingleLesson?.id,
-  });
   const clearCurriculumError = () =>
     setLocalErrors(({ curriculum: _dropped, ...rest }) => rest);
-
-  const patchLesson = (changes: Partial<LessonDraft>) => {
-    setLesson((current) => ({ ...current, ...changes }));
-    clearCurriculumError();
-  };
 
   const [lessonTarget, setLessonTarget] = useState<string | null>(null);
   const [editingLesson, setEditingLesson] = useState<{
@@ -326,11 +316,11 @@ export default function CourseBuilderPage({
                       title: lessonDraft.title.trim(),
                       type: lessonTypeOf(lessonDraft.source),
                       url:
-                        lessonDraft.source === "youtube"
+                        lessonDraft.source === "video"
                           ? lessonDraft.url.trim()
                           : null,
                       assetKey:
-                        lessonDraft.source === "youtube"
+                        lessonDraft.source === "video"
                           ? null
                           : lessonDraft.assetKey,
                       pageCount:
@@ -391,11 +381,11 @@ export default function CourseBuilderPage({
                   isPreview: false,
                   isComplete: false,
                   url:
-                    lessonDraft.source === "youtube"
+                    lessonDraft.source === "video"
                       ? lessonDraft.url.trim()
                       : null,
                   assetKey:
-                    lessonDraft.source === "youtube"
+                    lessonDraft.source === "video"
                       ? null
                       : lessonDraft.assetKey,
                   pageCount:
@@ -412,39 +402,7 @@ export default function CourseBuilderPage({
     setLessonTarget(null);
   };
 
-  const effectiveSections = useMemo<BuilderSection[]>(() => {
-    if (format !== "single") return sections;
-
-    const hasSource = Boolean(lesson.url.trim() || lesson.assetKey);
-    if (!hasSource) return [];
-
-    const title = lesson.title.trim() || draft.title.trim() || "Course content";
-    const singleSeconds = lessonDraftDuration(lesson);
-
-    return [
-      {
-        id: singleIds.current.sectionId ?? "single-section",
-        title,
-        lessons: [
-          {
-            id: singleIds.current.lessonId ?? "single-lesson",
-            title,
-            type:
-              lesson.source === "youtube" ? ("video" as const) : lesson.source,
-            duration: formatDuration(singleSeconds),
-            isPreview: false,
-            isComplete: false,
-            url: lesson.source === "youtube" ? lesson.url.trim() : null,
-            assetKey: lesson.source === "youtube" ? null : lesson.assetKey,
-            pageCount: lesson.source === "pdf" ? lesson.pageCount : null,
-            durationSeconds: singleSeconds,
-          },
-        ],
-      },
-    ];
-  }, [format, sections, lesson, draft.title]);
-
-  const steps = visibleSteps(format, certificate);
+  const steps = visibleSteps(certificate);
 
   const current = steps.includes(step) ? step : steps[steps.length - 1];
 
@@ -463,19 +421,54 @@ export default function CourseBuilderPage({
 
   const result = fetcher.data;
   const fieldErrors: Record<string, string[] | undefined> = {
-    ...(result && result.ok === false ? result.fieldErrors : {}),
+    ...serverErrors,
     ...localErrors,
   };
-  const formError = result && result.ok === false ? result.error : null;
+  const formError = formFailure?.message ?? null;
 
   const patch = useCallback((changes: Partial<CourseDraft>) => {
     setDraft((current) => ({ ...current, ...changes }));
-    setLocalErrors((current) => {
+    const clear = (current: Record<string, string[]>) => {
       const next = { ...current };
       for (const key of Object.keys(changes)) delete next[key];
       return next;
-    });
+    };
+    setLocalErrors(clear);
+    setServerErrors(clear);
   }, []);
+
+  useEffect(() => {
+    if (fetcher.state !== "idle" || !result || result.ok) return;
+
+    setServerErrors(result.fieldErrors);
+    setFormFailure({
+      message: result.error,
+      pointsAtFields: result.fieldsOnly === true,
+    });
+    const first = (Object.keys(FIELD_STEP) as BuilderField[]).find(
+      (field) => result.fieldErrors[field]?.length,
+    );
+    if (first) setStep(FIELD_STEP[first]);
+  }, [fetcher.state, result]);
+
+  const clearServerError = (field: BuilderField) =>
+    setServerErrors((current) => {
+      if (!(field in current)) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  useEffect(() => clearServerError("curriculum"), [sections]);
+  useEffect(() => clearServerError("quiz"), [quiz.questions, quiz.passMark]);
+
+  /* A refusal that only pointed at fields is answered once every one of those
+     fields has been corrected. One carrying its own problem (an issue that
+     could not be placed on a field) stays until the next save. */
+  useEffect(() => {
+    if (formFailure?.pointsAtFields && Object.keys(serverErrors).length === 0) {
+      setFormFailure(null);
+    }
+  }, [formFailure, serverErrors]);
 
   const basicErrors = () => {
     const errors: Record<string, string[]> = {};
@@ -500,19 +493,6 @@ export default function CourseBuilderPage({
 
   const curriculumErrors = () => {
     const errors: Record<string, string[]> = {};
-
-    if (format === "single") {
-      if (lesson.source === "youtube") {
-        if (!lesson.url.trim()) {
-          errors.curriculum = ["Add the content for this lesson."];
-        } else if (!isYoutubeUrl(lesson.url)) {
-          errors.curriculum = ["That is not a YouTube video link."];
-        }
-      } else if (!lesson.assetKey) {
-        errors.curriculum = ["Add the content for this lesson."];
-      }
-      return errors;
-    }
 
     if (sections.length === 0) {
       errors.curriculum = ["Add at least one section."];
@@ -579,8 +559,10 @@ export default function CourseBuilderPage({
     }
 
     setLocalErrors({});
+    setServerErrors({});
+    setFormFailure(null);
 
-    const chapters = effectiveSections.map((section) => ({
+    const chapters = sections.map((section) => ({
       ...(isSavedId(section.id) ? { id: section.id } : {}),
       title: section.title.trim() || "Untitled section",
       lessons: section.lessons
@@ -597,17 +579,20 @@ export default function CourseBuilderPage({
         })),
     }));
 
-    const questions = quiz.questions
-      .filter(isCompleteQuestion)
-      .map((question) => ({
-        question: question.text.trim(),
-        options: question.answers
-          .filter((answer) => answer.text.trim())
-          .map((answer) => ({
-            label: answer.text.trim(),
-            isCorrect: answer.correct,
-          })),
-      }));
+    /* Unfinished questions are left out, so remember where each sent one sits
+       in the list the author sees; errors then name the same Q-number. */
+    const sentQuestions = quiz.questions
+      .map((question, index) => ({ question, number: index + 1 }))
+      .filter(({ question }) => isCompleteQuestion(question));
+    const questions = sentQuestions.map(({ question }) => ({
+      question: question.text.trim(),
+      options: question.answers
+        .filter((answer) => answer.text.trim())
+        .map((answer) => ({
+          label: answer.text.trim(),
+          isCorrect: answer.correct,
+        })),
+    }));
 
     const nothingToOverwrite = !courseId;
     const sendCurriculum = nothingToOverwrite || canReplaceCurriculum;
@@ -623,10 +608,7 @@ export default function CourseBuilderPage({
         ...(courseId ? { courseId } : {}),
         ...(sendCurriculum
           ? {
-              curriculum: JSON.stringify({
-                format: format === "single" ? "SINGLE" : "MULTI",
-                chapters,
-              }),
+              curriculum: JSON.stringify({ chapters }),
             }
           : {}),
         ...(sendQuiz
@@ -635,6 +617,9 @@ export default function CourseBuilderPage({
                 passMark: Number(quiz.passMark) || 70,
                 questions,
               }),
+              quizNumbers: JSON.stringify(
+                sentQuestions.map(({ number }) => number),
+              ),
             }
           : {}),
         meta: JSON.stringify({
@@ -668,6 +653,24 @@ export default function CourseBuilderPage({
     setCourseId(savedCourseId);
   }
 
+  const submitted =
+    fetcher.state === "idle" &&
+    result?.ok === true &&
+    result.intent === "submit";
+  useEffect(() => {
+    if (submitted) navigate("/course-listing?tab=in-review");
+  }, [submitted, navigate]);
+
+  const formErrorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (formError) {
+      formErrorRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }
+  }, [formError]);
+
   return (
     <div className="flex min-h-screen bg-white">
       <BuilderRail
@@ -688,7 +691,11 @@ export default function CourseBuilderPage({
             </p>
 
             {formError && (
-              <p className="mb-5 rounded-lg border border-[#FB3748]/30 bg-[#FB3748]/5 px-4 py-3 text-[13px] font-semibold text-[#FB3748]">
+              <p
+                ref={formErrorRef}
+                role="alert"
+                className="mb-5 rounded-lg border border-[#FB3748]/30 bg-[#FB3748]/5 px-4 py-3 text-[13px] font-semibold text-[#FB3748]"
+              >
                 {formError}
               </p>
             )}
@@ -720,7 +727,7 @@ export default function CourseBuilderPage({
               />
             ) : current === "curriculum" ? (
               <CurriculumStep
-                error={fieldErrors.curriculum?.[0]}
+                error={fieldErrors.curriculum?.join("\n")}
                 emptySectionIds={
                   new Set(
                     fieldErrors.curriculum
@@ -728,15 +735,8 @@ export default function CourseBuilderPage({
                       : [],
                   )
                 }
-                format={format}
-                lesson={lesson}
-                onLessonChange={patchLesson}
                 sections={sections}
                 openSections={openSections}
-                onFormatChange={(next) => {
-                  setFormat(next);
-                  clearCurriculumError();
-                }}
                 onToggleSection={toggleSection}
                 onAddSection={openAddSection}
                 onEditSection={openEditSection}
@@ -748,7 +748,11 @@ export default function CourseBuilderPage({
             ) : current === "quiz" ? (
               <QuizStep
                 quiz={quiz}
-                error={fieldErrors.quiz ? quizErrors().quiz?.[0] : undefined}
+                error={
+                  localErrors.quiz
+                    ? quizErrors().quiz?.[0]
+                    : serverErrors.quiz?.join("\n")
+                }
               />
             ) : current === "certificate" ? (
               <CertificateStep value={certificate} onChange={setCertificate} />
@@ -756,10 +760,9 @@ export default function CourseBuilderPage({
               <PreviewStep
                 draft={draft}
                 categories={categories}
-                sections={effectiveSections}
+                sections={sections}
                 questionCount={quiz.questions.length}
                 passMark={quiz.passMark}
-                format={format}
                 hasQuizStep={steps.includes("quiz")}
                 onEditStep={setStep}
               />
@@ -778,9 +781,7 @@ export default function CourseBuilderPage({
             setStep(forward);
           }}
           onSaveDraft={() => save("save-draft")}
-          onSubmit={() => {
-            if (save("submit")) navigate("/course-listing");
-          }}
+          onSubmit={() => save("submit")}
         />
       </div>
 

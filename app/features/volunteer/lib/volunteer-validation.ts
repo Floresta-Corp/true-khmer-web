@@ -11,12 +11,10 @@ import { isBefore, isValid, parseISO } from "date-fns";
 const hasText = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
 
-// Mirror the backend normalization (trim + collapse whitespace) so the
-// character count matches what the API validates against.
 const normalizeText = (value: string) => value.trim().replace(/\s+/g, " ");
 
-const MAX_BENEFITS = 12;
-const MAX_BENEFIT_LENGTH = 180;
+export const MAX_BENEFITS = 12;
+export const MAX_BENEFIT_LENGTH = 180;
 
 const VolunteerDateRangeSchema = z
   .object({
@@ -131,6 +129,8 @@ const validateDraftPointList = (
   values: string[],
   label: "responsibility" | "requirement",
 ) => {
+  if (values.length === 0) return [`Please add at least one ${label}.`];
+
   const hasAnyFilled = values.some((value) => hasText(value));
   const itemErrors = values.map((value, index) => {
     if (hasText(value)) return "";
@@ -281,7 +281,8 @@ export const validateVolunteerApplicationData = (
 };
 
 const ALLOWED_FILE_TYPES = ["application/pdf"];
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 5MB
+export const APPLICATION_DOCUMENT_MAX_SIZE_MB = 10;
+const MAX_FILE_SIZE = APPLICATION_DOCUMENT_MAX_SIZE_MB * 1024 * 1024;
 
 export const validateVolunteerApplicationFiles = (
   files: unknown[],
@@ -297,7 +298,9 @@ export const validateVolunteerApplicationFiles = (
         return { files: "Only PDF files are allowed" };
       }
       if (file.size > MAX_FILE_SIZE) {
-        return { files: "Each file must be less than 10MB" };
+        return {
+          files: `${file.name} is too large. Maximum file size is ${APPLICATION_DOCUMENT_MAX_SIZE_MB} MB.`,
+        };
       }
     }
   }

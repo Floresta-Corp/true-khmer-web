@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/noto-sans-khmer";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -15,7 +16,8 @@
   /* Between a phone and `sm`: wide enough for two columns of form fields. */
   --breakpoint-xs: 30rem;
 
-  --font-sans: "Geist Variable", sans-serif;
+  /* Geist has no Khmer glyphs, so Khmer text falls through to Noto Sans Khmer. */
+  --font-sans: "Geist Variable", "Noto Sans Khmer Variable", sans-serif;
   --color-background: oklch(1 0 0);
   --color-foreground: oklch(0.145 0 0);
   --color-card: oklch(1 0 0);
@@ -194,7 +196,13 @@ body {
 }
 
 @utility site-container {
-  @apply mx-auto w-full max-w-350 px-4 lg:px-2;
+  @apply mx-auto w-full max-w-350 px-4 sm:px-6 md:px-8;
+
+  /* Hold the 2rem gutter until the max-width's centering margin takes over,
+     then taper to 0.5rem so wide screens line up with the navbar. */
+  @variant lg {
+    padding-inline: clamp(0.5rem, calc(2rem - (100% - 87.5rem) / 2), 2rem);
+  }
 }
 
 /* Hide scrollbar but keep scroll functionality */
@@ -260,8 +268,10 @@ body {
 .blog-rich-text,
 .blog-tiptap {
   color: color-mix(in oklab, var(--blog-content) 88%, transparent);
-  font-size: 1.125rem;
-  line-height: 1.85;
+  /* Reading size: 17px at a ~70-character measure (the post page caps the
+     column at 720px). The editor shares this so it shows what readers see. */
+  font-size: 1.0625rem;
+  line-height: 1.75;
   font-family: var(--font-sans);
 }
 
@@ -345,32 +355,53 @@ body {
 .blog-rich-text h6 {
   color: var(--blog-content);
   font-family: var(--font-sans);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
+/* Section headings step down from the post title rather than rivalling it,
+   and get room above so each section reads as a new block. */
 .blog-tiptap h1,
 .blog-rich-text h1 {
-  font-size: clamp(2.5rem, 4vw, 3.5rem);
-  line-height: 1.05;
+  margin-top: 2.5rem;
+  font-size: clamp(1.875rem, 2.6vw, 2.25rem);
+  line-height: 1.15;
   font-weight: 700;
 }
 .blog-tiptap h2,
 .blog-rich-text h2 {
-  font-size: clamp(2rem, 3.1vw, 2.75rem);
-  line-height: 1.12;
+  margin-top: 2.25rem;
+  font-size: clamp(1.5rem, 2vw, 1.75rem);
+  line-height: 1.25;
   font-weight: 700;
 }
 .blog-tiptap h3,
 .blog-rich-text h3 {
-  font-size: clamp(1.55rem, 2.35vw, 2.05rem);
-  line-height: 1.2;
+  margin-top: 1.75rem;
+  font-size: 1.3rem;
+  line-height: 1.3;
   font-weight: 700;
 }
 .blog-tiptap h4,
 .blog-rich-text h4 {
-  font-size: clamp(1.25rem, 1.8vw, 1.55rem);
-  line-height: 1.3;
+  margin-top: 1.5rem;
+  font-size: 1.125rem;
+  line-height: 1.35;
   font-weight: 650;
+}
+.blog-tiptap h5,
+.blog-tiptap h6,
+.blog-rich-text h5,
+.blog-rich-text h6 {
+  margin-top: 1.5rem;
+}
+.blog-rich-text > :first-child {
+  margin-top: 0;
+}
+/* Writers often leave a blank line before a heading; the heading's own margin
+   already separates the sections, so don't stack the two on the page. */
+.blog-rich-text p:empty:has(+ :is(h1, h2, h3, h4, h5, h6)),
+.blog-rich-text p:has(> br:only-child):has(+ :is(h1, h2, h3, h4, h5, h6)) {
+  display: none;
 }
 .blog-tiptap h5,
 .blog-rich-text h5 {
@@ -481,6 +512,125 @@ body {
   text-underline-offset: 4px;
 }
 
+/* Highlight keeps dark text so it stays readable in dark mode. */
+.blog-tiptap mark,
+.blog-rich-text mark {
+  border-radius: 0.2em;
+  padding: 0 0.1em;
+  color: #111827 !important;
+}
+
+.blog-tiptap sup,
+.blog-tiptap sub,
+.blog-rich-text sup,
+.blog-rich-text sub {
+  line-height: 0;
+}
+
+.blog-tiptap pre code,
+.blog-rich-text pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+  font-size: 0.9em;
+}
+
+.blog-tiptap hr,
+.blog-rich-text hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid
+    color-mix(in oklab, var(--blog-content) 18%, transparent);
+}
+
+.blog-tiptap table,
+.blog-rich-text table {
+  margin: 1.5rem 0;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+/* Published tables scroll sideways on narrow screens instead of overflowing. */
+.blog-rich-text table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.blog-tiptap th,
+.blog-tiptap td,
+.blog-rich-text th,
+.blog-rich-text td {
+  border: 1px solid color-mix(in oklab, var(--blog-content) 16%, transparent);
+  padding: 0.5rem 0.75rem;
+  min-width: 6rem;
+  vertical-align: top;
+  text-align: left;
+}
+.blog-tiptap th,
+.blog-rich-text th {
+  background: color-mix(in oklab, var(--blog-primary) 8%, var(--blog-surface));
+  font-weight: 600;
+}
+.blog-tiptap .selectedCell {
+  background: color-mix(in oklab, var(--blog-primary) 16%, var(--blog-surface));
+}
+.blog-tiptap .tableWrapper {
+  overflow-x: auto;
+}
+
+.blog-tiptap ul[data-type="taskList"],
+.blog-rich-text ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.25rem;
+}
+.blog-tiptap li[data-type="taskItem"],
+.blog-rich-text li[data-type="taskItem"] {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+.blog-tiptap li[data-type="taskItem"] > div,
+.blog-rich-text li[data-type="taskItem"] > div {
+  flex: 1;
+  min-width: 0;
+}
+.blog-tiptap li[data-type="taskItem"] > label {
+  flex: none;
+  margin-top: 0.35em;
+}
+.blog-tiptap li[data-type="taskItem"] input[type="checkbox"] {
+  width: 1.05em;
+  height: 1.05em;
+  cursor: pointer;
+  accent-color: var(--blog-primary);
+}
+/* The sanitizer strips the checkbox input, so published posts draw the box
+   (and hide the empty span the input's label leaves behind). */
+.blog-rich-text li[data-type="taskItem"] > span:empty {
+  display: none;
+}
+.blog-rich-text li[data-type="taskItem"]::before {
+  content: "";
+  flex: none;
+  margin-top: 0.4em;
+  width: 1.05em;
+  height: 1.05em;
+  border: 2px solid color-mix(in oklab, var(--blog-content) 40%, transparent);
+  border-radius: 0.3em;
+}
+.blog-rich-text li[data-type="taskItem"][data-checked="true"]::before {
+  border-color: var(--blog-primary);
+  background: var(--blog-primary)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / 80% no-repeat;
+}
+.blog-tiptap li[data-type="taskItem"][data-checked="true"] > div,
+.blog-rich-text li[data-type="taskItem"][data-checked="true"] > div {
+  color: color-mix(in oklab, var(--blog-content) 55%, transparent);
+  text-decoration: line-through;
+}
+
 .blog-rich-text p:empty {
   display: block;
   min-height: 1.1em;
@@ -578,6 +728,7 @@ body {
   font-family:
     "Inter Variable",
     "Inter",
+    "Noto Sans Khmer Variable",
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",

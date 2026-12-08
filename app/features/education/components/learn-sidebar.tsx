@@ -1,5 +1,12 @@
 import { Link } from "react-router";
-import { Award, Check, ChevronDown, Lock, Menu, X } from "lucide-react";
+import {
+  Award,
+  Check,
+  ChevronDown,
+  Lock,
+  Menu,
+  PanelLeftClose,
+} from "lucide-react";
 import { cn } from "~/lib/utils";
 import type { CourseDetail, CourseLesson } from "~/features/education/types";
 import { LessonTypeIcon } from "./lesson-type-icon";
@@ -17,6 +24,7 @@ interface LearnSidebarProps {
   totalLessons: number;
   hasQuiz: boolean;
   quizUnlocked: boolean;
+  certificateEarned: boolean;
 }
 
 export function LearnSidebar({
@@ -31,14 +39,17 @@ export function LearnSidebar({
   totalLessons,
   hasQuiz,
   quizUnlocked,
+  certificateEarned,
 }: LearnSidebarProps) {
   const completedCount = completedLessonIds.size;
   const percent =
     totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
   const isFullyDone = totalLessons > 0 && completedCount === totalLessons;
 
+  const showCertificate = hasQuiz ? certificateEarned : isFullyDone;
+
   return (
-    <div className="flex h-full w-95 shrink-0 flex-col border-r border-[#E5E7EB] bg-white">
+    <div className="flex h-full w-95 shrink-0 flex-col border-r border-[#E5E7EB] bg-white max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:z-30 max-md:w-full max-md:max-w-95 max-md:shadow-xl">
       <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <Menu className="size-4.5 shrink-0 text-[#1A1A2E]" aria-hidden />
@@ -49,11 +60,12 @@ export function LearnSidebar({
         <button
           type="button"
           onClick={onClose}
-          title="Close content panel"
-          aria-label="Close content panel"
+          title="Hide content panel"
+          aria-label="Hide content panel"
+          aria-expanded
           className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-gray-100"
         >
-          <X className="size-4 text-[#9A9AB0]" aria-hidden />
+          <PanelLeftClose className="size-4.5 text-[#9A9AB0]" aria-hidden />
         </button>
       </div>
 
@@ -251,24 +263,26 @@ export function LearnSidebar({
               Final quiz
             </span>
             <span className="mt-0.75 block text-xs text-[#9A9AB0]">
-              {quizUnlocked
-                ? "Unlocked"
-                : `${totalLessons - completedCount} chapter${
-                    totalLessons - completedCount === 1 ? "" : "s"
-                  } left`}
+              {certificateEarned
+                ? "Passed"
+                : quizUnlocked
+                  ? "Unlocked"
+                  : `${totalLessons - completedCount} chapter${
+                      totalLessons - completedCount === 1 ? "" : "s"
+                    } left`}
             </span>
           </span>
         </Link>
       )}
 
-      {isFullyDone && (
+      {showCertificate && (
         <div className="shrink-0 border-t border-[#E5E7EB] px-5 py-3.5">
           <Link
-            to={`/education/${course.id}/certificate`}
+            to={`/education/${course.id}/complete`}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1C5DD4] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#174FB4]"
           >
             <Award className="size-4" aria-hidden />
-            View my certificate
+            Class completed
           </Link>
         </div>
       )}

@@ -10,6 +10,7 @@ import { requireUser } from "~/lib/server/route-guards.server";
 import { withAuthData } from "~/lib/server/auth-response.server";
 import { getReportReasons } from "~/api/reporting/reporting.server";
 import type { GetReportingTypesResponse } from "~/types/api-client";
+import { featuresContext } from "~/lib/server/features.server";
 
 export type SavedItemsLoaderData = {
   saveItem: SavedItemCard[];
@@ -19,12 +20,16 @@ export type SavedItemsLoaderData = {
   reportReasons: GetReportingTypesResponse | null;
 };
 
-export async function savedItemsLoader({ request }: Route.LoaderArgs) {
+export async function savedItemsLoader({ request, context }: Route.LoaderArgs) {
   const auth = await requireUser(request);
   const url = new URL(request.url);
 
   const result = await getSavedItems(request, {
-    type: filterIdToItemType(url.searchParams.get("filter")),
+    // A filter for a switched-off area lists everything instead.
+    type: filterIdToItemType(
+      url.searchParams.get("filter"),
+      context.get(featuresContext),
+    ),
     cursor: url.searchParams.get("cursor") || undefined,
   });
 

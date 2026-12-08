@@ -64,6 +64,7 @@ export interface LessonGateState {
   isSatisfied: boolean;
   watchedSeconds: number | null;
   positionSeconds: number;
+  secondsShort?: number;
 }
 
 export interface LessonResumePoint {
@@ -94,12 +95,9 @@ export interface OwnCourseReview {
   createdAt: string;
 }
 
-export type CourseFormat = "MULTI" | "SINGLE";
-
 export type CourseCertificateKind = "PARTICIPATION" | "COMPLETION";
 
 export interface CourseDetail extends CourseSummary {
-  format: CourseFormat;
   meta: CourseMetaItem[];
   hasQuiz: boolean;
   certificateKind: CourseCertificateKind | null;
@@ -143,11 +141,17 @@ export interface PublicCourseQuiz {
   questions: PublicQuizQuestion[];
 }
 
+export interface QuizQuestionResult {
+  questionId: string;
+  correct: boolean;
+}
+
 export interface QuizAttemptResult {
   correctCount: number;
   totalCount: number;
   percent: number;
   passed: boolean;
+  questions: QuizQuestionResult[];
 }
 
 export interface CourseCertificate {

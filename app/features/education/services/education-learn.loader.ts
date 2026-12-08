@@ -1,9 +1,24 @@
 import { data, replace } from "react-router";
 import type { Route as EducationLearnRoute } from "project-types/education/route/+types/education.learn.$id";
-import { getCourseProgress } from "~/api/education/education.server";
-import { withAuthData } from "~/lib/server/auth-response.server";
+import {
+  getCourseCertificate,
+  getCourseProgress,
+} from "~/api/education/education.server";
+import {
+  withAuthData,
+  withAuthRedirect,
+} from "~/lib/server/auth-response.server";
 import { requireUser } from "~/lib/server/route-guards.server";
 import { loadCourseDetail, loadCourseHasQuiz } from "./education-detail.loader";
+
+async function loadCertificateEarned(request: Request, courseId: string) {
+  try {
+    const response = await getCourseCertificate(request, courseId);
+    return response.data.earned;
+  } catch {
+    return false;
+  }
+}
 
 export async function educationLearnLoader({
   request,
@@ -11,10 +26,11 @@ export async function educationLearnLoader({
 }: EducationLearnRoute.LoaderArgs) {
   const auth = await requireUser(request);
 
-  const [course, hasQuiz, progressRes] = await Promise.all([
+  const [course, hasQuiz, progressRes, certificateEarned] = await Promise.all([
     loadCourseDetail(request, params.id, { withInstructorContact: true }),
     loadCourseHasQuiz(request, params.id),
     getCourseProgress(request, params.id),
+    loadCertificateEarned(request, params.id),
   ]);
 
   if (!course) {
@@ -35,6 +51,14 @@ export async function educationLearnLoader({
     lessons.filter((lesson) => !lesson.isLocked).map((lesson) => lesson.id);
 
   const requested = new URL(request.url).searchParams.get("lesson");
+
+  /* A finished class opens on its "class completed" screen. Asking for a
+     particular lesson still plays it, which is how that screen's curriculum
+     lets the learner go back over a chapter. */
+  if (certificateEarned && !requested) {
+    throw withAuthRedirect(auth, `/education/${params.id}/complete`);
+  }
+
   const unlocked = new Set(unlockedLessonIds);
 
   if (requested && !unlocked.has(requested)) {
@@ -55,6 +79,7 @@ export async function educationLearnLoader({
     unlockedLessonIds,
     nextLessonId: progress?.nextLessonId ?? null,
     isCourseComplete: progress?.isComplete ?? false,
+    certificateEarned,
     resumePoints: progress?.resumePoints ?? [],
     lastLessonId: progress?.lastLessonId ?? null,
   });

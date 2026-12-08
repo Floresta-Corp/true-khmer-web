@@ -133,7 +133,12 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
           }}
           className="flex items-center justify-between"
         >
-          <BackToButton to="/volunteer" />
+          <BackToButton
+            to={
+              (location.state as { backTo?: string } | null)?.backTo ??
+              "/volunteer"
+            }
+          />
           <div className="flex items-center gap-2">
             <Button
               type="button"
@@ -270,7 +275,6 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
                         roles={(volunteer as any).roles}
                         showHeader
                         hideApplyButton={hideApplyButton}
-                        userId={userId}
                       />
                     </CardContent>
                   </Card>
@@ -297,6 +301,7 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
                 disableButtonMessage="You cannot apply for this opportunity as you are the organizer"
                 onApplyNoRoles={handleShowAvailableRoles}
                 isActiveTabOpenRoles={activeTab === "open-roles"}
+                userId={userId}
               />
               <OrganizerCard volunteer={volunteer} userId={userId ?? ""} />
             </motion.div>

@@ -22,8 +22,10 @@ import type { AuthenticatedUser } from "~/lib/server/types";
 import ProfileDropDown from "./profile-dropdown";
 import LogoSvg from "~/components/icons/logoSvg";
 import MobileNavSheet from "~/components/mobile-nav-sheet";
+import { useIsPathEnabled } from "~/hooks/use-features";
 import {
   mySpaceSidebarConfig,
+  useWorkspaceEntryPath,
   workSpaceSidebarConfig,
 } from "~/components/app-sidebar";
 
@@ -43,6 +45,7 @@ type NavLink = {
 
 const MYSPACE_SECTION_PATHS = [
   "/myspace",
+  "/community-standing",
   "/edit-profile",
   "/my-applications",
   "/my-ticket",
@@ -95,6 +98,7 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
       ? "workspace"
       : lastSection;
 
+  const workspaceEntry = useWorkspaceEntryPath();
   const sectionLink: NavLink =
     activeSection === "myspace"
       ? {
@@ -105,15 +109,24 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
           isSection: true,
         }
       : {
-          to: "/workspace/volunteer",
+          // The first Workspace page that is switched on; hidden if none is.
+          to: workspaceEntry ?? "/workspace",
           label: "Workspace",
           icon: LayoutDashboard,
           forceActive: isInWorkspace,
           isSection: true,
+          hide: !workspaceEntry,
         };
 
-  const navLinks: NavLink[] = [
-    { ...sectionLink, hide: !user },
+  const isPathEnabled = useIsPathEnabled();
+  // Areas switched off in tk-admin drop out of the menus.
+  const withFeatureSwitches = (links: NavLink[]) =>
+    links.map((link) =>
+      link.hide || isPathEnabled(link.to) ? link : { ...link, hide: true },
+    );
+
+  const navLinks: NavLink[] = withFeatureSwitches([
+    { ...sectionLink, hide: !user || sectionLink.hide },
     { to: "/", label: "Home", icon: House },
 
     { to: "/forum", label: "Forum", icon: MessagesSquare },
@@ -123,16 +136,21 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
     { to: "/events", label: "Events", icon: Calendar },
     { to: "/education", label: "Education", icon: GraduationCap },
     { to: "/khmer-voices", label: "Khmer Voices", icon: ClipboardPen },
-    { to: "/about", label: "About", icon: CircleUser, hide: !!user },
+    // { to: "/about", label: "About", icon: CircleUser, hide: !!user },
     { to: "/poc", label: "POC", icon: TvMinimalPlay, hide: true },
-  ];
-  const mobileNavLinks: NavLink[] = [
-    { ...sectionLink, hide: !user },
+  ]);
+  // The bottom bar holds five; Khmer Voices fills the last slot when
+  // Launchpad is off (or for visitors, who have no Workspace item).
+  const mobileNavLinks: NavLink[] = withFeatureSwitches([
+    { ...sectionLink, hide: !user || sectionLink.hide },
     { to: "/", label: "Home", icon: House },
     { to: "/forum", label: "Forum", icon: MessagesSquare },
     { to: "/volunteer", label: "Volunteer", icon: HeartHandshake },
     { to: "/launchpad", label: "Launchpad", icon: BriefcaseBusiness },
-  ];
+    { to: "/khmer-voices", label: "Voices", icon: ClipboardPen },
+  ])
+    .filter((link) => !link.hide)
+    .slice(0, 5);
 
   const mobileSpaceNav = !user
     ? null
@@ -142,13 +160,13 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b border-[#f1f5f9] bg-white shadow-sm">
+      <header className="sticky top-0 z-50 w-full bg-white shadow-sm after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-[#f1f5f9]">
         <div
           className={cn(
-            "flex h-(--navbar-height) w-full items-center justify-between gap-2 px-4 transition-[padding] duration-400 ease-out motion-reduce:transition-none md:gap-4",
+            "flex h-(--navbar-height) w-full items-center justify-between gap-2 px-4 transition-[padding] duration-400 ease-out motion-reduce:transition-none sm:px-6 md:gap-4",
             isInSpaceSection
               ? "md:px-10"
-              : "lg:px-[max(0.5rem,calc((100%-87.5rem)/2+0.5rem))]",
+              : "md:px-8 lg:px-[max(2rem,calc((100%-87.5rem)/2+0.5rem))]",
           )}
         >
           <div className="flex shrink-0 items-center gap-1">

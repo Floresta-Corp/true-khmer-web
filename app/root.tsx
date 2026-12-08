@@ -15,6 +15,16 @@ import { NotFound } from "./features/error/components/not-found";
 import { getScrollRestorationKey } from "./lib/scroll-restoration";
 import { pageMeta, SITE } from "./lib/seo";
 import { isIndexableOrigin, resolveSiteOrigin } from "./lib/seo/origin.server";
+import {
+  featureGateMiddleware,
+  featuresContext,
+} from "./lib/server/features.server";
+
+/**
+ * Runs before every loader and action: pages of an area switched off in
+ * tk-admin answer 404 even when the URL is typed directly.
+ */
+export const middleware: Route.MiddlewareFunction[] = [featureGateMiddleware];
 
 /**
  * Publishes the SEO context every route's `meta` reads back out of `matches`.
@@ -23,14 +33,24 @@ import { isIndexableOrigin, resolveSiteOrigin } from "./lib/seo/origin.server";
  * given only a pathname, and also runs in the browser -- neither the canonical
  * host nor the "is this deployment indexable" decision is knowable there.
  */
-export function loader({ request }: Route.LoaderArgs) {
+export function loader({ request, context }: Route.LoaderArgs) {
   const origin = resolveSiteOrigin(request);
-  return { seo: { origin, indexable: isIndexableOrigin(origin) } };
+  return {
+    seo: { origin, indexable: isIndexableOrigin(origin) },
+    // The snapshot the middleware read for this request, so the UI (menus,
+    // filters) and the page loaders always agree on which areas are on.
+    features: context.get(featuresContext),
+  };
 }
 
-/** The origin cannot change between navigations, so root never refetches. */
+/**
+ * Refetch on every navigation so the feature switches the UI reads match the
+ * ones the middleware used for this request's loaders. It costs no extra
+ * request (React Router fetches all loaders of a navigation in one) and no API
+ * call (the middleware has already read the cached switches).
+ */
 export function shouldRevalidate() {
-  return false;
+  return true;
 }
 
 /**
@@ -75,7 +95,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {children}
         <ScrollRestoration getKey={getScrollRestorationKey} />
         <Scripts />
-        <Toaster richColors theme="light" position="top-right" closeButton />
+        <Toaster
+          richColors
+          theme="light"
+          position="top-right"
+          closeButton
+          expand
+        />
       </body>
     </html>
   );

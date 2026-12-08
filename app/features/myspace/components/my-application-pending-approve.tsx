@@ -21,7 +21,7 @@ export default function MyApplicationPendingApprove() {
     );
   };
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait" initial={false}>
       {summary.APPROVED > 0 && (
         <motion.div
           key="pending-approve"

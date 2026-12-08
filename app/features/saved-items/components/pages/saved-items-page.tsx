@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFetcher, useLoaderData, useSearchParams } from "react-router";
-import { motion, useReducedMotion } from "motion/react";
 import { Loader2 } from "lucide-react";
 import SavedItemsFilterBar from "../saved-items-filter-bar";
 import SavedItemsGrid from "../saved-items-gride";
@@ -10,29 +9,23 @@ import {
   type FilterId,
   type SavedItemCard,
   type SavedItemCounts,
+  filterIdToItemType,
+  SAVED_ITEM_FEATURE,
+  SavedItemTypeSchema,
 } from "~/features/saved-items/types";
-import { ForumPageLayout } from "~/features/forum/components/forum-page-layout";
+import type { FeatureMap } from "~/lib/features";
+import WorkSpacePageLayout from "~/layout/workspace-page-layout";
+import { useFeatures } from "~/hooks/use-features";
 
-const VALID_FILTERS: FilterId[] = [
-  "all",
-  "forum",
-  "volunteer",
-  "project",
-  "course",
-  "event",
-];
-
-function getFilterFromParams(searchParams: URLSearchParams): FilterId {
-  const raw = searchParams.get("filter");
-  // "launchpad" is what older links used for what the API calls "project".
-  const normalized = raw === "launchpad" ? "project" : raw;
-  return VALID_FILTERS.includes(normalized as FilterId)
-    ? (normalized as FilterId)
-    : "all";
+/** The tab a URL selects; a switched-off area's tab falls back to "all". */
+function getFilterFromParams(
+  searchParams: URLSearchParams,
+  features: FeatureMap,
+): FilterId {
+  return filterIdToItemType(searchParams.get("filter"), features) ?? "all";
 }
 
 export default function SaveItemPage() {
-  const prefersReducedMotion = useReducedMotion();
   const loaderData = useLoaderData<typeof loader>() as SavedItemsLoaderData;
   const [searchParams, setSearchParams] = useSearchParams();
   const listFetcher = useFetcher<typeof loader>();
@@ -40,11 +33,22 @@ export default function SaveItemPage() {
 
   const [items, setItems] = useState<SavedItemCard[]>(loaderData.saveItem);
   const [counts, setCounts] = useState<SavedItemCounts>(loaderData.count);
+  const features = useFeatures();
+  // Saved items from areas switched off in tk-admin would link to pages that
+  // answer 404, so they are hidden and left out of the total.
+  const visibleItems = items.filter(
+    (item) => features[SAVED_ITEM_FEATURE[item.type]],
+  );
+  const visibleTotal = SavedItemTypeSchema.options.reduce(
+    (total, type) =>
+      features[SAVED_ITEM_FEATURE[type]] ? total + counts[type] : total,
+    0,
+  );
   const [nextCursor, setNextCursor] = useState<string | null>(
     loaderData.nextCursor,
   );
   const [activeFilter, setActiveFilter] = useState<FilterId>(() =>
-    getFilterFromParams(searchParams),
+    getFilterFromParams(searchParams, features),
   );
   const [removingIds, setRemovingIds] = useState<Set<string>>(new Set());
 
@@ -61,7 +65,14 @@ export default function SaveItemPage() {
 
   // A filter change arriving through the URL (back button, shared link).
   useEffect(() => {
-    const urlFilter = getFilterFromParams(searchParams);
+    const urlFilter = getFilterFromParams(searchParams, features);
+    // A link to a switched-off area's tab: drop it from the URL as well.
+    const rawFilter = searchParams.get("filter");
+    if (rawFilter && rawFilter !== urlFilter && urlFilter === "all") {
+      const params = new URLSearchParams(searchParams);
+      params.delete("filter");
+      setSearchParams(params, { replace: true, preventScrollReset: true });
+    }
     if (urlFilter !== activeFilter) {
       setActiveFilter(urlFilter);
       setNextCursor(null);
@@ -161,54 +172,40 @@ export default function SaveItemPage() {
   }, [unsaveFetcher.state, unsaveFetcher.data]);
 
   return (
-    <ForumPageLayout className="min-h-full lg:px-10">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: prefersReducedMotion ? 0 : 0.5,
-          ease: "easeOut",
-        }}
-      >
-        <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between lg:mb-16">
-          <div>
-            <h1 className="mb-2 text-4xl font-bold tracking-tight text-slate-950 lg:text-5xl">
-              Saved Items
-            </h1>
-            <p className="text-[15px] font-medium text-slate-500 sm:text-base">
-              Managing all your saved items across the platform ({counts.all}{" "}
-              total).
-            </p>
+    <WorkSpacePageLayout
+      title="Saved Items"
+      subtitle={`Managing all your saved items across the platform (${visibleTotal} total).`}
+    >
+      {/* Filters sit under the title, like the Workspace list pages; beside
+          it they squeezed the subtitle onto two lines. */}
+      <div className="mb-6">
+        <SavedItemsFilterBar
+          activeFilter={activeFilter}
+          onFilterChange={handleFilterChange}
+        />
+      </div>
+
+      <div className="min-w-0">
+        <SavedItemsGrid
+          activeFilter={activeFilter}
+          items={visibleItems}
+          removingIds={removingIds}
+          onUnsave={handleUnsave}
+          userId={loaderData.userId ?? undefined}
+          isLoading={
+            listFetcher.state !== "idle" &&
+            !lastFetchUrl.current.includes("cursor=")
+          }
+        />
+
+        {nextCursor && (
+          <div ref={sentinelRef} className="flex justify-center py-8">
+            {listFetcher.state === "loading" && (
+              <Loader2 className="size-6 animate-spin text-slate-400" />
+            )}
           </div>
-
-          <SavedItemsFilterBar
-            activeFilter={activeFilter}
-            onFilterChange={handleFilterChange}
-          />
-        </div>
-
-        <main className="min-w-0">
-          <SavedItemsGrid
-            activeFilter={activeFilter}
-            items={items}
-            removingIds={removingIds}
-            onUnsave={handleUnsave}
-            userId={loaderData.userId ?? undefined}
-            isLoading={
-              listFetcher.state !== "idle" &&
-              !lastFetchUrl.current.includes("cursor=")
-            }
-          />
-
-          {nextCursor && (
-            <div ref={sentinelRef} className="flex justify-center py-8">
-              {listFetcher.state === "loading" && (
-                <Loader2 className="size-6 animate-spin text-slate-400" />
-              )}
-            </div>
-          )}
-        </main>
-      </motion.div>
-    </ForumPageLayout>
+        )}
+      </div>
+    </WorkSpacePageLayout>
   );
 }

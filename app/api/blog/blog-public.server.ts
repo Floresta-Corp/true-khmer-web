@@ -1,4 +1,7 @@
-import { apiRequestPublic } from "~/lib/server/api-client.server";
+import {
+  apiRequestPublic,
+  apiRequestWithOptionalSession,
+} from "~/lib/server/api-client.server";
 import type {
   GetBlogCategoriesResponse,
   GetPublicBlogPostResponse,
@@ -9,6 +12,7 @@ export interface ListPublicBlogPostsQuery {
   page?: number;
   pageSize?: number;
   categorySlug?: string;
+  search?: string;
   sort?: "newest" | "oldest";
 }
 
@@ -22,6 +26,7 @@ export async function getPublicBlogPosts(
   if (query.pageSize !== undefined)
     searchParams.set("pageSize", String(query.pageSize));
   if (query.categorySlug) searchParams.set("categorySlug", query.categorySlug);
+  if (query.search) searchParams.set("search", query.search);
   if (query.sort) searchParams.set("sort", query.sort);
 
   const queryString = searchParams.toString();
@@ -33,9 +38,21 @@ export async function getPublicBlogPosts(
   );
 }
 
+// `likeCount` and `viewerLiked` are newer than the staging-generated client.
+export type PublicBlogPostDetail = GetPublicBlogPostResponse["post"] & {
+  likeCount: number;
+  viewerLiked: boolean;
+};
+
+export type PublicBlogPostDetailResponse = Omit<
+  GetPublicBlogPostResponse,
+  "post"
+> & { post: PublicBlogPostDetail };
+
 // GET /v1/blog/public/posts/{slug}
+// Sent with the session when there is one, so the API can fill `viewerLiked`.
 export async function getPublicBlogPostBySlug(request: Request, slug: string) {
-  return apiRequestPublic<GetPublicBlogPostResponse>(
+  return apiRequestWithOptionalSession<PublicBlogPostDetailResponse>(
     request,
     `/blog/public/posts/${encodeURIComponent(slug)}`,
     { method: "GET" },

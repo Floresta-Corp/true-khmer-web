@@ -1,6 +1,5 @@
 import { z } from "zod";
 import {
-  apiRequestPublic,
   apiRequestWithOptionalSession,
   apiRequestWithSession,
 } from "~/lib/server/api-client.server";
@@ -16,10 +15,10 @@ const PlumpiHandoffResponseSchema = z.object({
   expiresAt: z.string().datetime({ offset: true }),
 });
 
-export function getPlumpiEventCategories(request: Request) {
+export function getPlumpiEventCategories(request: Request, page = 1) {
   return apiRequestWithSession<
     Awaited<ReturnType<PlumpiApi["getV1plumpieventCategories"]>>
-  >(request, "/plumpi/event-categories?page=1&limit=100");
+  >(request, `/plumpi/event-categories?page=${page}&limit=100`);
 }
 
 export function getPlumpiOrganizations(request: Request) {
@@ -102,9 +101,13 @@ export function getPlumpiEventBySlug(request: Request, slug: string) {
 }
 
 export function getPlumpiEventOrganizer(request: Request, slug: string) {
-  return apiRequestPublic<
+  // Guests stay on the public event page; signed-in viewers get profile access
+  // appropriate to their membership. Expired sessions fall back to anonymous.
+  return apiRequestWithOptionalSession<
     Awaited<ReturnType<PlumpiApi["getV1plumpieventsslugSlugorganizer"]>>
-  >(request, `/plumpi/events/slug/${encodeURIComponent(slug)}/organizer`);
+  >(request, `/plumpi/events/slug/${encodeURIComponent(slug)}/organizer`, {
+    cache: "no-store",
+  });
 }
 
 export function getPlumpiEventPhotos(request: Request, slug: string) {
@@ -189,6 +192,18 @@ export function getPlumpiMyEvents(
   return apiRequestWithSession<
     Awaited<ReturnType<PlumpiApi["getV1plumpimyevents"]>>
   >(request, `/plumpi/myevents?${searchParams.toString()}`);
+}
+
+/**
+ * One event the user organizes — `GET /v1/plumpi/myevents/{eventId}`. Not in
+ * the generated client yet, and the row is a Plumpi pass-through either way,
+ * so the caller parses `event`.
+ */
+export function getPlumpiMyEvent(request: Request, eventId: string) {
+  return apiRequestWithSession<{ ok: true; event: unknown }>(
+    request,
+    `/plumpi/myevents/${encodeURIComponent(eventId)}`,
+  );
 }
 
 /**

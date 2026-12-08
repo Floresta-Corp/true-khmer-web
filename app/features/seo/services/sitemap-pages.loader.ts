@@ -1,5 +1,8 @@
 import { resolveSiteOrigin } from "~/lib/seo/origin.server";
 import { renderUrlset, xmlResponse, type SitemapEntry } from "../lib/xml";
+import type { LoaderFunctionArgs } from "react-router";
+import { isPathEnabled } from "~/lib/features";
+import { featuresContext } from "~/lib/server/features.server";
 
 /**
  * The site's fixed public pages.
@@ -13,6 +16,7 @@ import { renderUrlset, xmlResponse, type SitemapEntry } from "../lib/xml";
 const STATIC_ENTRIES: readonly SitemapEntry[] = [
   { path: "/", changefreq: "daily", priority: 1.0 },
   { path: "/about", changefreq: "monthly", priority: 0.7 },
+  { path: "/support/contact-us", changefreq: "yearly", priority: 0.5 },
   { path: "/khmer-voices", changefreq: "daily", priority: 0.9 },
   { path: "/community", changefreq: "weekly", priority: 0.8 },
   { path: "/education", changefreq: "daily", priority: 0.9 },
@@ -23,6 +27,7 @@ const STATIC_ENTRIES: readonly SitemapEntry[] = [
   { path: "/launchpad", changefreq: "daily", priority: 0.9 },
   { path: "/launchpad/all", changefreq: "daily", priority: 0.7 },
   { path: "/poc", changefreq: "weekly", priority: 0.7 },
+  { path: "/campaign", changefreq: "monthly", priority: 0.6 },
   { path: "/volunteer", changefreq: "daily", priority: 0.9 },
   { path: "/volunteer/all", changefreq: "daily", priority: 0.7 },
   /* The legal pages change rarely but are expected to be findable: a searcher
@@ -39,7 +44,12 @@ const STATIC_ENTRIES: readonly SitemapEntry[] = [
   },
 ];
 
-export function sitemapPagesLoader({ request }: { request: Request }) {
+export function sitemapPagesLoader({ request, context }: LoaderFunctionArgs) {
   const origin = resolveSiteOrigin(request);
-  return xmlResponse(renderUrlset(origin, STATIC_ENTRIES));
+  // Pages of a switched-off area answer 404; leave them out.
+  const features = context.get(featuresContext);
+  const entries = STATIC_ENTRIES.filter((entry) =>
+    isPathEnabled(entry.path, features),
+  );
+  return xmlResponse(renderUrlset(origin, entries));
 }

@@ -1,6 +1,7 @@
 import { Facebook, Linkedin, Youtube } from "lucide-react";
 import { Link } from "react-router";
 import LogoSvg from "~/components/icons/logoSvg";
+import { useIsPathEnabled } from "~/hooks/use-features";
 
 // Inline so the icon inherits currentColor (hover/theme) like the lucide icons.
 function TikTok({ className }: { className?: string }) {
@@ -42,7 +43,10 @@ const footerColumns = [
     heading: "About",
     links: [
       { label: "About Us", to: "/about" },
+      { label: "Contact Us", to: "/support/contact-us" },
       // { label: "Our Team", to: "/" },
+      { label: "POC", to: "/poc" },
+      { label: "Campaign", to: "/campaign" },
     ],
   },
 ];
@@ -92,9 +96,10 @@ const legalLinks = [
 ];
 
 export function Footer() {
+  const isPathEnabled = useIsPathEnabled();
   return (
     <footer className="w-full border-t border-[#e2e8f0] bg-white">
-      <div className="site-container pt-14 pb-28 sm:pb-14">
+      <div className="site-container pt-10 pb-28 sm:pt-14 md:pb-14">
         <div className="flex flex-col gap-10 lg:flex-row lg:justify-between lg:gap-20">
           {/* Brand section */}
           <div className="flex max-w-sm shrink-0 flex-col gap-5">
@@ -165,16 +170,18 @@ export function Footer() {
                   {column.heading}
                 </h3>
                 <ul className="flex flex-col gap-3">
-                  {column.links.map((link) => (
-                    <li key={link.label}>
-                      <Link
-                        to={link.to}
-                        className="text-sm leading-5 text-[#374151] transition-colors hover:text-[#2f6fe4]"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
+                  {column.links
+                    .filter((link) => isPathEnabled(link.to))
+                    .map((link) => (
+                      <li key={link.label}>
+                        <Link
+                          to={link.to}
+                          className="text-sm leading-5 text-[#374151] transition-colors hover:text-[#2f6fe4]"
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
                 </ul>
               </div>
             ))}
@@ -182,7 +189,7 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-12 flex flex-col gap-4 border-t border-[#e2e8f0] pt-8 text-sm text-[#6a7282] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-4 border-t border-[#e2e8f0] pt-6 text-sm text-[#6a7282] sm:mt-12 sm:flex-row sm:items-center sm:justify-between sm:pt-8">
           <p>© {new Date().getFullYear()} True Khmer. All Rights Reserved.</p>
           <div className="flex flex-wrap items-center gap-6">
             {legalLinks.map((link) => (

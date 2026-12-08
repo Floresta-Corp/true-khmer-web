@@ -16,6 +16,7 @@ import type {
   AuthLoginTwoFactorTotpVerifyRequest,
   AuthStatusResponse,
   AuthTokenResponse,
+  AuthTwoFactorDisableRequest,
   AuthTwoFactorEmailVerifyRequest,
   AuthTwoFactorSettingsResponse,
   AuthTwoFactorTotpSetupRequest,
@@ -23,6 +24,11 @@ import type {
   AuthTwoFactorTotpVerifyRequest,
 } from "~/types/api-client";
 import { redirect } from "react-router";
+
+// Not in the staging-generated client yet; optional until the API ships it.
+export type TwoFactorEmailSendResponse = AuthStatusResponse & {
+  expiresAt?: string;
+};
 
 type TwoFactorApiResult<T> = {
   data: T;
@@ -147,6 +153,7 @@ async function publicTwoFactorRequest<T, K extends object>(
   request: Request,
   path: string,
   body: K,
+  options: { signal?: AbortSignal } = {},
 ) {
   const base = resolveApiBase(request);
   const headers = new Headers({
@@ -159,6 +166,7 @@ async function publicTwoFactorRequest<T, K extends object>(
     credentials: "include",
     headers,
     body: JSON.stringify(body),
+    signal: options.signal,
   });
 
   const payload = (await response.json().catch(() => ({}))) as {
@@ -211,11 +219,10 @@ export function verifyTotpSetup(
 }
 
 export function sendEmailOtpSetup(request: Request) {
-  return protectedTwoFactorRequest<AuthStatusResponse, Record<string, never>>(
-    request,
-    "/auth/2fa/email/send",
-    {},
-  );
+  return protectedTwoFactorRequest<
+    TwoFactorEmailSendResponse,
+    Record<string, never>
+  >(request, "/auth/2fa/email/send", {});
 }
 
 export function verifyEmailOtpSetup(
@@ -228,30 +235,35 @@ export function verifyEmailOtpSetup(
   >(request, "/auth/2fa/email/verify", body);
 }
 
-export function disableTotp(request: Request) {
-  return protectedTwoFactorRequest<AuthStatusResponse, Record<string, never>>(
-    request,
-    "/auth/2fa/totp/disable",
-    {},
-  );
+export function disableTotp(
+  request: Request,
+  body: AuthTwoFactorDisableRequest,
+) {
+  return protectedTwoFactorRequest<
+    AuthStatusResponse,
+    AuthTwoFactorDisableRequest
+  >(request, "/auth/2fa/totp/disable", body);
 }
 
-export function disableEmailOtp(request: Request) {
-  return protectedTwoFactorRequest<AuthStatusResponse, Record<string, never>>(
-    request,
-    "/auth/2fa/email/disable",
-    {},
-  );
+export function disableEmailOtp(
+  request: Request,
+  body: AuthTwoFactorDisableRequest,
+) {
+  return protectedTwoFactorRequest<
+    AuthStatusResponse,
+    AuthTwoFactorDisableRequest
+  >(request, "/auth/2fa/email/disable", body);
 }
 
 export function sendLoginEmailOtp(
   request: Request,
   body: AuthLoginTwoFactorSessionRequest,
+  options: { signal?: AbortSignal } = {},
 ) {
   return publicTwoFactorRequest<
     AuthStatusResponse,
     AuthLoginTwoFactorSessionRequest
-  >(request, "/auth/login/2fa/email/send", body);
+  >(request, "/auth/login/2fa/email/send", body, options);
 }
 
 export function verifyLoginEmailOtp(

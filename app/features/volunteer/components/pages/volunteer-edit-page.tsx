@@ -52,7 +52,7 @@ function mapOpportunityToFormData(
     commitmentLabel: (volunteer.commitmentLabel as string) ?? "",
     commitmentDescription: (volunteer.commitmentDescription as string) ?? "",
     applicationDeadline: (volunteer.applicationDeadline as string) ?? "",
-    benefits: (volunteer.benefits as string[]) ?? [""],
+    benefits: (volunteer.benefits as string[]) ?? [],
     contact: {
       email: (contact?.email as string) ?? "",
       telegramUsername: (contact?.telegramUsername as string) ?? null,
@@ -60,7 +60,7 @@ function mapOpportunityToFormData(
       websiteUrl: (contact?.websiteUrl as string) ?? null,
     },
     roles: roles.map((r) => ({
-      id: (r.id as string) ?? "",
+      id: (r.id as string | undefined) || undefined,
       title: (r.title as string) ?? "",
       capacity: (r.capacity as number) ?? 1,
       responsibilities: (r.responsibilities as string[]) ?? [],
@@ -222,10 +222,13 @@ export default function VolunteerEditPage() {
         const mergedRoles = newRoles.map((role, i) => {
           const existingId = (role as Record<string, unknown>).id;
           if (existingId) return role;
+          // An edited role keeps its saved id; a newly added one goes without,
+          // since the API creates roles that have no id and rejects "".
           const prevRole = prev.roles[i] as Record<string, unknown> | undefined;
+          if (!prevRole?.id) return role;
           return {
             ...role,
-            id: prevRole?.id ?? "",
+            id: prevRole.id,
           } as FormDataVolunteerInput["roles"][number];
         });
         return { ...prev, roles: mergedRoles };
@@ -288,9 +291,16 @@ export default function VolunteerEditPage() {
     const submitFormData = new FormData();
     submitFormData.append("actionType", "update-volunteer");
 
-    const coverImageValue = formData.coverImageKey?.file
-      ? formData.coverImageKey.value
-      : originalCoverImageKey;
+    // A new file is uploaded by the action; a pasted image link (a value
+    // that differs from the original cover's resolved URL) is saved as-is.
+    const coverValue = formData.coverImageKey?.value ?? "";
+    const isPastedCoverUrl =
+      /^https?:\/\//i.test(coverValue) &&
+      coverValue !== resolveImageURL(originalCoverImageKey || undefined);
+    const coverImageValue =
+      formData.coverImageKey?.file || isPastedCoverUrl
+        ? coverValue
+        : originalCoverImageKey;
     const dataToSubmit = {
       ...formData,
       coverImageKey: coverImageValue,

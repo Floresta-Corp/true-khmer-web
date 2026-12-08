@@ -49,6 +49,23 @@ function isValidEmail(value: string) {
   return /^\S+@\S+\.\S+$/.test(value.trim());
 }
 
+function mapRoleToFormRole(role: LaunchpadDetail["roles"][number]) {
+  const responsibilities = role.responsibilities ?? [];
+  const description = role.description?.trim();
+  return {
+    id: role.id ?? "",
+    name: role.title ?? "",
+    capacity: role.capacity ?? 1,
+    // Older roles only have a free-text description; carry it over as the
+    // first responsibility so the owner can see and edit it.
+    responsibilities:
+      responsibilities.length === 0 && description
+        ? [description]
+        : responsibilities,
+    requirements: role.requirements ?? [],
+  };
+}
+
 function mapProjectToFormFields(project: LaunchpadDetail) {
   return {
     name: project.name ?? "",
@@ -62,13 +79,7 @@ function mapProjectToFormFields(project: LaunchpadDetail) {
     coverKey: project.coverKey ?? "",
     materialDocumentKey: project.documentKeys ?? [],
     materialDocumentName: project.documentNames ?? [],
-    roles:
-      project.roles?.map((r) => ({
-        id: r.id ?? "",
-        name: r.title ?? "",
-        capacity: r.capacity ?? 1,
-        description: r.description ?? "",
-      })) ?? [],
+    roles: project.roles?.map(mapRoleToFormRole) ?? [],
   };
 }
 
@@ -90,7 +101,8 @@ const launchpadEditSchema = z.object({
         id: z.string(),
         name: z.string().min(1, "Role name is required"),
         capacity: z.number().int().gt(0, "Capacity must be at least 1"),
-        description: z.string(),
+        responsibilities: z.array(z.string()),
+        requirements: z.array(z.string()),
       }),
     )
     .min(1, "At least one role is required"),
@@ -128,6 +140,8 @@ export default function LaunchpadEditPage() {
   const values = watch();
 
   const [coverFile, setCoverFile] = useState<File | null>(null);
+  // A pasted/dropped image link replaces the cover key directly (no upload).
+  const [coverUrl, setCoverUrl] = useState("");
   const [materialDocuments, setMaterialDocuments] = useState<File[]>([]);
   const [detailErrors, setDetailErrors] = useState<DetailErrors>({});
   const [roleErrors, setRoleErrors] = useState<RoleErrors>({});
@@ -146,13 +160,7 @@ export default function LaunchpadEditPage() {
   );
 
   const originalRoles = useMemo(
-    () =>
-      (project?.roles ?? []).map((r) => ({
-        id: r.id ?? "",
-        name: r.title ?? "",
-        capacity: r.capacity ?? 1,
-        description: r.description ?? "",
-      })),
+    () => (project?.roles ?? []).map(mapRoleToFormRole),
     [project],
   );
 
@@ -329,7 +337,8 @@ export default function LaunchpadEditPage() {
         id: role.id || undefined,
         name: role.name.trim(),
         capacity: role.capacity,
-        description: role.description.trim() || null,
+        responsibilities: role.responsibilities,
+        requirements: role.requirements,
       })),
       materialDocumentKey: values.materialDocumentKey,
       materialDocumentName: values.materialDocumentName,
@@ -441,14 +450,12 @@ export default function LaunchpadEditPage() {
                   telegramUsernameError={roleErrors.telegramUsername}
                   originalRoles={originalRoles}
                   onRolesChange={(roles) => {
-                    const mergedRoles = roles.map((role, i) => {
-                      const existingId = values.roles[i]?.id;
-                      return {
-                        ...role,
-                        id: existingId || "",
-                      };
-                    });
-                    setValue("roles", mergedRoles as any);
+                    // Keep each role's own id; matching by index would hand a
+                    // removed role's id to whichever role shifts into its slot.
+                    setValue(
+                      "roles",
+                      roles.map((role) => ({ ...role, id: role.id ?? "" })),
+                    );
                   }}
                   onResetRoles={() => setValue("roles", originalRoles)}
                   onMaterialDocumentsChange={setMaterialDocuments}
@@ -495,12 +502,24 @@ export default function LaunchpadEditPage() {
                     })) ?? []
                   }
                   existingCoverUrl={existingCoverUrl}
+                  coverUrl={coverUrl}
                   errors={detailErrors}
                   onNameChange={(value) => setValue("name", value)}
                   onCategoryChange={(value) => setValue("categoryId", value)}
                   onCityChange={(value) => setValue("cityId", value)}
                   onDeadlineChange={(value) => setValue("deadline", value)}
-                  onCoverChange={(file) => setCoverFile(file)}
+                  onCoverChange={(file) => {
+                    setCoverFile(file);
+                    if (coverUrl) {
+                      setCoverUrl("");
+                      setValue("coverKey", project?.coverKey ?? "");
+                    }
+                  }}
+                  onCoverUrlChange={(url) => {
+                    setCoverFile(null);
+                    setCoverUrl(url);
+                    setValue("coverKey", url);
+                  }}
                   onDescriptionChange={(value) =>
                     setValue("description", value)
                   }

@@ -59,9 +59,11 @@ function isSameFile(a: File | null, b: File): boolean {
 }
 
 export type LaunchpadRoleInput = {
+  id?: string;
   name: string;
   capacity: number;
-  description: string;
+  responsibilities: string[];
+  requirements: string[];
 };
 
 export type LaunchpadFormState = {
@@ -74,6 +76,8 @@ export type LaunchpadFormState = {
   phoneNumber: string;
   telegramUsername: string;
   coverFile: File | null;
+  /** A pasted/dropped image link used as the cover instead of a file. */
+  coverUrl: string;
   materialDocuments: File[];
   coverFileSnapshot: PersistedFileSnapshot | null;
   materialDocumentSnapshots: PersistedFileSnapshot[];
@@ -90,6 +94,7 @@ export type LaunchpadCreateStore = LaunchpadFormState & {
   setPhoneNumber: (value: string) => void;
   setTelegramUsername: (value: string) => void;
   setCoverFile: (file: File | null) => void;
+  setCoverUrl: (url: string) => void;
   setMaterialDocuments: (files: File[]) => void;
   setRoles: (roles: LaunchpadRoleInput[]) => void;
   rehydrateFiles: () => Promise<void>;
@@ -107,6 +112,7 @@ const initialState: LaunchpadFormState = {
   phoneNumber: "",
   telegramUsername: "",
   coverFile: null,
+  coverUrl: "",
   materialDocuments: [],
   coverFileSnapshot: null,
   materialDocumentSnapshots: [],
@@ -127,7 +133,7 @@ export const useLaunchpadCreateStore = create<LaunchpadCreateStore>()(
       setPhoneNumber: (value: string) => set({ phoneNumber: value }),
       setTelegramUsername: (value: string) => set({ telegramUsername: value }),
       setCoverFile: (file: File | null) => {
-        set({ coverFile: file, coverFileSnapshot: null });
+        set({ coverFile: file, coverFileSnapshot: null, coverUrl: "" });
 
         if (!file) return;
 
@@ -143,6 +149,8 @@ export const useLaunchpadCreateStore = create<LaunchpadCreateStore>()(
             console.error("Failed to persist cover file snapshot", error);
           });
       },
+      setCoverUrl: (url: string) =>
+        set({ coverUrl: url, coverFile: null, coverFileSnapshot: null }),
       setMaterialDocuments: (files: File[]) => {
         set({ materialDocuments: files, materialDocumentSnapshots: [] });
 
@@ -210,7 +218,28 @@ export const useLaunchpadCreateStore = create<LaunchpadCreateStore>()(
     }),
     {
       name: "launchpad-create-store",
-      version: 1,
+      version: 2,
+      // v1 drafts kept one free-text description per role; carry it over as
+      // the first responsibility, as the API migration does for saved roles.
+      migrate: (persisted, version) => {
+        const state = persisted as Partial<LaunchpadFormState> | null;
+        if (!state || version >= 2) return state as LaunchpadCreateStore;
+        const legacyRoles = (state.roles ?? []) as Array<
+          Partial<LaunchpadRoleInput> & { description?: string }
+        >;
+        const migrated: Partial<LaunchpadFormState> = {
+          ...state,
+          roles: legacyRoles.map((role) => ({
+            name: role.name ?? "",
+            capacity: role.capacity ?? 1,
+            responsibilities: role.description?.trim()
+              ? [role.description.trim()]
+              : [],
+            requirements: [],
+          })),
+        };
+        return migrated as LaunchpadCreateStore;
+      },
       storage: {
         getItem: (name) => {
           if (typeof window === "undefined") return null;
@@ -257,6 +286,7 @@ export const useLaunchpadCreateStore = create<LaunchpadCreateStore>()(
           telegramUsername: state.telegramUsername,
           roles: state.roles,
           coverFile: null,
+          coverUrl: state.coverUrl,
           materialDocuments: [],
           coverFileSnapshot: state.coverFileSnapshot,
           materialDocumentSnapshots: state.materialDocumentSnapshots,

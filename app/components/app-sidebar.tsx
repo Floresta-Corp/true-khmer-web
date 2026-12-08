@@ -32,7 +32,13 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "~/components/ui/sidebar";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
 import { useUserDisplay } from "~/hooks/use-user-display";
+import { useIsPathEnabled } from "~/hooks/use-features";
 import { cn } from "~/lib/utils";
 import type { loader as appLayoutLoader } from "~/layout/app-layout";
 
@@ -47,6 +53,7 @@ export type SidebarNavItem = {
 
 export interface AppSidebarProps {
   roleLabel: string;
+  roleDescription?: string;
 
   items: SidebarNavItem[];
   headerAccentSrc?: string;
@@ -54,9 +61,13 @@ export interface AppSidebarProps {
   footer: SpaceSwitchFooter;
 }
 
+const roleBadgeClassName =
+  "w-fit truncate rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-600 focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:outline-none";
+
 export default function AppSidebar({
   roleLabel,
-  items,
+  roleDescription,
+  items: allItems,
   headerAccentSrc,
   footer,
 }: AppSidebarProps) {
@@ -66,6 +77,10 @@ export default function AppSidebar({
     useRouteLoaderData<typeof appLayoutLoader>("layout/app-layout");
   const user = routeData?.user;
   const { displayName, initials, profileImage } = useUserDisplay(user);
+  const isPathEnabled = useIsPathEnabled();
+  // Areas switched off in tk-admin drop out of the sidebar.
+  const items = allItems.filter((item) => isPathEnabled(item.to));
+  const switchFooter = useEnabledSpaceFooter(footer);
 
   if (isMobile) return null;
 
@@ -117,9 +132,28 @@ export default function AppSidebar({
               <span className="truncate text-base font-semibold text-[#344256]">
                 {displayName}
               </span>
-              <span className="w-fit truncate rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-600">
-                {roleLabel}
-              </span>
+              {roleDescription ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      className={cn(roleBadgeClassName, "cursor-help")}
+                    >
+                      {roleLabel}
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side="bottom"
+                    align="start"
+                    sideOffset={6}
+                    className="leading-5"
+                  >
+                    {roleDescription}
+                  </TooltipContent>
+                </Tooltip>
+              ) : (
+                <span className={roleBadgeClassName}>{roleLabel}</span>
+              )}
             </div>
           </div>
         </div>
@@ -145,7 +179,7 @@ export default function AppSidebar({
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="p-2">
-        <SpaceSwitchButton {...footer} />
+        {switchFooter && <SpaceSwitchButton {...switchFooter} />}
       </SidebarFooter>
     </Sidebar>
   );
@@ -191,15 +225,31 @@ const workspaceNavItems: SidebarNavItem[] = [
   },
 ];
 
+export function useWorkspaceEntryPath(): string | null {
+  const isPathEnabled = useIsPathEnabled();
+  return workspaceNavItems.find((item) => isPathEnabled(item.to))?.to ?? null;
+}
+
+export function useEnabledSpaceFooter(
+  footer: SpaceSwitchFooter | undefined,
+): SpaceSwitchFooter | null {
+  const workspaceEntry = useWorkspaceEntryPath();
+  if (!footer) return null;
+  if (footer.spaceId !== "workspace") return footer;
+  return workspaceEntry ? { ...footer, to: workspaceEntry } : null;
+}
+
 export const mySpaceSidebarConfig: AppSidebarProps = {
   roleLabel: "Member",
+  roleDescription:
+    "You're in My Space, your personal area. Keep track of your profile, applications, tickets, saved items and classes.",
   items: [
     {
       id: "myprofile",
       label: "My Profile",
       to: "/myspace",
       icon: UserRound,
-      matchPaths: ["/edit-profile"],
+      matchPaths: ["/edit-profile", "/community-standing"],
     },
     {
       id: "myapplications",
@@ -232,7 +282,11 @@ export const mySpaceSidebarConfig: AppSidebarProps = {
       title: "Welcome to your Workspace",
       description:
         "This is where you manage everything you post to the community. Here's what you can do:",
-      items: workspaceNavItems.map(({ label, icon }) => ({ label, icon })),
+      items: workspaceNavItems.map(({ label, icon, to }) => ({
+        label,
+        icon,
+        to,
+      })),
       confirmLabel: "Go to Workspace",
     },
   },
@@ -240,6 +294,8 @@ export const mySpaceSidebarConfig: AppSidebarProps = {
 
 export const workSpaceSidebarConfig: AppSidebarProps = {
   roleLabel: "Creator",
+  roleDescription:
+    "You're in Workspace, where you manage what you post to the community: volunteer roles, launchpad projects, discussions, courses, events and voices.",
   items: workspaceNavItems,
   headerAccentSrc: "/images/workspace-icon.png",
   footer: {

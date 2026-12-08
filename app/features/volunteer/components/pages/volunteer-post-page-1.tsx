@@ -22,6 +22,7 @@ import CommitmentSection from "../commitment-section";
 import ImpactSection from "../impact-section";
 import type { FormDataVolunteerInput } from "~/features/volunteer/types";
 import { cn } from "~/lib/utils";
+import { useImageDropPaste } from "~/hooks/use-image-drop-paste";
 
 export type VolunteerPostPage1Errors = {
   title?: string;
@@ -127,12 +128,10 @@ export default function VolunteerPostPage1({
   }, []);
 
   const [benefits, setBenefits] = useState(() =>
-    formData.benefits && formData.benefits.length > 0
-      ? formData.benefits.map((benefit, index) => ({
-          id: index,
-          value: benefit,
-        }))
-      : [{ id: Date.now(), value: "" }],
+    (formData.benefits ?? []).map((benefit, index) => ({
+      id: index,
+      value: benefit,
+    })),
   );
 
   const handleAddBenefit = () => {
@@ -174,10 +173,7 @@ export default function VolunteerPostPage1({
     onUpdateField("communityImpact", value || (null as any));
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const selectImageFile = (file: File) => {
     // Basic validations
     const isImage = file.type.startsWith("image/");
     const maxSizeInBytes = 5 * 1024 * 1024; // 5MB
@@ -202,9 +198,24 @@ export default function VolunteerPostPage1({
       file,
       value: URL.createObjectURL(file),
     });
-
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    setDetailErrors((prev) => ({ ...prev, coverImageKey: undefined }));
   };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    if (file) selectImageFile(file);
+  };
+
+  // A pasted/dropped link is already hosted: it is kept as the cover value
+  // with no file, so the action saves it without uploading.
+  const coverDrop = useImageDropPaste<HTMLLabelElement>({
+    onFiles: ([file]) => selectImageFile(file),
+    onUrl: (url) => {
+      onUpdateField("coverImageKey", { file: null, value: url });
+      setDetailErrors((prev) => ({ ...prev, coverImageKey: undefined }));
+    },
+  });
 
   const [previewHovered, setPreviewHovered] = useState(false);
 
@@ -213,14 +224,16 @@ export default function VolunteerPostPage1({
       <section className="rounded-2xl border border-[#E1E7EF] bg-white p-6">
         <h2 className="text-[22px] leading-8.25 font-bold text-[#344256]">
           Opportunity Details
-          <span className="inline-block text-red-600">*</span>
         </h2>
 
         <div className="mt-6 border-t border-[#F3F4F6]" />
 
         <div className="mt-6 space-y-6">
           <div className="space-y-4">
-            <FieldLabel className="text-[13px] leading-[19.5px] font-semibold text-[#344256]">
+            <FieldLabel
+              required
+              className="text-[13px] leading-[19.5px] font-semibold text-[#344256]"
+            >
               Opportunity name
             </FieldLabel>
             <Input
@@ -239,7 +252,7 @@ export default function VolunteerPostPage1({
 
           <div className="grid gap-8 md:grid-cols-2">
             <div className="space-y-4">
-              <FieldLabel>Category</FieldLabel>
+              <FieldLabel required>Category</FieldLabel>
               <SelectOption
                 id="categoryId"
                 triggerClassName="mt-1.5 h-11 w-full rounded-[14px] border border-[#E1E7EF] bg-[#F8FAFC] px-3 text-sm font-medium text-black shadow-none hover:bg-[#F8FAFC] focus:ring-blue-500/45 data-[state=open]:ring-blue-500/45"
@@ -255,7 +268,7 @@ export default function VolunteerPostPage1({
             </div>
 
             <div className="space-y-4">
-              <FieldLabel>Location</FieldLabel>
+              <FieldLabel required>Location</FieldLabel>
               <SelectOption
                 id="locationId"
                 triggerClassName="mt-1.5 h-11 w-full rounded-[14px] border border-[#E1E7EF] bg-[#F8FAFC] px-3 text-sm font-medium text-black shadow-none hover:bg-[#F8FAFC] focus:ring-blue-500/45 data-[state=open]:ring-blue-500/45"
@@ -285,7 +298,7 @@ export default function VolunteerPostPage1({
             </div>
 
             <div className="space-y-4">
-              <FieldLabel>Application deadline</FieldLabel>
+              <FieldLabel required>Application deadline</FieldLabel>
               <VolunteerDatePickerField
                 value={formData.applicationDeadline}
                 onChange={(value) =>
@@ -297,7 +310,10 @@ export default function VolunteerPostPage1({
           </div>
 
           <div className="space-y-2">
-            <FieldLabel className="mb-3.5 text-[13px] leading-[19.5px] font-semibold text-[#344256]">
+            <FieldLabel
+              required
+              className="mb-3.5 text-[13px] leading-[19.5px] font-semibold text-[#344256]"
+            >
               Cover Image
             </FieldLabel>
             <label
@@ -305,6 +321,12 @@ export default function VolunteerPostPage1({
               tabIndex={0}
               role="button"
               htmlFor="coverImageKey-input"
+              ref={coverDrop.ref}
+              {...coverDrop.dropZoneProps}
+              // Reveal the delete button while the pointer is anywhere over the
+              // input, not just over the image inside its padding.
+              onPointerEnter={() => setPreviewHovered(true)}
+              onPointerLeave={() => setPreviewHovered(false)}
               onKeyDown={(e) => {
                 if (
                   e.key === "Enter" ||
@@ -319,7 +341,9 @@ export default function VolunteerPostPage1({
                 "relative mt-1.5 flex aspect-video cursor-pointer flex-col items-center justify-center rounded-2xl bg-[#fafafa] px-4 py-3 text-center",
                 errors?.coverImageKey
                   ? "border border-red-500 ring-4 ring-red-200"
-                  : "border border-dashed border-[#e5e5e5]",
+                  : coverDrop.isDragging
+                    ? "border border-dashed border-blue-500 bg-blue-50 ring-4 ring-blue-100"
+                    : "border border-dashed border-[#e5e5e5]",
               )}
               aria-invalid={Boolean(errors?.coverImageKey)}
               aria-describedby={
@@ -327,10 +351,7 @@ export default function VolunteerPostPage1({
               }
             >
               {formData.coverImageKey?.value ? (
-                <motion.div
-                  onHoverStart={() => setPreviewHovered(true)}
-                  onHoverEnd={() => setPreviewHovered(false)}
-                >
+                <motion.div>
                   <img
                     src={formData.coverImageKey.value}
                     alt="Selected cover"
@@ -377,11 +398,18 @@ export default function VolunteerPostPage1({
                   />
 
                   <p className="mt-3 text-xs leading-4.5 font-semibold">
-                    <span className="text-blue-500">Click to upload</span>{" "}
+                    <span className="text-blue-500">
+                      {coverDrop.isResolvingUrl
+                        ? "Checking image link…"
+                        : "Click to upload"}
+                    </span>{" "}
+                    <span className="text-[#525252]">
+                      or drag and drop, or paste an image or link
+                    </span>
                   </p>
 
                   <p className="mt-0.5 text-[11px] leading-4 text-[#a3a3a3]">
-                    JPG or PNG • 3MB max
+                    JPG or PNG • 5MB max
                     <br />
                     Recommended size: 1280 × 720 px (16:9)
                   </p>
@@ -410,7 +438,6 @@ export default function VolunteerPostPage1({
       <section className="rounded-2xl border border-[#E1E7EF] bg-white p-6">
         <h3 className="text-[22px] leading-8.25 font-bold text-[#1D283A]">
           Project Overview
-          <span className="text-red-600">*</span>
         </h3>
         <div className="mt-3">
           <CustomTextarea

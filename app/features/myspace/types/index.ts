@@ -64,6 +64,21 @@ export const MyApplicationListTypeSchema = z.enum([
 ]);
 export type MyApplicationListType = z.infer<typeof MyApplicationListTypeSchema>;
 
+/**
+ * The application type the list really shows, given the feature switches:
+ * volunteer rows open Volunteer pages and project rows open Launchpad pages,
+ * so a switched-off area's rows are left out. Null when both areas are off.
+ */
+export function effectiveApplicationType(
+  requested: MyApplicationListType,
+  features: { volunteer: boolean; launchpad: boolean },
+): MyApplicationListType | null {
+  if (features.volunteer && features.launchpad) return requested;
+  if (features.volunteer) return "volunteer";
+  if (features.launchpad) return "projects";
+  return null;
+}
+
 export const MyApplicationFilterSchema = z.enum([
   "all",
   "pending",
@@ -296,8 +311,9 @@ export const UpdateMySpaceInputSchema = z.object({
   phone: z.union([PhoneInputSchema, z.null()]).optional(),
   telegramUsername: z.string().nullable(),
   bio: z.string().nullable(),
-  countryId: z.string().nullable(),
-  cityId: z.string().nullable(),
+  // The API rejects null here; omit the field when no location is chosen.
+  countryId: z.string().optional(),
+  cityId: z.string().optional(),
   avatarKey: z.string().nullable(),
   skills: z.array(z.string()),
   socialLinks: SocialLinksSchema,
@@ -335,3 +351,68 @@ export interface EditProfileCertificateOption {
   courseTitle: string;
   categoryName: string | null;
 }
+
+export const StandingTabSchema = z.enum(["points", "leaderboard", "tiers"]);
+export type StandingTab = z.infer<typeof StandingTabSchema>;
+
+export const PointsBreakdownItemSchema = z.object({
+  actionType: z.string(),
+  label: z.string(),
+  points: z.number(),
+  count: z.number(),
+});
+export type PointsBreakdownItem = z.infer<typeof PointsBreakdownItemSchema>;
+
+export const PointsTransactionSchema = z.object({
+  id: z.string(),
+  actionType: z.string(),
+  label: z.string(),
+  points: z.number(),
+  createdAt: z.string(),
+});
+export type PointsTransaction = z.infer<typeof PointsTransactionSchema>;
+
+export const GetPointsHistoryResponseSchema = z.object({
+  ok: z.boolean(),
+  totalPoints: z.number(),
+  breakdown: z.array(PointsBreakdownItemSchema),
+  transactions: z.array(PointsTransactionSchema),
+  hasMore: z.boolean(),
+});
+export type GetPointsHistoryResponse = z.infer<
+  typeof GetPointsHistoryResponseSchema
+>;
+
+export const LeaderboardEntrySchema = z.object({
+  rank: z.number(),
+  userId: z.string(),
+  displayName: z.string(),
+  avatarKey: z.string().nullable(),
+  totalPoints: z.number(),
+  tier: z.object({ slug: z.string(), name: z.string() }).nullable(),
+  isMe: z.boolean(),
+});
+export type LeaderboardEntry = z.infer<typeof LeaderboardEntrySchema>;
+
+export const GetLeaderboardResponseSchema = z.object({
+  ok: z.boolean(),
+  entries: z.array(LeaderboardEntrySchema),
+  me: z.object({ rank: z.number().nullable(), totalPoints: z.number() }),
+});
+export type GetLeaderboardResponse = z.infer<
+  typeof GetLeaderboardResponseSchema
+>;
+
+export const StandingTierSchema = TierSchema.extend({
+  description: z.string().nullable(),
+  achievedAt: z.string().nullable(),
+});
+export type StandingTier = z.infer<typeof StandingTierSchema>;
+
+export const GetTiersResponseSchema = z.object({
+  ok: z.boolean(),
+  currentTierId: z.string().nullable(),
+  totalPoints: z.number(),
+  tiers: z.array(StandingTierSchema),
+});
+export type GetTiersResponse = z.infer<typeof GetTiersResponseSchema>;

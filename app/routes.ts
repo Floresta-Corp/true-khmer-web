@@ -10,6 +10,7 @@ export default [
     layout("layout/footer-layout.tsx", [
       index("routes/home.tsx"),
       route("about", "features/about/route/about.tsx"),
+      route("support/contact-us", "features/contact/route/contact.tsx"),
       route("privacy", "features/legal/route/privacy.tsx"),
       route("terms", "features/legal/route/terms.tsx"),
       route("cookies", "features/legal/route/cookies.tsx"),
@@ -51,8 +52,8 @@ export default [
         "volunteer/edit/:id",
         "features/volunteer/route/volunteer.edit.$id.tsx",
       ),
-      route("poc", "features/poc/routes/poc.tsx"),
-      route("poc/detail/:id", "features/poc/routes/poc.$id.tsx"),
+      route("poc", "features/poc/route/poc.tsx"),
+      route("campaign", "features/campaign/route/campaign.tsx"),
       route("education", "features/education/route/education.tsx"),
       route("education/all", "features/education/route/education.all.tsx"),
       route("education/:id", "features/education/route/education.$id.tsx"),
@@ -63,6 +64,10 @@ export default [
       route(
         "education/:id/certificate",
         "features/education/route/education.certificate.$id.tsx",
+      ),
+      route(
+        "education/:id/complete",
+        "features/education/route/education.complete.$id.tsx",
       ),
       route("khmer-voices", "features/blog/route/blog.tsx"),
       route("khmer-voices/:slug", "features/blog/route/blog.$slug.tsx"),
@@ -90,10 +95,22 @@ export default [
       "my-applications/detail/:sourceType/:postingId",
       "features/myspace/route/my-application.$sourceType.$postingId.tsx",
     ),
-    route("settings", "features/settings/route/settings.tsx"),
+    route("settings", "features/settings/route/settings.tsx", [
+      index("features/settings/route/settings.security.tsx"),
+      route("2fa", "features/settings/route/settings.2fa.tsx"),
+      route(
+        "2fa/authenticator",
+        "features/settings/route/settings.2fa.authenticator.tsx",
+      ),
+      route("2fa/email", "features/settings/route/settings.2fa.email.tsx"),
+    ]),
 
     layout("layout/myspace-layout.tsx", [
       route("myspace", "features/myspace/route/myspace.tsx"),
+      route(
+        "community-standing",
+        "features/myspace/route/community-standing.tsx",
+      ),
       route("edit-profile", "features/myspace/route/edit-profile.tsx"),
       route("my-applications", "features/myspace/route/my-applications.tsx"),
       route("my-ticket", "features/my-tickets/route/my-tickets.tsx"),
@@ -254,6 +271,10 @@ export default [
       "features/admin/developer-clients/route/developer-clients.tsx",
     ),
     route(
+      "feature-flags",
+      "features/admin/feature-flags/route/feature-flags.tsx",
+    ),
+    route(
       "manage-forum",
       "features/admin/manage-content/route/manage-forum.tsx",
     ),
@@ -302,6 +323,10 @@ export default [
   route("oauth/2fa", "features/oauth/route/oauth-2fa.tsx"),
   route("oauth/handoff", "features/oauth/route/oauth-handoff.tsx"),
   route("my-events/create", "features/workspace/route/my-events.create.tsx"),
+  route(
+    "my-events/:eventId",
+    "features/workspace/route/my-events.$eventId.tsx",
+  ),
 
   route("login", "routes/auth/pages/login.tsx"),
   route("login/2fa", "routes/auth/pages/login-2fa.tsx"),

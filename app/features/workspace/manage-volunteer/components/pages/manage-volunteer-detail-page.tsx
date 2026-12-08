@@ -1,5 +1,5 @@
-import { Link, useLoaderData, useParams } from "react-router";
-import { CalendarRange, EyeOff, HandHeart, Pencil, Share2 } from "lucide-react";
+import { useLoaderData } from "react-router";
+import { CalendarRange, EyeOff, HandHeart, Share2 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { ManagePostDetailLoaderData } from "../../services/manage-volunteer-detail.loader";
 import ManagePostingDetailStats from "../section/posting-detail-stats";
@@ -22,12 +22,9 @@ const STATUS_STYLES: Record<ManagePostStatus, string> = {
   SUSPENDED: "bg-orange-100 text-orange-700 border-orange-200",
 };
 
-const ease = [0.25, 0.1, 0.25, 1] as const;
-
 export default function ManagePostingDetailPage() {
   const { postDetail, suspension } =
     useLoaderData<ManagePostDetailLoaderData>();
-  const { id } = useParams();
   const prefersReducedMotion = useReducedMotion();
 
   const isSuspended = postDetail?.posting?.status === "SUSPENDED";
@@ -38,29 +35,20 @@ export default function ManagePostingDetailPage() {
       ? `posting:${postDetail.posting.id}:${suspension?.suspendedAt ?? ""}`
       : null,
   );
-  const editRoute = `/volunteer/edit/${id}`;
-
-  const fadeUp = (delay: number) => ({
-    initial: { opacity: 0, y: 16 },
-    animate: { opacity: 1, y: 0 },
-    transition: {
-      duration: prefersReducedMotion ? 0 : 0.45,
-      delay: prefersReducedMotion ? 0 : delay,
-      ease,
-    },
-  });
 
   return (
+    // Same frame and single fade as WorkSpacePageLayout; detail pages keep
+    // their own header because posting titles run long.
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
-      className="mx-auto w-full max-w-7xl"
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className="mx-auto w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 sm:pt-8 md:pt-10 lg:px-8"
     >
-      <div className="p-4 pb-24 sm:p-8 md:p-10">
-        <motion.div className="mb-6" {...fadeUp(0.05)}>
+      <div>
+        <div className="mb-6">
           <BackToButton to="/workspace/volunteer" />
-        </motion.div>
+        </div>
 
         {isSuspended && (
           <>
@@ -72,10 +60,7 @@ export default function ManagePostingDetailPage() {
               suspendedAt={suspension?.suspendedAt}
             />
 
-            <motion.div
-              {...fadeUp(0.1)}
-              className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3"
-            >
+            <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3">
               <EyeOff className="h-4 w-4 shrink-0 text-orange-600" />
               <p className="min-w-0 flex-1 text-sm font-medium text-orange-800">
                 This {postingNoun} is on moderation hold — only you can see it,
@@ -88,15 +73,12 @@ export default function ManagePostingDetailPage() {
               >
                 See reason
               </button>
-            </motion.div>
+            </div>
           </>
         )}
 
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-          <motion.div
-            {...fadeUp(0.15)}
-            className="flex w-full min-w-0 flex-col gap-3"
-          >
+          <div className="flex w-full min-w-0 flex-col gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
                 <HandHeart size={18} />
@@ -122,29 +104,15 @@ export default function ManagePostingDetailPage() {
               {postDetail?.posting?.title}
             </h1>
 
-            <motion.div
-              {...fadeUp(0.2)}
-              className="flex items-center gap-2 text-sm text-gray-400"
-            >
+            <div className="flex items-center gap-2 text-sm text-gray-400">
               <CalendarRange size={13} />
               <span>
                 Posted {formatDate(postDetail?.posting?.createdAt ?? "-")}
               </span>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
 
-          <motion.div
-            {...fadeUp(0.2)}
-            className="flex w-full shrink-0 items-center gap-3 sm:w-auto md:self-start"
-          >
-            <Link
-              to={editRoute}
-              className="shadow-brand-blue/20 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-bold whitespace-nowrap text-white shadow-lg transition-all hover:scale-[1.02] active:scale-95 sm:w-auto"
-            >
-              <Pencil size={18} />
-              Edit Posting
-            </Link>
-
+          <div className="flex w-full shrink-0 items-center gap-3 sm:w-auto md:self-start">
             <div className="relative h-11 w-11 shrink-0">
               {postDetail?.posting ? (
                 <ManagePostOption
@@ -157,19 +125,19 @@ export default function ManagePostingDetailPage() {
                 <p>Loading options...</p>
               )}
             </div>
-          </motion.div>
+          </div>
         </div>
 
-        <motion.div {...fadeUp(0.3)} className="mt-10">
+        <div className="mt-10">
           <ManagePostingDetailStats />
-        </motion.div>
+        </div>
 
-        <motion.div {...fadeUp(0.4)} className="mt-6 overflow-x-auto">
+        <div className="mt-6 overflow-x-auto">
           <ManagePostingDetailTable
             applicants={postDetail?.applicants ?? []}
             postingId={postDetail?.posting?.id ?? ""}
           />
-        </motion.div>
+        </div>
       </div>
     </motion.div>
   );

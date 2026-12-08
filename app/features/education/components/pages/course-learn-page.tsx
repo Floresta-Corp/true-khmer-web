@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLoaderData, useFetcher, useSearchParams } from "react-router";
-import { Bookmark, ChevronLeft, Lock, Menu, MoreVertical } from "lucide-react";
-import { BackLink } from "~/components/back-link";
+import {
+  Bookmark,
+  Check,
+  ChevronLeft,
+  Info,
+  Lock,
+  MoreVertical,
+  PanelLeftOpen,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   DropdownMenu,
@@ -15,7 +22,10 @@ import { LearnSidebar } from "../learn-sidebar";
 import { InstructorContactButtons } from "../instructor-contact-buttons";
 import { LessonPlayer } from "../lesson-player";
 import { toActiveLesson } from "~/features/education/lib/map-lesson";
-import { formatPageCount } from "~/features/education/lib/lesson-media";
+import {
+  formatDuration,
+  formatPageCount,
+} from "~/features/education/lib/lesson-media";
 import type { educationLearnAction } from "~/features/education/services/education-learn.action";
 import type { educationLearnLoader } from "~/features/education/services/education-learn.loader";
 import type {
@@ -40,6 +50,7 @@ export default function CourseLearnPage() {
     nextLessonId,
     resumePoints,
     lastLessonId,
+    certificateEarned,
   } = useLoaderData<typeof educationLearnLoader>();
 
   const progress = useFetcher<typeof educationLearnAction>();
@@ -85,6 +96,17 @@ export default function CourseLearnPage() {
 
   const [isSaved, setIsSaved] = useState(course.isSaved);
   const [isPanelOpen, setIsPanelOpen] = useState(true);
+
+  useEffect(() => {
+    const phone = window.matchMedia("(max-width: 767px)");
+    if (phone.matches) setIsPanelOpen(false);
+
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setIsPanelOpen(false);
+    };
+    phone.addEventListener("change", onChange);
+    return () => phone.removeEventListener("change", onChange);
+  }, [activeLesson.id]);
   const [openSectionIds, setOpenSectionIds] = useState<Set<string>>(
     () => new Set([activeLesson.sectionId]),
   );
@@ -449,18 +471,6 @@ export default function CourseLearnPage() {
           </a>
         )} */}
 
-        {!isPanelOpen && (
-          <button
-            type="button"
-            title="Show content panel"
-            aria-label="Show content panel"
-            onClick={() => setIsPanelOpen(true)}
-            className={overlayButton}
-          >
-            <Menu className="size-4" aria-hidden />
-          </button>
-        )}
-
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
@@ -498,16 +508,31 @@ export default function CourseLearnPage() {
   return (
     <EducationPage surface="muted" layout="full">
       <div className="shrink-0 py-3.5">
-        <BackLink
+        <Link
           to={`/education/${course.id}`}
           className="inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-[#1C5DD4] transition-colors hover:underline"
         >
           <ChevronLeft className="size-4 shrink-0" aria-hidden />
-          <span className="truncate">Back to course</span>
-        </BackLink>
+          <span className="truncate">Back to course page</span>
+        </Link>
       </div>
 
-      <div className="flex min-h-0 flex-1 items-stretch overflow-hidden bg-white">
+      <div className="relative flex min-h-0 flex-1 items-stretch overflow-hidden bg-white">
+        {!isPanelOpen && (
+          <div className="flex h-full w-14 shrink-0 flex-col items-center border-r border-[#E5E7EB] bg-white py-4.5">
+            <button
+              type="button"
+              onClick={() => setIsPanelOpen(true)}
+              title="Show content panel"
+              aria-label="Show content panel"
+              aria-expanded={false}
+              className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-gray-100"
+            >
+              <PanelLeftOpen className="size-4.5 text-[#1A1A2E]" aria-hidden />
+            </button>
+          </div>
+        )}
+
         {isPanelOpen && (
           <LearnSidebar
             course={course}
@@ -530,6 +555,7 @@ export default function CourseLearnPage() {
             totalLessons={flatLessons.length}
             hasQuiz={course.hasQuiz}
             quizUnlocked={allComplete}
+            certificateEarned={certificateEarned}
           />
         )}
 
@@ -542,16 +568,43 @@ export default function CourseLearnPage() {
             onGateChange={handleGateChange}
           />
 
+          {gate?.secondsShort &&
+            gateLessonId === activeLesson.id &&
+            !completedLessonIds.has(activeLesson.id) && (
+              <p
+                role="status"
+                className="mx-7 mt-5.5 flex items-start gap-2.5 rounded-lg border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-4 py-3 text-sm text-[#92400E]"
+              >
+                <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>
+                  Part of this lesson was skipped. Play the parts you missed
+                  (about {formatDuration(gate.secondsShort)} more) to finish it
+                  and open the next lesson.
+                </span>
+              </p>
+            )}
+
           <div className="px-7 pt-5.5 pb-7.5">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4 pb-5.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                {course.hasQuiz && allComplete && (
+                {certificateEarned ? (
                   <Link
-                    to={`/education/${course.id}/quiz`}
-                    className="rounded-full bg-[#1C5DD4] px-5.5 py-2.75 text-sm font-bold text-white transition-colors hover:bg-[#174FB4]"
+                    to={`/education/${course.id}/complete`}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#1FC16B]/15 px-5.5 py-2.75 text-sm font-bold text-[#1FC16B] transition-colors hover:bg-[#1FC16B]/25"
                   >
-                    Take the quiz
+                    <Check className="size-4" aria-hidden />
+                    Class completed
                   </Link>
+                ) : (
+                  course.hasQuiz &&
+                  allComplete && (
+                    <Link
+                      to={`/education/${course.id}/quiz`}
+                      className="rounded-full bg-[#1C5DD4] px-5.5 py-2.75 text-sm font-bold text-white transition-colors hover:bg-[#174FB4]"
+                    >
+                      Take the quiz
+                    </Link>
+                  )
                 )}
               </div>
 

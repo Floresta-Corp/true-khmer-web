@@ -12,6 +12,7 @@ import { getPublicQuestionPagination } from "~/api/forum/forum-question.server";
 import { getPublicBlogPosts } from "~/api/blog/blog-public.server";
 import { listPublicCourses } from "~/api/education/education.server";
 import { toCourseSummary } from "~/features/education/lib/map-catalog";
+import { featuresContext } from "~/lib/server/features.server";
 
 const LAUNCHPAD_LIMIT = 4;
 const VOLUNTEER_LIMIT = 4;
@@ -20,8 +21,15 @@ const BLOG_POST_LIMIT = 4;
 const EVENT_LIMIT = 4;
 const COURSE_LIMIT = 4;
 
-export async function homeLoader({ request }: LoaderFunctionArgs) {
+/** Runs `load` only when the area is switched on; null hides its section. */
+function whenEnabled<T>(enabled: boolean, load: () => Promise<T>) {
+  return enabled ? load() : Promise.resolve(null);
+}
+
+export async function homeLoader({ request, context }: LoaderFunctionArgs) {
   const userId = await getUserId(request);
+  // Read once per request by the root middleware.
+  const features = context.get(featuresContext);
 
   const [
     user,
@@ -33,12 +41,12 @@ export async function homeLoader({ request }: LoaderFunctionArgs) {
     courses,
   ] = await Promise.all([
     getUser(request),
-    loadLaunchpads(request),
-    loadVolunteers(request, userId),
-    loadDiscussions(request),
-    loadBlogPosts(request),
-    loadEvents(request),
-    loadCourses(request),
+    whenEnabled(features.launchpad, () => loadLaunchpads(request)),
+    whenEnabled(features.volunteer, () => loadVolunteers(request, userId)),
+    whenEnabled(features.forum, () => loadDiscussions(request)),
+    whenEnabled(features.khmer_voices, () => loadBlogPosts(request)),
+    whenEnabled(features.events, () => loadEvents(request)),
+    whenEnabled(features.education, () => loadCourses(request)),
   ]);
 
   return {
