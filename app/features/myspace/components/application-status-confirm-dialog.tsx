@@ -16,6 +16,8 @@ interface ApplicationStatusConfirmDialogProps {
   trigger: ReactNode;
   onConfirm: () => void;
   isSubmitting: boolean;
+  /** Withdraw only: how many roles the withdrawal covers. */
+  pendingRoleCount?: number;
 }
 
 export default function ApplicationStatusConfirmDialog({
@@ -23,6 +25,7 @@ export default function ApplicationStatusConfirmDialog({
   trigger,
   onConfirm,
   isSubmitting,
+  pendingRoleCount = 1,
 }: ApplicationStatusConfirmDialogProps) {
   const isDecline = action === "decline";
   const isWithdraw = action === "withdraw";
@@ -32,7 +35,9 @@ export default function ApplicationStatusConfirmDialog({
       ? "Decline Application"
       : "Confirm Participation";
   const description = isWithdraw
-    ? "Are you sure you want to withdraw this application?"
+    ? pendingRoleCount > 1
+      ? `Are you sure you want to withdraw this application? All ${pendingRoleCount} roles still under review will be withdrawn.`
+      : "Are you sure you want to withdraw this application?"
     : isDecline
       ? "Are you sure you want to decline this offer? This action cannot be undone."
       : "Are you sure you want to accept this position? This will confirm your participation in the project.";

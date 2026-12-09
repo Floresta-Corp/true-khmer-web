@@ -88,6 +88,7 @@ function StatusSummary({
   closedBySystem,
   roleTitle,
   actions,
+  pendingRoleCount,
   isSubmitting,
   canArchive,
   isArchived,
@@ -103,6 +104,7 @@ function StatusSummary({
     canDecline: boolean;
     canWithdraw: boolean;
   };
+  pendingRoleCount: number;
   isSubmitting: boolean;
   canArchive: boolean;
   isArchived: boolean;
@@ -248,6 +250,7 @@ function StatusSummary({
           ) : canWithdraw ? (
             <ApplicationStatusConfirmDialog
               action="withdraw"
+              pendingRoleCount={pendingRoleCount}
               isSubmitting={isSubmitting}
               onConfirm={() => onStatusAction("withdraw")}
               trigger={
@@ -400,6 +403,10 @@ export default function MyApplicationDetailPage() {
     ? `${owner.postedCount} ${owner.postedCount === 1 ? "post" : "posts"} created`
     : "Organizer";
   const inactive = ["DECLINED", "WITHDRAWN"].includes(roleStatus.toUpperCase());
+  // Withdrawing withdraws every role still under review, not just this one.
+  const pendingRoleCount = roles.filter((role) =>
+    ["SUBMITTED", "UNDER_REVIEW"].includes(role.status.toUpperCase()),
+  ).length;
   const postingDetailHref =
     sourceType === "volunteer"
       ? `/volunteer/detail/${postingId}`
@@ -642,6 +649,7 @@ export default function MyApplicationDetailPage() {
                 closedBySystem={closedBySystem}
                 roleTitle={roleTitle}
                 actions={selectedRole?.actions}
+                pendingRoleCount={pendingRoleCount}
                 isSubmitting={fetcher.state !== "idle"}
                 canArchive={detail.canArchive}
                 isArchived={detail.archived}
