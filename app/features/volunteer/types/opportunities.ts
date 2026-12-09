@@ -3,6 +3,7 @@ import {
   type CountryCode,
 } from "libphonenumber-js";
 import * as z from "zod";
+import { StatusSchema } from "~/features/workspace/manage-volunteer/types";
 import { PaginationSchema } from "~/services/types";
 
 export const CommitmentLabelEnum = z.enum(["Light", "Regular", "Intensive"]);
@@ -92,7 +93,7 @@ export const OpportunityDetailSchema = z.object({
   totalView: z.number(),
   coverImageKey: z.string(),
   benefits: z.array(z.string()),
-  status: z.string(),
+  status: StatusSchema,
   suspendedAt: z.string().nullish(),
   suspensionReason: z.string().nullish(),
   publishedAt: z.string().nullish(),

@@ -35,6 +35,7 @@ import AvailableRolesSection from "../sections/available-role-section";
 import { Separator } from "~/components/ui/separator";
 import OrganizerCard from "../sections/organizer-card";
 import VolunteerReportDialog from "../dialog/volunteer-report-dialog";
+import dateDiff from "~/helper/dateDiff";
 
 interface VolunteerDetailPageProps {}
 
@@ -42,6 +43,9 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
   const { userId, volunteer, reportReasons } = useLoaderData<typeof loader>();
   const prefersReducedMotion = useReducedMotion();
   const fetcher = useFetcher();
+  const isClosed =
+    dateDiff(volunteer?.endDate, new Date().toISOString()) > 0 ||
+    volunteer?.status === "COMPLETED";
   const [isSaved, setIsSaved] = useState(volunteer?.viewerSave ?? false);
   const [reportOpen, setReportOpen] = useState(false);
   const navigate = useNavigate();
@@ -218,7 +222,7 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
               }}
               className="flex flex-col gap-8 overflow-hidden rounded-3xl bg-white"
             >
-              <OpportunityCover volunteer={volunteer} />
+              <OpportunityCover isClosed={isClosed} volunteer={volunteer} />
             </motion.article>
 
             <Tabs
@@ -272,6 +276,7 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
                   <Card className="rounded-3xl bg-white shadow-none">
                     <CardContent className="p-6">
                       <AvailableRolesSection
+                        isClosed={isClosed}
                         roles={(volunteer as any).roles}
                         showHeader
                         hideApplyButton={hideApplyButton}

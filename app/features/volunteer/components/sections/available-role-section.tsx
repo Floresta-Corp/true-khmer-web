@@ -15,12 +15,14 @@ interface AvailableRolesSectionProps {
   roles: Role[];
   showHeader?: boolean;
   hideApplyButton?: boolean;
+  isClosed: boolean;
 }
 
 export default function AvailableRolesSection({
   roles,
   hideApplyButton,
   showHeader = true,
+  isClosed,
 }: AvailableRolesSectionProps) {
   return (
     <div className="space-y-5">
@@ -38,6 +40,7 @@ export default function AvailableRolesSection({
       >
         {roles.map((role) => (
           <RoleCard
+            isClosed={isClosed}
             key={role.id}
             role={role}
             roles={roles}
@@ -53,9 +56,10 @@ interface RoleCardProps {
   role: Role;
   roles: Role[];
   hideApplyButton?: boolean;
+  isClosed: boolean;
 }
 
-function RoleCard({ role, hideApplyButton }: RoleCardProps) {
+function RoleCard({ role, hideApplyButton, isClosed }: RoleCardProps) {
   const {
     addRole,
     removeRole,
@@ -102,7 +106,7 @@ function RoleCard({ role, hideApplyButton }: RoleCardProps) {
           <div className="my-7.25 w-full pt-7.25 pb-3">
             <div className="flex w-full items-center gap-2">
               <Button
-                disabled={role.viewerApplied}
+                disabled={role.viewerApplied || isClosed}
                 className={cn(
                   "h-10 flex-1 bg-[#1c5dd4] px-6 text-sm font-medium text-[#f8fafc] hover:bg-[#184fb0]",
                   role.viewerApplied && "opacity-50",
