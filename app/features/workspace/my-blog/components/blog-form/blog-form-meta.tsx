@@ -56,7 +56,7 @@ export function BlogFormMeta({ form, children }: BlogFormMetaProps) {
             refs.excerptInputRef.current?.focus();
           }}
           rows={1}
-          className="blog-compose-title min-h-0 w-full resize-none border-0 bg-transparent px-0 text-slate-950 outline-none placeholder:text-slate-400 focus:outline-none dark:bg-transparent dark:text-white dark:placeholder:text-slate-500"
+          className="blog-compose-title min-h-0 w-full resize-none rounded-none border-0 bg-transparent px-0 py-0 text-slate-950 shadow-none outline-none placeholder:text-slate-400 focus-visible:border-transparent focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100 dark:bg-transparent dark:text-white dark:placeholder:text-slate-500 dark:disabled:bg-transparent"
           placeholder="Title"
         />
         <Textarea
@@ -68,7 +68,7 @@ export function BlogFormMeta({ form, children }: BlogFormMetaProps) {
             resizeTextarea(event.currentTarget);
           }}
           rows={1}
-          className="blog-compose-subtitle min-h-0 w-full resize-none border-0 bg-transparent px-0 text-slate-600 outline-none placeholder:text-slate-400 focus:outline-none dark:bg-transparent dark:text-slate-300 dark:placeholder:text-slate-500"
+          className="blog-compose-subtitle min-h-0 w-full resize-none rounded-none border-0 bg-transparent px-0 py-0 text-slate-600 shadow-none outline-none placeholder:text-slate-400 focus-visible:border-transparent focus-visible:ring-0 disabled:bg-transparent disabled:opacity-100 dark:bg-transparent dark:text-slate-300 dark:placeholder:text-slate-500 dark:disabled:bg-transparent"
           placeholder="Add a subtitle..."
         />
       </div>
