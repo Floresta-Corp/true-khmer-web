@@ -11,6 +11,13 @@ import {
   uploadOpportunityCoverImage,
 } from "~/api/volunteer/volunteer.opportunities.server";
 import { VolunteerOpportunityInputSchema } from "~/features/volunteer/types/volunteer-types";
+import {
+  downloadRemoteImage,
+  isRemoteImageUrl,
+} from "~/lib/server/remote-image.server";
+
+// Matches the 5 MB limit the cover picker enforces.
+const COVER_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
 export async function volunteerCreateAction({ request }: ActionFunctionArgs) {
   const auth = await requireUser(request);
@@ -26,10 +33,31 @@ export async function volunteerCreateAction({ request }: ActionFunctionArgs) {
     }
 
     try {
-      if (file && file instanceof File && file.size > 0) {
+      let coverFile = file instanceof File && file.size > 0 ? file : null;
+      // A pasted image link the browser could not download: fetch it here and
+      // upload it like a chosen file. The API only accepts covers uploaded
+      // through its own presign, and answers a bare link "Validation failed".
+      const pastedCoverUrl = (
+        JSON.parse(dataStr) as { coverImageKey?: unknown }
+      ).coverImageKey;
+      if (!coverFile && isRemoteImageUrl(pastedCoverUrl)) {
+        coverFile = await downloadRemoteImage(
+          pastedCoverUrl,
+          COVER_IMAGE_MAX_BYTES,
+        );
+        if (!coverFile) {
+          return withAuthData(auth, {
+            ok: false,
+            error:
+              "Couldn't use that image link. Download the image and upload it instead.",
+          });
+        }
+      }
+
+      if (coverFile) {
         const { data } = await uploadOpportunityCoverImage(request, {
-          contentType: file.type,
-          fileSize: file.size,
+          contentType: coverFile.type,
+          fileSize: coverFile.size,
         });
         const upload = data.upload;
         if (!upload.uploadUrl)
@@ -41,7 +69,7 @@ export async function volunteerCreateAction({ request }: ActionFunctionArgs) {
         const uploadResult = await fetch(upload.uploadUrl, {
           headers: upload.requiredHeaders,
           method: upload.method,
-          body: file,
+          body: coverFile,
         });
 
         if (uploadResult.ok) {

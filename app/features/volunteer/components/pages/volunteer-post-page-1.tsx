@@ -23,6 +23,7 @@ import ImpactSection from "../impact-section";
 import type { FormDataVolunteerInput } from "~/features/volunteer/types";
 import { cn } from "~/lib/utils";
 import { useImageDropPaste } from "~/hooks/use-image-drop-paste";
+import { fetchImageAsFile } from "~/lib/image-transfer";
 
 export type VolunteerPostPage1Errors = {
   title?: string;
@@ -207,14 +208,24 @@ export default function VolunteerPostPage1({
     if (file) selectImageFile(file);
   };
 
-  // A pasted/dropped link is already hosted: it is kept as the cover value
-  // with no file, so the action saves it without uploading.
+  // An image dragged from another page (or a pasted link) arrives as a URL.
+  // The API accepts only covers uploaded through its own presign, so download
+  // the image and upload it like a chosen file. Most hosts block that from the
+  // browser (CORS); then the link is kept and the action downloads it on the
+  // server instead.
+  const selectImageUrl = async (url: string) => {
+    const file = await fetchImageAsFile(url);
+    if (file) {
+      selectImageFile(file);
+      return;
+    }
+    onUpdateField("coverImageKey", { file: null, value: url });
+    setDetailErrors((prev) => ({ ...prev, coverImageKey: undefined }));
+  };
+
   const coverDrop = useImageDropPaste<HTMLLabelElement>({
     onFiles: ([file]) => selectImageFile(file),
-    onUrl: (url) => {
-      onUpdateField("coverImageKey", { file: null, value: url });
-      setDetailErrors((prev) => ({ ...prev, coverImageKey: undefined }));
-    },
+    onUrl: (url) => void selectImageUrl(url),
   });
 
   const [previewHovered, setPreviewHovered] = useState(false);

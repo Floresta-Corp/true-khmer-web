@@ -24,7 +24,25 @@ function firstIssueMessage(
   return `${path}${first.message}`;
 }
 
+function firstApiIssue(details: unknown): string | null {
+  const issues = (details as { issues?: unknown } | undefined)?.issues;
+  if (!Array.isArray(issues)) return null;
+  const first: unknown = issues[0];
+  if (typeof first === "string") return first;
+  if (
+    first !== null &&
+    typeof first === "object" &&
+    typeof (first as { message?: unknown }).message === "string"
+  ) {
+    return (first as { message: string }).message;
+  }
+  return null;
+}
+
 function parseZodError(details: unknown): string | null {
+  const apiIssue = firstApiIssue(details);
+  if (apiIssue) return apiIssue;
+
   const errDetails = details as { error?: { message?: string } } | undefined;
   if (errDetails?.error?.message) {
     try {

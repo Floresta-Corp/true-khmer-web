@@ -1,6 +1,13 @@
 import { useState, useEffect, useMemo } from "react";
 import { Calendar as CalendarIcon } from "lucide-react";
-import { format, isValid, parse, parseISO, startOfToday } from "date-fns";
+import {
+  endOfDay,
+  format,
+  isValid,
+  parse,
+  parseISO,
+  startOfToday,
+} from "date-fns";
 import { Calendar } from "~/components/ui/calendar";
 import {
   Popover,
@@ -22,6 +29,15 @@ type VolunteerDatePickerFieldProps = {
   placeholder?: string;
   disablePastDates?: boolean;
 };
+
+/**
+ * A deadline lasts until the end of the chosen day. Midnight at its start
+ * would make "today" already past, which the API refuses ("must be in the
+ * future").
+ */
+function toDeadline(day: Date) {
+  return endOfDay(day).toISOString();
+}
 
 export default function VolunteerDatePickerField({
   value,
@@ -67,13 +83,13 @@ export default function VolunteerDatePickerField({
 
     // A fully typed-out past date must not silently keep the previously
     // committed value; clear it so the field's own validation surfaces.
-    onChange(minDate && parsed < minDate ? "" : parsed.toISOString());
+    onChange(minDate && parsed < minDate ? "" : toDeadline(parsed));
   }
 
   function handleCalendarSelect(date: Date | undefined) {
     if (date) {
       setInputValue(format(date, DATE_FORMAT));
-      onChange(date.toISOString());
+      onChange(toDeadline(date));
     } else {
       setInputValue("");
       onChange("");
