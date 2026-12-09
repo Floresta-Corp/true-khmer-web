@@ -29,6 +29,7 @@ interface VolunteerAvailableOpportunitiesProps {
   isLoading?: boolean;
   onMutationComplete?: () => void;
   limit?: number;
+  onLengthChange?: (length: number) => void;
 }
 
 export function VolunteerAvailableOpportunities({
@@ -41,6 +42,7 @@ export function VolunteerAvailableOpportunities({
   isLoading: externalLoading = false,
   onMutationComplete,
   limit = DEFAULT_LIMIT,
+  onLengthChange,
 }: VolunteerAvailableOpportunitiesProps) {
   const location = useLocation();
   const fetcher = useFetcher();
@@ -155,7 +157,11 @@ export function VolunteerAvailableOpportunities({
       setHasMore(false);
     }
   }, [fetcher.state, fetcher.data]);
-
+  useEffect(() => {
+    if (items.length > 0) {
+      onLengthChange?.(items.length);
+    }
+  }, [items]);
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel || !hasMore) return;
@@ -172,7 +178,6 @@ export function VolunteerAvailableOpportunities({
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, [hasMore, loading, loadMore]);
-
   return (
     <section
       className={className || "w-full bg-gray-50 px-6 py-10 md:px-12 lg:px-28"}
