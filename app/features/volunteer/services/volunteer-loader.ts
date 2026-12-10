@@ -21,15 +21,15 @@ export async function volunteerLoader({ request }: VolunteerRoute.LoaderArgs) {
   const categoryId = url.searchParams.get("categoryId") ?? undefined;
   const limit = url.searchParams.get("limit");
   const search = url.searchParams.get("search")?.trim() || undefined;
-
+  const timeCommitment = url.searchParams.get("commitmentLabel") ?? undefined;
   const filter = {
     cursor,
     locationId,
     categoryId,
     limit: limit ? Number(limit) : undefined,
     search,
+    timeCommitment,
   };
-
   const userId = await getUserId(request);
   const [categories, opportunities, locations] = userId
     ? await Promise.all([

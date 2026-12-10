@@ -146,6 +146,7 @@ export const VolunteerOpportunityFilterSchema = z.object({
   categoryId: z.string().nullish(),
   limit: z.number().nullish(),
   search: z.string().nullish(),
+  timeCommitment: z.string().nullish(),
 });
 
 export type VolunteerOpportunityFilter = z.infer<
