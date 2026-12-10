@@ -115,7 +115,6 @@ export default function VolunteerPostPage1({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
   const navigate = useNavigate();
-
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -127,7 +126,6 @@ export default function VolunteerPostPage1({
       behavior: prefersReducedMotion ? "auto" : "smooth",
     });
   }, []);
-
   const [benefits, setBenefits] = useState(() =>
     (formData.benefits ?? []).map((benefit, index) => ({
       id: index,
@@ -311,6 +309,7 @@ export default function VolunteerPostPage1({
             <div className="space-y-4">
               <FieldLabel required>Application deadline</FieldLabel>
               <VolunteerDatePickerField
+                disableAfter={new Date(formData.startDate)}
                 value={formData.applicationDeadline}
                 onChange={(value) =>
                   onUpdateField("applicationDeadline", value)

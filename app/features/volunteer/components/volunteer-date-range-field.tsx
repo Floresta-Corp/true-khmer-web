@@ -66,6 +66,7 @@ export default function VolunteerDateRangeField({
           />
           <PopoverContent align="start" className="w-auto p-0">
             <Calendar
+              disabled={{ before: new Date() }}
               mode="range"
               selected={start ? { from: start, to: end } : undefined}
               defaultMonth={start ?? new Date()}
