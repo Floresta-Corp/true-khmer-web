@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { CircleCheck, CircleX, RotateCcw, Trophy } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { CARD_SHADOW } from "~/features/education/lib/education-styles";

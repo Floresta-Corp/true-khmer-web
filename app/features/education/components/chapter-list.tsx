@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { CheckCircle2, ChevronDown, Circle, GraduationCap } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { CARD } from "~/features/education/lib/education-styles";

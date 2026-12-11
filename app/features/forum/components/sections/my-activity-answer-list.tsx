@@ -9,7 +9,8 @@ import {
 } from "lucide-react";
 import ThreadsTitle from "./threads-title";
 import { Card, CardContent } from "~/components/ui/card";
-import { useLoaderData, Link } from "react-router";
+import { useLoaderData } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import type { loader } from "../../route/forum.new";
 import { Button } from "~/components/ui/button";
 import { formatMinutesOrHoursAgo } from "~/lib/time";

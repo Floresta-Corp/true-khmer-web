@@ -1,10 +1,6 @@
 import { useMemo } from "react";
-import {
-  Link,
-  useActionData,
-  useLoaderData,
-  useSearchParams,
-} from "react-router";
+import { useActionData, useLoaderData, useSearchParams } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { ShieldCheck } from "lucide-react";
 import { sanitizeRedirectPath } from "~/lib/redirects";
 import type { Oauth2faLoader } from "../../services/oauth-2fa.loader";

@@ -1,12 +1,6 @@
 import { Suspense, useEffect, useState } from "react";
-import {
-  Await,
-  Link,
-  useFetcher,
-  useLoaderData,
-  useLocation,
-  useNavigation,
-} from "react-router";
+import { Await, useFetcher, useLoaderData, useNavigation } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 import { NotebookPen, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmationModal } from "~/components/confirmation-modal";

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, Navigate, useFetcher, useNavigate } from "react-router";
+import { useFetcher } from "react-router";
+import { Link, Navigate, useNavigate } from "~/lib/i18n/navigation";
 import QRCode from "qrcode";
 import { KeyRound } from "lucide-react";
 import { Button } from "~/components/ui/button";

@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { BookOpen, CheckCircle2 } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { formatRemaining } from "~/features/my-classes/lib/format";

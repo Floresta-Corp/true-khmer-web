@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, useFetcher, useNavigate } from "react-router";
+import { useFetcher } from "react-router";
+import { Link, Navigate, useNavigate } from "~/lib/i18n/navigation";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Label } from "~/components/ui/label";

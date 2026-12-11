@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { Button } from "~/components/ui/button";
 
 const FLOWER = "/home-romdoul-flower.svg";

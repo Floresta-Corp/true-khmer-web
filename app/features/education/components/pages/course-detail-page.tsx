@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { useFetcher, useLoaderData, useNavigate } from "react-router";
+import { useFetcher, useLoaderData } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 import { copyToClipboard } from "~/lib/clipboard";

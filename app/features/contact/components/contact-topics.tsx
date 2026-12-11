@@ -1,5 +1,5 @@
 import { Mail, MessageSquare } from "lucide-react";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 
 import type { ContactCategory } from "../lib/contact-schema";
 import type { ContactTopic } from "../types";

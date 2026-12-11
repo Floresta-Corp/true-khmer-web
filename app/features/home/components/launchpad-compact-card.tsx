@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import dayjs from "dayjs";
 import { resolveImageURL } from "~/lib/utils";
 import type { LaunchpadOpportunity } from "~/features/launchpad/types";

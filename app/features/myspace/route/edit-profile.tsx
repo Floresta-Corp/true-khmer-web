@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
-import { useLoaderData, useNavigate, useFetcher, Form } from "react-router";
+import { useLoaderData, useFetcher, Form } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import { toast } from "sonner";
 import { showActionSuccessToast } from "~/components/notification-toast";
 import { useForm, type FieldErrors } from "react-hook-form";

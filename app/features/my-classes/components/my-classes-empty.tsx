@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { BookmarkPlus, GraduationCap, Search, Trophy } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import type { MyClassTab } from "~/features/my-classes/types";

@@ -8,7 +8,8 @@ import {
 import { toast } from "sonner";
 import { showActionSuccessToast } from "~/components/notification-toast";
 import { Plus, X } from "lucide-react";
-import { Link, useFetcher, useLocation, useRevalidator } from "react-router";
+import { useFetcher, useRevalidator } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {

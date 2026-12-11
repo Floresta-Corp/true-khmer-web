@@ -1,4 +1,5 @@
-import { useLoaderData, useNavigate, useNavigation } from "react-router";
+import { useLoaderData, useNavigation } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useMemo } from "react";
 import { InfiniteScrollTrigger } from "~/components/infinite-scroll-trigger";

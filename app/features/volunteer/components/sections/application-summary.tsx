@@ -9,7 +9,7 @@ import { useVolunteerSelectedRoles } from "../../../../stores/selected-volunteer
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import { AnimatePresence, motion } from "motion/react";
-import { useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate } from "~/lib/i18n/navigation";
 
 interface ApplicationSummaryProps {
   volunteer: OpportunityDetail;

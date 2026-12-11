@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import { useFetcher, useNavigate } from "react-router";
+import { useFetcher } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import {
   CheckCircle2,
   FileText,

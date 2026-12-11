@@ -6,7 +6,7 @@ import { useLaunchpadSelectedRoles } from "../../../../stores/selected-launchpad
 import { Star, Trash2, Send, Info } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { AnimatePresence, motion } from "motion/react";
-import { useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate } from "~/lib/i18n/navigation";
 
 interface LaunchpadJoinProjectCardProps {
   project: LaunchpadDetail;

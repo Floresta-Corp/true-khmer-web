@@ -1,4 +1,5 @@
-import { Outlet, data, useLoaderData, useLocation } from "react-router";
+import { Outlet, data, useLoaderData } from "react-router";
+import { useLocation } from "~/lib/i18n/navigation";
 import { Navbar } from "~/components/navbar";
 import type { Route } from "./+types/app-layout";
 import { getOptionalUser } from "~/lib/server/route-guards.server";

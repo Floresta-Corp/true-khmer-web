@@ -11,7 +11,8 @@ import {
   Ticket,
   UserRound,
 } from "lucide-react";
-import { Link, useLocation, useRouteLoaderData } from "react-router";
+import { useRouteLoaderData } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 import SpaceSwitchButton, {
   type SpaceSwitchFooter,
 } from "~/components/space-switch/space-switch-button";

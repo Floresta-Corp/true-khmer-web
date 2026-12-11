@@ -1,9 +1,5 @@
-import {
-  useLoaderData,
-  useParams,
-  useNavigate,
-  useSearchParams,
-} from "react-router";
+import { useLoaderData, useParams, useSearchParams } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import type { profileLoader } from "../../services/profile.loader";
 import { motion, useReducedMotion } from "motion/react";
 import BackToButton from "~/components/back-to-button";

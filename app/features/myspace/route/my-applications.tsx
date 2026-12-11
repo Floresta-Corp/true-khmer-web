@@ -4,7 +4,8 @@ import MyApplicationRightSidebar from "../components/section/my-application-righ
 import MyApplicationCardList from "../components/section/my-application-card-list";
 import MyApplicationMainContentHeader from "../components/section/my-application-main-content-header";
 import MyApplicationPendingApprove from "../components/my-application-pending-approve";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { AnimatePresence } from "motion/react";
 import WorkSpacePageLayout from "~/layout/workspace-page-layout";
 import { ChevronLeft } from "lucide-react";

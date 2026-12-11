@@ -4,7 +4,8 @@ import { VolunteerCategoriesSection } from "../components/pages/section/voluntee
 import { motion, useReducedMotion } from "motion/react";
 import VolunteerHeader from "../components/pages/section/volunteer-header";
 import { volunteerLoader } from "~/features/volunteer/services/volunteer-loader";
-import { useLoaderData, useNavigate, useRevalidator } from "react-router";
+import { useLoaderData, useRevalidator } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import { volunteerAction } from "~/features/volunteer/services/volunteer-action";
 import { metaOrigin, pageMeta } from "~/lib/seo";
 import { breadcrumbJsonLd } from "~/lib/seo/structured-data";

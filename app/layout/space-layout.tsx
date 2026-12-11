@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { Outlet, useLocation, useNavigationType } from "react-router";
+import { Outlet, useNavigationType } from "react-router";
+import { useLocation } from "~/lib/i18n/navigation";
 import AppSidebar, { type AppSidebarProps } from "~/components/app-sidebar";
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { TooltipProvider } from "~/components/ui/tooltip";

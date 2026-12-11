@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
-import { Link, useLoaderData } from "react-router";
+import { useLoaderData } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import type { loader } from "../../../route/volunteer";
 import type { Location } from "~/features/volunteer/types/volunteer-types";

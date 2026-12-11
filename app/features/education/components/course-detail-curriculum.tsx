@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDown, Lock } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import { cn } from "~/lib/utils";
 import type { CourseDetail } from "~/features/education/types";
 import { LessonTypeIcon } from "./lesson-type-icon";

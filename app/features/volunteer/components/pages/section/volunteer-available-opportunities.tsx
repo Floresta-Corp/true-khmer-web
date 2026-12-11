@@ -1,5 +1,6 @@
 import { ChevronRight, Search } from "lucide-react";
-import { Link, useFetcher, useLocation } from "react-router";
+import { useFetcher } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 import { Button } from "~/components/ui/button";
 import type { Opportunity } from "~/features/volunteer/types/volunteer-types";
 import type { Pagination } from "~/services/types";

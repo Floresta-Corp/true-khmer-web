@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 
 export default function BlogCommentSignInPrompt() {
   const location = useLocation();

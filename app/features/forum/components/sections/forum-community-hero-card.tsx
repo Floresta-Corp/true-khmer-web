@@ -1,12 +1,8 @@
 import { Image as ImageIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import {
-  Link,
-  useLoaderData,
-  useLocation,
-  useRouteLoaderData,
-} from "react-router";
+import { useLoaderData, useRouteLoaderData } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 import type { loader } from "../../route/forum.new";
 import type { loader as appLayoutLoader } from "~/layout/app-layout";
 import AskQuestionDialog from "../dialog/ask-question-dialog";

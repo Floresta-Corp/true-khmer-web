@@ -1,4 +1,5 @@
-import { Link, useLoaderData } from "react-router";
+import { useLoaderData } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { Share2 } from "lucide-react";
 import IconButton from "~/components/icon-button";
 import { SanitizedHtml } from "~/components/sanitized-html";

@@ -1,11 +1,11 @@
 import { AnimatePresence, motion } from "motion/react";
 import {
-  Link,
   useFetcher,
   useLoaderData,
   useNavigation,
   useSearchParams,
 } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import {
   BadgeCheck,
   Calendar,

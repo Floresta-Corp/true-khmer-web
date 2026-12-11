@@ -1,4 +1,5 @@
 import { createContext, data, type MiddlewareFunction } from "react-router";
+import { splitLocalePath } from "~/lib/i18n/locale";
 import { apiRequestPublic } from "~/lib/server/api-client.server";
 import {
   FALLBACK_FEATURES,
@@ -86,7 +87,10 @@ export const featureGateMiddleware: MiddlewareFunction<Response> = async (
   const features = await getFeatures(request);
   context.set(featuresContext, features);
 
-  const feature = featureForPath(new URL(request.url).pathname);
+  // /km/forum is the forum too.
+  const feature = featureForPath(
+    splitLocalePath(new URL(request.url).pathname).pathname,
+  );
   if (feature && !features[feature]) {
     throw data(null, { status: 404, statusText: "Not Found" });
   }

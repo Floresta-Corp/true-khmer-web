@@ -2,11 +2,11 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import {
   Form,
-  Link,
   useActionData,
   useNavigation,
   useSearchParams,
 } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { z } from "zod";
 import { FormDivider } from "~/routes/auth/components/form-divider";
 import { FormError } from "~/routes/auth/components/form-error";

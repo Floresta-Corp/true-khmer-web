@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLoaderData, useFetcher, useSearchParams } from "react-router";
+import { useLoaderData, useFetcher, useSearchParams } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import {
   Bookmark,
   Check,

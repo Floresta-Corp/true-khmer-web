@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { Globe, Mail, MapPin, Phone } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { readString } from "~/features/events/lib/public-event-data";

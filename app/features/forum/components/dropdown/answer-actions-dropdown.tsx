@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, EllipsisVertical, Flag, Pencil, Trash2 } from "lucide-react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,

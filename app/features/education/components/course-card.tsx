@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { Bookmark, Clock, Star, Users } from "lucide-react";
 import { cn } from "~/lib/utils";
 import type { CourseSummary } from "~/features/education/types";

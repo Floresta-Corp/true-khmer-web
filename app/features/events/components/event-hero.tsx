@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { CalendarDays, Search } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 

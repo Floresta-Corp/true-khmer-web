@@ -8,7 +8,8 @@ import {
 import { ProfileHeader } from "../components/myspace-profile-header";
 import { MyAchievementsCard } from "../components/myspace-my-achievements-card";
 import WorkSpacePageLayout from "~/layout/workspace-page-layout";
-import { useFetcher, useNavigate, useSearchParams } from "react-router";
+import { useFetcher, useSearchParams } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import MyspaceBioCard from "../components/myspace-bio-card";
 import { CommunityStandingCard } from "../components/myspace-community-standing-cards";
 import ProfileHeaderCard from "~/features/profile/components/card/profile-header-card";

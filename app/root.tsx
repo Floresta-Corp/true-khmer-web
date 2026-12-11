@@ -5,7 +5,10 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "react-router";
+import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 import type { Route } from "./+types/root";
 import "./app.css";
@@ -15,16 +18,23 @@ import { NotFound } from "./features/error/components/not-found";
 import { getScrollRestorationKey } from "./lib/scroll-restoration";
 import { pageMeta, SITE } from "./lib/seo";
 import { isIndexableOrigin, resolveSiteOrigin } from "./lib/seo/origin.server";
+import { splitLocalePath } from "./lib/i18n/locale";
 import {
   featureGateMiddleware,
   featuresContext,
 } from "./lib/server/features.server";
+import { localeMiddleware } from "./lib/server/locale.server";
 
 /**
- * Runs before every loader and action: pages of an area switched off in
- * tk-admin answer 404 even when the URL is typed directly.
+ * Runs before every loader and action, in order: the page's language (from
+ * /km, or a redirect there for a visitor who chose Khmer), then the feature
+ * gate: pages of an area switched off in tk-admin answer 404 even when the URL
+ * is typed directly.
  */
-export const middleware: Route.MiddlewareFunction[] = [featureGateMiddleware];
+export const middleware: Route.MiddlewareFunction[] = [
+  localeMiddleware,
+  featureGateMiddleware,
+];
 
 /**
  * Publishes the SEO context every route's `meta` reads back out of `matches`.
@@ -83,8 +93,10 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  // The URL, not loader data: the Layout also renders error pages.
+  const { locale } = splitLocalePath(useLocation().pathname);
   return (
-    <html lang="en">
+    <html lang={locale}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -108,6 +120,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const { locale } = splitLocalePath(useLocation().pathname);
+  const { i18n } = useTranslation();
+
+  // Moving between an English and a Khmer page without a reload.
+  useEffect(() => {
+    if (i18n.language !== locale) void i18n.changeLanguage(locale);
+  }, [i18n, locale]);
+
   return <Outlet />;
 }
 

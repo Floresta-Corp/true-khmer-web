@@ -1,11 +1,11 @@
 import { Suspense, useEffect, useState } from "react";
 import {
   Await,
-  Link,
   useLoaderData,
   useNavigation,
   useSearchParams,
 } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { CalendarDays, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import {
   Form,
-  Link,
   useActionData,
   useNavigation,
   useSearchParams,
 } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { ArrowLeft } from "lucide-react";
 import { InlineMessage } from "~/routes/auth/components/inline-message";
 import { Button } from "~/components/ui/button";

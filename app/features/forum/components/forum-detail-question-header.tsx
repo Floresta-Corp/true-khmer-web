@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Bookmark, EllipsisVertical, Flag } from "lucide-react";
-import { useFetcher, useLocation } from "react-router";
+import { useFetcher } from "react-router";
+import { useLocation } from "~/lib/i18n/navigation";
 import { toast } from "sonner";
 import { useFetcherOutcome } from "~/hooks/use-fetcher-outcome";
 import { Button } from "~/components/ui/button";
@@ -14,7 +15,7 @@ import ForumReportDialog, {
   ReportDialogType,
   type ReportReasonData,
 } from "./dialog/forum-report-dialog";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import type { QuestionResponse } from "~/types/api-client";
 import { resolveImageURL } from "~/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";

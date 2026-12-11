@@ -205,6 +205,16 @@ body {
   }
 }
 
+/* Khmer pages: the Khmer face first, so Latin text in them keeps Geist but
+   Khmer never falls through to a system font; and no added letter-spacing,
+   which pulls Khmer syllables apart. */
+html[lang="km"] {
+  --font-sans: "Noto Sans Khmer Variable", "Geist Variable", sans-serif;
+}
+html[lang="km"] [class*="tracking-"] {
+  letter-spacing: normal;
+}
+
 /* Hide scrollbar but keep scroll functionality */
 .scrollbar-hide {
   -ms-overflow-style: none; /* IE and Edge */

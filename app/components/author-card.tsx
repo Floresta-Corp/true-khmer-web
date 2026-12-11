@@ -1,5 +1,5 @@
 import { Mail, PhoneCall, Send } from "lucide-react";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
 import { getInitials } from "~/routes/onboarding/domain/profile/profile-utils";

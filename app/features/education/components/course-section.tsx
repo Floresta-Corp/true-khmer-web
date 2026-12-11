@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { ChevronRight } from "lucide-react";
 import type { CourseSummary } from "~/features/education/types";
 import { CourseCard } from "./course-card";

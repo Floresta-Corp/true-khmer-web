@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { useFetcher, useNavigate, useParams } from "react-router";
+import { useFetcher, useParams } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import { toast } from "sonner";
 import type { Role } from "~/features/volunteer/types/opportunities";
 import { BatchApplyApplicationInputSchema } from "~/features/volunteer/types/application";

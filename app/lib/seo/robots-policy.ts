@@ -1,3 +1,9 @@
+import {
+  isLocalizablePath,
+  localizePath,
+  splitLocalePath,
+} from "~/lib/i18n/locale";
+
 type PrivateRule = {
   path: string;
 
@@ -68,7 +74,8 @@ function normalise(pathname: string): string {
 }
 
 export function isPrivatePath(pathname: string): boolean {
-  const path = normalise(pathname);
+  // /km/settings is as private as /settings.
+  const path = normalise(splitLocalePath(pathname).pathname);
   return [...PRIVATE_RULES, ...NOINDEX_RULES].some((rule) =>
     rule.match.test(path),
   );
@@ -96,3 +103,9 @@ export const SITEMAP_PATHS = [
   "/sitemap-launchpad.xml",
   "/sitemap-community.xml",
 ] as const;
+
+/** The rule's path in every language, for robots.txt: /settings, /km/settings. */
+export function localizedRulePaths(rule: PrivateRule): string[] {
+  if (!isLocalizablePath(rule.path)) return [rule.path];
+  return [rule.path, localizePath(rule.path, "km")];
+}

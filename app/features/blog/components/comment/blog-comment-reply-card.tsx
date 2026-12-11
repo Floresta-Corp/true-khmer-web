@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { useLocation } from "react-router";
+import { useLocation } from "~/lib/i18n/navigation";
 import { cn } from "~/lib/utils";
 import type { RepliedBlogCommentResponse } from "~/types/api-client";
 import type { BlogCommentViewer } from "../../types";

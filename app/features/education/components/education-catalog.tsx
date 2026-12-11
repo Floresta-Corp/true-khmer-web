@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import FilterPanelHeader from "~/components/filter-panel-header";
-import {
-  Link,
-  useLoaderData,
-  useLocation,
-  useNavigation,
-  useSearchParams,
-} from "react-router";
+import { useLoaderData, useNavigation, useSearchParams } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import {

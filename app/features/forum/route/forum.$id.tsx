@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useLoaderData } from "react-router";
+import { useLoaderData } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { EyeOff, MessageCircle } from "lucide-react";
 import { motion } from "motion/react";
 import QuestionVoteComponent from "../components/question-vote-component";

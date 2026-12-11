@@ -1,5 +1,5 @@
 import { Lock, Users } from "lucide-react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 import BackToButton from "~/components/back-to-button";
 import { Button } from "~/components/ui/button";
 import type { ProfileRestrictedCode } from "~/features/profile/types";

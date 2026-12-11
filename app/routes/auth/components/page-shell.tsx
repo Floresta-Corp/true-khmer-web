@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from "react";
 import { ArrowLeft, TrendingUp } from "lucide-react";
-import { useNavigate, Link } from "react-router";
+import { useNavigate, Link } from "~/lib/i18n/navigation";
 import { cn } from "~/lib/utils";
 import { toSparklinePath, usePublicStats } from "./use-public-stats";
 

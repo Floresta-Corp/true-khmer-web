@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import FieldLabel from "~/components/field-label";
 import IconButton from "~/components/icon-button";
 import { Button } from "~/components/ui/button";

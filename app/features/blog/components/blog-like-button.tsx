@@ -1,5 +1,6 @@
 import { Heart } from "lucide-react";
-import { Link, useFetcher, useLocation } from "react-router";
+import { useFetcher } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { useFetcherOutcome } from "~/hooks/use-fetcher-outcome";

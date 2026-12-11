@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate } from "~/lib/i18n/navigation";
 import { motion, MotionConfig } from "motion/react";
 import { ChevronRight } from "lucide-react";
 import { slideUpVariants, staggerContainerVariants } from "./home-motion";

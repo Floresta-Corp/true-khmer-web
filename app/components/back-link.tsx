@@ -1,4 +1,5 @@
-import { Link, useNavigate, type LinkProps } from "react-router";
+import { type LinkProps } from "react-router";
+import { Link, useNavigate } from "~/lib/i18n/navigation";
 
 interface BackLinkProps extends Omit<LinkProps, "to"> {
   /**

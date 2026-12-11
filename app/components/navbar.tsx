@@ -1,5 +1,6 @@
-import { Link, useLocation } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "~/components/ui/button";
 import {
   Mail,
@@ -21,6 +22,7 @@ import { cn } from "~/lib/utils";
 import type { AuthenticatedUser } from "~/lib/server/types";
 import ProfileDropDown from "./profile-dropdown";
 import LogoSvg from "~/components/icons/logoSvg";
+import { LanguageSwitcher } from "~/components/language-switcher";
 import MobileNavSheet from "~/components/mobile-nav-sheet";
 import { useIsPathEnabled } from "~/hooks/use-features";
 import {
@@ -65,6 +67,7 @@ type NavSection = "myspace" | "workspace";
 
 export function Navbar({ user, loginRedirectTo }: NavbarProps) {
   const location = useLocation();
+  const { t } = useTranslation();
 
   const isInMySpace = isInSection(location.pathname, MYSPACE_SECTION_PATHS);
   const isInWorkspace = isInSection(location.pathname, WORKSPACE_SECTION_PATHS);
@@ -103,7 +106,7 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
     activeSection === "myspace"
       ? {
           to: "/myspace",
-          label: "My Space",
+          label: t("my_space"),
           icon: UserRound,
           forceActive: isInMySpace,
           isSection: true,
@@ -111,7 +114,7 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
       : {
           // The first Workspace page that is switched on; hidden if none is.
           to: workspaceEntry ?? "/workspace",
-          label: "Workspace",
+          label: t("workspace"),
           icon: LayoutDashboard,
           forceActive: isInWorkspace,
           isSection: true,
@@ -127,27 +130,27 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
 
   const navLinks: NavLink[] = withFeatureSwitches([
     { ...sectionLink, hide: !user || sectionLink.hide },
-    { to: "/", label: "Home", icon: House },
+    { to: "/", label: t("home"), icon: House },
 
-    { to: "/forum", label: "Forum", icon: MessagesSquare },
+    { to: "/forum", label: t("forum"), icon: MessagesSquare },
 
-    { to: "/volunteer", label: "Volunteer", icon: HeartHandshake },
-    { to: "/launchpad", label: "Launchpad", icon: BriefcaseBusiness },
-    { to: "/events", label: "Events", icon: Calendar },
-    { to: "/education", label: "Education", icon: GraduationCap },
-    { to: "/khmer-voices", label: "Khmer Voices", icon: ClipboardPen },
+    { to: "/volunteer", label: t("volunteer"), icon: HeartHandshake },
+    { to: "/launchpad", label: t("launchpad"), icon: BriefcaseBusiness },
+    { to: "/events", label: t("events"), icon: Calendar },
+    { to: "/education", label: t("education"), icon: GraduationCap },
+    { to: "/khmer-voices", label: t("khmer_voices_2"), icon: ClipboardPen },
     // { to: "/about", label: "About", icon: CircleUser, hide: !!user },
-    { to: "/poc", label: "POC", icon: TvMinimalPlay, hide: true },
+    { to: "/poc", label: t("poc"), icon: TvMinimalPlay, hide: true },
   ]);
   // The bottom bar holds five; Khmer Voices fills the last slot when
   // Launchpad is off (or for visitors, who have no Workspace item).
   const mobileNavLinks: NavLink[] = withFeatureSwitches([
     { ...sectionLink, hide: !user || sectionLink.hide },
-    { to: "/", label: "Home", icon: House },
-    { to: "/forum", label: "Forum", icon: MessagesSquare },
-    { to: "/volunteer", label: "Volunteer", icon: HeartHandshake },
-    { to: "/launchpad", label: "Launchpad", icon: BriefcaseBusiness },
-    { to: "/khmer-voices", label: "Voices", icon: ClipboardPen },
+    { to: "/", label: t("home"), icon: House },
+    { to: "/forum", label: t("forum"), icon: MessagesSquare },
+    { to: "/volunteer", label: t("volunteer"), icon: HeartHandshake },
+    { to: "/launchpad", label: t("launchpad"), icon: BriefcaseBusiness },
+    { to: "/khmer-voices", label: t("voices"), icon: ClipboardPen },
   ])
     .filter((link) => !link.hide)
     .slice(0, 5);
@@ -155,8 +158,8 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
   const mobileSpaceNav = !user
     ? null
     : activeSection === "myspace"
-      ? { label: "My Space", ...mySpaceSidebarConfig }
-      : { label: "Workspace", ...workSpaceSidebarConfig };
+      ? { label: t("my_space"), ...mySpaceSidebarConfig }
+      : { label: t("workspace"), ...workSpaceSidebarConfig };
 
   return (
     <>
@@ -183,7 +186,7 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
                 width={102}
                 height={40}
                 className="h-9 w-auto md:h-10"
-                aria-label="True Khmer"
+                aria-label={t("true_khmer")}
               />
             </Link>
           </div>
@@ -244,6 +247,8 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
           </nav>
 
           <div className="flex shrink-0 items-center gap-2 lg:gap-4">
+            {/* Phones switch from the ☰ menu. */}
+            <LanguageSwitcher className="hidden md:inline-flex" />
             {user ? (
               <>
                 <NotificationBellPopOver />
@@ -260,7 +265,7 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
                   <Link
                     to={`/login?redirectTo=${encodeURIComponent(loginRedirectTo || "/")}`}
                   >
-                    Sign in
+                    {t("sign_in")}
                   </Link>
                 </Button>
                 <Button
@@ -268,7 +273,7 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
                   asChild
                   className="lg:size-lg bg-linear-to-r from-[#0082e1] to-[#5ab9ff] px-2.5 text-xs text-white hover:from-[#0078d2] hover:to-[#4aaef8] lg:px-4 lg:text-sm"
                 >
-                  <Link to="/register">Join the community</Link>
+                  <Link to="/register">{t("join_the_community")}</Link>
                 </Button>
               </div>
             )}
@@ -303,7 +308,7 @@ export function Navbar({ user, loginRedirectTo }: NavbarProps) {
                 <button
                   key={link.to}
                   type="button"
-                  aria-label={`Open ${link.label} menu`}
+                  aria-label={t("open_label_menu", { label: link.label })}
                   onClick={() => setMobileNavOpen(true)}
                   className={itemClassName}
                 >

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useLoaderData, useLocation, useNavigation } from "react-router";
+import { useLoaderData, useNavigation } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 import { Ticket } from "lucide-react";
 import type { loader } from "../route/my-tickets";
 import type { MyTicket } from "../types";

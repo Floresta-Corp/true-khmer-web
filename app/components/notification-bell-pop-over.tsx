@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useFetcher, useNavigate } from "react-router";
+import { useFetcher } from "react-router";
+import { Link, useNavigate } from "~/lib/i18n/navigation";
 import { formatDistanceToNow } from "date-fns";
 import { Button } from "~/components/ui/button";
 import {

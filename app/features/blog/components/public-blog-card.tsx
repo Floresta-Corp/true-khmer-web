@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { AuthorAvatar } from "~/components/author-avatar";
 import { resolveBlogAuthor } from "~/lib/blog-author";
 import { formatDate } from "~/lib/time";
