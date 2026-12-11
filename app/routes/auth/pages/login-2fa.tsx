@@ -4,10 +4,9 @@ import {
   Form,
   useActionData,
   useLoaderData,
-  useNavigation,
   useSearchParams,
 } from "react-router";
-import { Link } from "~/lib/i18n/navigation";
+import { Link, useNavigation } from "~/lib/i18n/navigation";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Label } from "~/components/ui/label";

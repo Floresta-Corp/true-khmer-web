@@ -1,5 +1,5 @@
 import { Lock, Users } from "lucide-react";
-import { Link, useLocation } from "~/lib/i18n/navigation";
+import { Link, useCurrentPath } from "~/lib/i18n/navigation";
 import BackToButton from "~/components/back-to-button";
 import { Button } from "~/components/ui/button";
 import type { ProfileRestrictedCode } from "~/features/profile/types";
@@ -13,8 +13,8 @@ interface ProfileRestrictedStateProps {
  * doesn't include the current viewer.
  */
 export function ProfileRestrictedState({ code }: ProfileRestrictedStateProps) {
-  const location = useLocation();
-  const redirectTo = `${location.pathname}${location.search}`;
+  const currentPath = useCurrentPath();
+  const redirectTo = currentPath;
   const membersOnly = code === "PROFILE_MEMBERS_ONLY";
   const Icon = membersOnly ? Users : Lock;
 
@@ -65,8 +65,8 @@ export function ProfileSectionHidden({
   isSignedIn,
   className,
 }: ProfileSectionHiddenProps) {
-  const location = useLocation();
-  const redirectTo = `${location.pathname}${location.search}`;
+  const currentPath = useCurrentPath();
+  const redirectTo = currentPath;
 
   return (
     <div

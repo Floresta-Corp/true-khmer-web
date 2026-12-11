@@ -42,6 +42,11 @@ function isDocumentRequest(request: Request) {
  * chose Khmer to the Khmer version when they open an English URL, e.g. from a
  * bookmark or a shared link. Only whole-page loads are redirected: a data
  * request mid-navigation keeps the URL it asked for.
+ *
+ * On a Khmer page it also keeps loaders' and actions' redirects in Khmer:
+ * they are written with English paths (redirect("/login")), and React Router
+ * hands them to middleware as plain 3xx responses for page loads and data
+ * requests alike, before encoding them.
  */
 export const localeMiddleware: MiddlewareFunction<Response> = async (
   { request, context },
@@ -63,5 +68,27 @@ export const localeMiddleware: MiddlewareFunction<Response> = async (
     }
   }
 
-  return next();
+  const response = await next();
+  return locale === DEFAULT_LOCALE
+    ? response
+    : localizeRedirect(response, locale);
 };
+
+function localizeRedirect(response: Response, locale: Locale) {
+  const location = response.headers.get("Location");
+  if (
+    response.status < 300 ||
+    response.status >= 400 ||
+    !location ||
+    !isLocalizablePath(location)
+  ) {
+    return response;
+  }
+  const headers = new Headers(response.headers);
+  headers.set("Location", localizePath(location, locale));
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}

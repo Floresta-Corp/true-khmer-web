@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Form, useActionData, useNavigation, useSubmit } from "react-router";
-import { Link, useLocation } from "~/lib/i18n/navigation";
+import { Form, useActionData, useSubmit } from "react-router";
+import { Link, useLocation, useNavigation } from "~/lib/i18n/navigation";
 import { FormError } from "~/routes/auth/components/form-error";
 import { PasswordField } from "~/routes/auth/components/password-field";
 import { Button } from "~/components/ui/button";

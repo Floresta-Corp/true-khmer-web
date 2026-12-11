@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useLoaderData, useNavigation, useSearchParams } from "react-router";
-import { useLocation } from "~/lib/i18n/navigation";
+import { useLoaderData, useSearchParams } from "react-router";
+import { useLocation, useNavigation } from "~/lib/i18n/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { MessageCircleQuestion, Search } from "lucide-react";
 import type { LucideIcon } from "lucide-react";

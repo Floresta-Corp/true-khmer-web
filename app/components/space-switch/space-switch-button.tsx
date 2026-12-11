@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNavigation } from "react-router";
-import { Link, useNavigate } from "~/lib/i18n/navigation";
+
+import { Link, useNavigate, useNavigation } from "~/lib/i18n/navigation";
 import { Button } from "~/components/ui/button";
 import SpaceIntroDialog, {
   type SpaceIntro,

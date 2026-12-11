@@ -1,4 +1,5 @@
-import { useNavigation, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
+import { useNavigation } from "~/lib/i18n/navigation";
 import { motion } from "motion/react";
 import CommentReplyBox from "~/components/comment-reply-box";
 import SortDropdown from "~/components/ui/sort-dropdown";

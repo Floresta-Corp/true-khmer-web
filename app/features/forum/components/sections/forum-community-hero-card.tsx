@@ -1,10 +1,10 @@
 import { Image as ImageIcon } from "lucide-react";
+import { useAppLayoutData } from "~/hooks/use-app-layout-data";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { useLoaderData, useRouteLoaderData } from "react-router";
-import { Link, useLocation } from "~/lib/i18n/navigation";
+import { useLoaderData } from "react-router";
+import { Link, useCurrentPath } from "~/lib/i18n/navigation";
 import type { loader } from "../../route/forum.new";
-import type { loader as appLayoutLoader } from "~/layout/app-layout";
 import AskQuestionDialog from "../dialog/ask-question-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { useUserDisplay } from "~/hooks/use-user-display";
@@ -48,14 +48,13 @@ function ComposerAction({
 
 export default function ForumCommunityHeroCard() {
   const { categories, userId } = useLoaderData<typeof loader>();
-  const appLayoutData =
-    useRouteLoaderData<typeof appLayoutLoader>("layout/app-layout");
+  const appLayoutData = useAppLayoutData();
   const { displayName, initials, profileImage } = useUserDisplay(
     appLayoutData?.user,
   );
-  const location = useLocation();
+  const currentPath = useCurrentPath();
   const isAuthenticated = Boolean(userId);
-  const redirectTo = `${location.pathname}${location.search}`;
+  const redirectTo = currentPath;
   const loginHref = `/login?redirectTo=${encodeURIComponent(redirectTo)}`;
 
   const imageInputRef = useRef<HTMLInputElement | null>(null);

@@ -1,4 +1,4 @@
-import { useNavigation } from "react-router";
+import { useNavigation } from "~/lib/i18n/navigation";
 import { workSpaceSidebarConfig } from "~/components/app-sidebar";
 import CreateEventPageSkeleton from "~/features/workspace/components/create-event/create-event-page-skeleton";
 import { MyBlogDetailSkeleton } from "~/features/workspace/my-blog/components/my-blog-detail-skeleton";

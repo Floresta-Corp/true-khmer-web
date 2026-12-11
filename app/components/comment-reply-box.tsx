@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useFetcher, useRevalidator, useRouteLoaderData } from "react-router";
-import type { loader as appLayoutLoader } from "~/layout/app-layout";
+import { useFetcher, useRevalidator } from "react-router";
+import { useAppLayoutData } from "~/hooks/use-app-layout-data";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
@@ -55,8 +55,7 @@ export default function CommentReplyBox({
 }: CommentReplyBoxProps) {
   const fetcher = useFetcher();
   const revalidator = useRevalidator();
-  const appLayoutData =
-    useRouteLoaderData<typeof appLayoutLoader>("layout/app-layout");
+  const appLayoutData = useAppLayoutData();
   const { displayName, initials, profileImage } = useUserDisplay(
     appLayoutData?.user,
   );

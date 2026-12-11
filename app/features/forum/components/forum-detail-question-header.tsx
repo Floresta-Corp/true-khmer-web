@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Bookmark, EllipsisVertical, Flag } from "lucide-react";
 import { useFetcher } from "react-router";
-import { useLocation } from "~/lib/i18n/navigation";
+import { useCurrentPath } from "~/lib/i18n/navigation";
 import { toast } from "sonner";
 import { useFetcherOutcome } from "~/hooks/use-fetcher-outcome";
 import { Button } from "~/components/ui/button";
@@ -37,7 +37,7 @@ export default function ForumDetailQuestionHeader({
   reportReasons,
   userId,
 }: ForumDetailQuestionHeaderProps) {
-  const location = useLocation();
+  const currentPath = useCurrentPath();
   const fetcher = useFetcher();
   const submittedIntent = useRef<string | null>(null);
   const isSubmitting = fetcher.state !== "idle";
@@ -53,7 +53,7 @@ export default function ForumDetailQuestionHeader({
 
   if (!question) return null;
 
-  const redirectTo = `${location.pathname}${location.search}`;
+  const redirectTo = currentPath;
   const loginHref = `/login?redirectTo=${encodeURIComponent(redirectTo)}`;
 
   const handleSave = () => {

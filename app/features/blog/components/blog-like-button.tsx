@@ -1,6 +1,6 @@
 import { Heart } from "lucide-react";
 import { useFetcher } from "react-router";
-import { Link, useLocation } from "~/lib/i18n/navigation";
+import { Link, useCurrentPath } from "~/lib/i18n/navigation";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { useFetcherOutcome } from "~/hooks/use-fetcher-outcome";
@@ -23,7 +23,7 @@ export default function BlogLikeButton({
   viewerLiked,
   isAuthenticated,
 }: BlogLikeButtonProps) {
-  const location = useLocation();
+  const currentPath = useCurrentPath();
   const fetcher = useFetcher();
 
   useFetcherOutcome(fetcher, {
@@ -51,7 +51,7 @@ export default function BlogLikeButton({
   );
 
   if (!isAuthenticated) {
-    const redirectTo = `${location.pathname}${location.search}`;
+    const redirectTo = currentPath;
     return (
       <Button asChild variant="ghost" className={BUTTON_CLASS}>
         <Link

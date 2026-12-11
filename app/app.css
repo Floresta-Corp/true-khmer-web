@@ -209,7 +209,10 @@ body {
    Khmer never falls through to a system font; and no added letter-spacing,
    which pulls Khmer syllables apart. */
 html[lang="km"] {
+  /* @theme inline writes the font list into `font-sans` itself, so changing
+     the variable alone would only reach rules that read var(--font-sans). */
   --font-sans: "Noto Sans Khmer Variable", "Geist Variable", sans-serif;
+  font-family: var(--font-sans);
 }
 html[lang="km"] [class*="tracking-"] {
   letter-spacing: normal;

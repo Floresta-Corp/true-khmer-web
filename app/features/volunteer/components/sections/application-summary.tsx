@@ -9,7 +9,7 @@ import { useVolunteerSelectedRoles } from "../../../../stores/selected-volunteer
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import { AnimatePresence, motion } from "motion/react";
-import { useLocation, useNavigate } from "~/lib/i18n/navigation";
+import { useCurrentPath, useNavigate } from "~/lib/i18n/navigation";
 
 interface ApplicationSummaryProps {
   volunteer: OpportunityDetail;
@@ -218,7 +218,7 @@ function ActionButtons({
   userId,
 }: ActionButtonsProps) {
   const navigate = useNavigate();
-  const location = useLocation();
+  const currentPath = useCurrentPath();
   const isNoRolesSelected = selectedRoleIds.length === 0;
 
   return (
@@ -268,7 +268,7 @@ function ActionButtons({
               <Button
                 disabled={isNoRolesSelected}
                 onClick={() => {
-                  const redirectTo = `${location.pathname}${location.search}`;
+                  const redirectTo = currentPath;
                   navigate(
                     `/login?redirectTo=${encodeURIComponent(redirectTo)}`,
                   );

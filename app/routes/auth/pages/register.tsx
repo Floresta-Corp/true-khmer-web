@@ -11,11 +11,10 @@ import {
   Form,
   useActionData,
   useLoaderData,
-  useNavigation,
   useSearchParams,
   useSubmit,
 } from "react-router";
-import { Link, useLocation } from "~/lib/i18n/navigation";
+import { Link, useLocation, useNavigation } from "~/lib/i18n/navigation";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import {
   getCountries,

@@ -9,7 +9,11 @@ import ApplicationSummary from "../sections/application-summary";
 import BackToButton from "~/components/back-to-button";
 import { Card, CardContent } from "~/components/ui/card";
 import { useLoaderData, useFetcher, useSearchParams } from "react-router";
-import { useLocation, useNavigate } from "~/lib/i18n/navigation";
+import {
+  useCurrentPath,
+  useLocation,
+  useNavigate,
+} from "~/lib/i18n/navigation";
 import type { loader } from "../../route/volunteer.$id";
 import { Bookmark, EllipsisVertical, Flag } from "lucide-react";
 import { Button } from "~/components/ui/button";
@@ -45,7 +49,8 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
   const [reportOpen, setReportOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = `${location.pathname}${location.search}`;
+  const currentPath = useCurrentPath();
+  const redirectTo = currentPath;
   const reportReasonOptions =
     reportReasons?.reportingTypes.map((v) => ({
       id: v.id,

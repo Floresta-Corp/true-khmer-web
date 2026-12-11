@@ -4,10 +4,10 @@ import {
   useActionData,
   useFetcher,
   useLoaderData,
-  useNavigation,
   data,
   redirect,
 } from "react-router";
+import { useNavigation } from "~/lib/i18n/navigation";
 import { OnboardingBackContinueActions } from "~/routes/onboarding/components/onboarding-back-continue-actions";
 import { OnboardingFormError } from "~/routes/onboarding/components/onboarding-form-error";
 import { OnboardingPageShell } from "~/routes/onboarding/components/onboarding-page-shell";

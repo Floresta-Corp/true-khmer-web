@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AlertTriangle, Flag, X } from "lucide-react";
 import { useFetcher } from "react-router";
-import { Link, useLocation } from "~/lib/i18n/navigation";
+import { Link, useCurrentPath } from "~/lib/i18n/navigation";
 import { toast } from "sonner";
 import { useFetcherOutcome } from "~/hooks/use-fetcher-outcome";
 import { AlertMessageDialog } from "~/features/forum/components/dialog/alert-message-dialog";
@@ -51,7 +51,7 @@ export default function ForumReportDialog({
   open: controlledOpen,
   onOpenChange,
 }: ForumReportDialogProps) {
-  const location = useLocation();
+  const currentPath = useCurrentPath();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = controlledOpen ?? uncontrolledOpen;
 
@@ -85,7 +85,7 @@ export default function ForumReportDialog({
     },
   });
 
-  const redirectTo = `${location.pathname}${location.search}`;
+  const redirectTo = currentPath;
   const loginHref = `/login?redirectTo=${encodeURIComponent(redirectTo)}`;
   const isSubmitting = fetcher.state === "submitting";
 

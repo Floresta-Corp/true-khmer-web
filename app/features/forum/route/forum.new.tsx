@@ -1,10 +1,6 @@
 import type { Route } from "./+types/forum.new";
-import {
-  useLoaderData,
-  useFetcher,
-  useSearchParams,
-  useNavigation,
-} from "react-router";
+import { useLoaderData, useFetcher, useSearchParams } from "react-router";
+import { useNavigation } from "~/lib/i18n/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import type {
   QuestionResponse,

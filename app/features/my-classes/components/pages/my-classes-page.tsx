@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useLoaderData, useNavigation, useSearchParams } from "react-router";
+import { useLoaderData, useSearchParams } from "react-router";
+import { useNavigation } from "~/lib/i18n/navigation";
 import { Search } from "lucide-react";
 import { Input } from "~/components/ui/input";
 import SpacePagination from "~/components/space-pagination";

@@ -1,5 +1,6 @@
 import { useCallback } from "react";
-import { useNavigation, useSubmit } from "react-router";
+import { useSubmit } from "react-router";
+import { useNavigation } from "~/lib/i18n/navigation";
 import type {
   BlogCategoryWithUsageResponse,
   BlogPostResponse,

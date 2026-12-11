@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { preconnect, preload } from "react-dom";
-import { useNavigation, useSubmit } from "react-router";
+import { useSubmit } from "react-router";
+import { useNavigation } from "~/lib/i18n/navigation";
 import { cn } from "~/lib/utils";
 import { GoogleButton } from "./google-button";
 
