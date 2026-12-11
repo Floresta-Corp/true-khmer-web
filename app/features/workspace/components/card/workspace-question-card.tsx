@@ -15,6 +15,7 @@ import { formatMinutesOrHoursAgo } from "~/lib/time";
 import { resolveImageURL, cn } from "~/lib/utils";
 import type { QuestionResponse } from "~/types/api-client";
 import type { BasicJoinType } from "~/services/types";
+import { toPreviewBody } from "~/features/forum/utils";
 
 type Props = {
   question: QuestionResponse;
@@ -140,8 +141,8 @@ export default function WorkspaceQuestionItem({
         </h2>
       </Link>
 
-      <p className="mb-2 line-clamp-2 text-xs leading-relaxed text-[#65758b] sm:mb-3 sm:line-clamp-3 sm:text-sm">
-        {question.body}
+      <p className="mb-2 line-clamp-2 text-xs leading-relaxed whitespace-pre-line text-[#65758b] sm:mb-3 sm:line-clamp-3 sm:text-sm">
+        {toPreviewBody(question.body)}
       </p>
 
       {question.tags && question.tags.length > 0 && (
