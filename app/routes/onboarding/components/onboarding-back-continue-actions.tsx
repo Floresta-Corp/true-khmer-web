@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { cn } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
 

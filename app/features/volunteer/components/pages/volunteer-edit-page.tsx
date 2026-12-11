@@ -1,12 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { toast } from "sonner";
-import {
-  useNavigate,
-  useSearchParams,
-  useFetcher,
-  useLoaderData,
-} from "react-router";
+import { useSearchParams, useFetcher, useLoaderData } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import VolunteerPostPage1 from "./volunteer-post-page-1";
 import VolunteerPostPage2 from "./volunteer-post-page-2";
 import ProgressIndicator, { ProgressState } from "./section/progress-indicator";

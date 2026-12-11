@@ -1,11 +1,14 @@
 import {
   type RouteConfig,
+  type RouteConfigEntry,
   index,
   layout,
   route,
 } from "@react-router/dev/routes";
 
-export default [
+import { isLocalizablePath } from "./lib/i18n/locale";
+
+const routes = [
   layout("layout/app-layout.tsx", [
     layout("layout/footer-layout.tsx", [
       index("routes/home.tsx"),
@@ -371,6 +374,7 @@ export default [
     "features/my-tickets/route/my-tickets.event.ts",
   ),
   route("api/me", "routes/api/api.me.tsx"),
+  route("api/locale", "routes/api/api.locale.ts"),
   route(
     "api/myspace/skills/search",
     "features/myspace/route/myspace.skills-search.ts",
@@ -442,4 +446,34 @@ export default [
   route("sitemap-community.xml", "features/seo/route/sitemap-community.xml.ts"),
 
   route("*", "features/error/route/not-found.tsx"),
+] satisfies RouteConfig;
+
+/**
+ * The same routes again in a language: same files, ids suffixed (".km") so
+ * React Router can tell the two apart.
+ */
+function inLocale(
+  entries: RouteConfigEntry[],
+  locale: string,
+): RouteConfigEntry[] {
+  return entries.map((entry) => ({
+    ...entry,
+    id: `${entry.id ?? entry.file.replace(/\.[jt]sx?$/, "")}.${locale}`,
+    children: entry.children && inLocale(entry.children, locale),
+  }));
+}
+
+/** Pages, as opposed to admin, data endpoints, robots.txt and sitemaps. */
+function isPage(entry: RouteConfigEntry) {
+  return !entry.path || isLocalizablePath(`/${entry.path}`);
+}
+
+/** English at today's URLs; Khmer is every page again under /km. */
+export default [
+  ...routes,
+  route(
+    "km",
+    "routes/locale-layout.tsx",
+    inLocale(routes.filter(isPage), "km"),
+  ),
 ] satisfies RouteConfig;

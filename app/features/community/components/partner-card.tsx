@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import type { PublicPartner } from "~/types/api-client";
 import { PartnerSocialLinks } from "./partner-social-links";
 

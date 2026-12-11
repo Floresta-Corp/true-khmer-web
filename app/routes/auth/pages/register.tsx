@@ -9,14 +9,12 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Form,
-  Link,
   useActionData,
   useLoaderData,
-  useLocation,
-  useNavigation,
   useSearchParams,
   useSubmit,
 } from "react-router";
+import { Link, useLocation, useNavigation } from "~/lib/i18n/navigation";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import {
   getCountries,

@@ -1,5 +1,6 @@
 import type { Route } from "./+types/home";
-import { Link, useLoaderData } from "react-router";
+import { useLoaderData } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { getUser } from "~/lib/server/session.server";
 import { Button } from "~/components/ui/button";
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { ChevronDown, Pencil } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { LessonTypeIcon } from "~/features/education/components/lesson-type-icon";

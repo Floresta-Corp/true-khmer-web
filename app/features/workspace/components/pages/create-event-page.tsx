@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  useFetcher,
-  useLoaderData,
-  useNavigate,
-  useSearchParams,
-} from "react-router";
+import { useFetcher, useLoaderData, useSearchParams } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, LoaderCircle, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";

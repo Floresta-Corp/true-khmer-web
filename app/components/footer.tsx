@@ -1,5 +1,6 @@
 import { Facebook, Linkedin, Youtube } from "lucide-react";
-import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
+import { Link } from "~/lib/i18n/navigation";
 import LogoSvg from "~/components/icons/logoSvg";
 import { useIsPathEnabled } from "~/hooks/use-features";
 
@@ -21,54 +22,54 @@ function TikTok({ className }: { className?: string }) {
 
 const footerColumns = [
   {
-    heading: "Platform",
+    heading: "platform",
     links: [
-      { label: "Forum", to: "/forum" },
-      { label: "Events", to: "/events" },
-      { label: "Volunteers", to: "/volunteer" },
-      { label: "Launchpad", to: "/launchpad" },
+      { label: "forum", to: "/forum" },
+      { label: "events", to: "/events" },
+      { label: "volunteers", to: "/volunteer" },
+      { label: "launchpad", to: "/launchpad" },
       // { label: "People of Cambodia", to: "#" },
     ],
   },
   {
-    heading: "Community",
+    heading: "community",
     links: [
       // { label: "Sponsors", to: "/" },
       // { label: "Success Stories", to: "/" },
-      { label: "Khmer voices", to: "/khmer-voices" },
-      { label: "Partners", to: "/community" },
+      { label: "khmer_voices", to: "/khmer-voices" },
+      { label: "partners", to: "/community" },
     ],
   },
   {
-    heading: "About",
+    heading: "about",
     links: [
-      { label: "About Us", to: "/about" },
-      { label: "Contact Us", to: "/support/contact-us" },
+      { label: "about_us", to: "/about" },
+      { label: "contact_us", to: "/support/contact-us" },
       // { label: "Our Team", to: "/" },
-      { label: "POC", to: "/poc" },
-      { label: "Campaign", to: "/campaign" },
+      { label: "poc", to: "/poc" },
+      { label: "campaign", to: "/campaign" },
     ],
   },
 ];
 
 const socialLinks = [
   {
-    label: "Facebook",
+    label: "facebook",
     to: "https://www.facebook.com/truekhmerofficial",
     icon: Facebook,
   },
   {
-    label: "TikTok",
+    label: "tiktok",
     to: "https://www.tiktok.com/@truekhmerofficial",
     icon: TikTok,
   },
   {
-    label: "YouTube",
+    label: "youtube",
     to: "https://www.youtube.com/@TrueKhmerofficial",
     icon: Youtube,
   },
   {
-    label: "LinkedIn",
+    label: "linkedin",
     to: "https://www.linkedin.com/company/truekhmerofficial/posts/?feedView=all",
     icon: Linkedin,
   },
@@ -76,27 +77,28 @@ const socialLinks = [
 
 const storeLinks = [
   {
-    caption: "Download on the",
-    label: "App Store",
+    caption: "download_on_the",
+    label: "app_store",
     to: "#",
     path: "M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.47-2.09-.49-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.24 7.31c1.35.07 2.29.74 3.07.79.9-.16 1.85-.86 3.24-.75 2.06.16 3.51 1.51 4.06 3.05-3.46 2.05-2.71 6.66.44 7.62-.65 1.05-1.19 1.66-2 2.26zM12.14 7.15c-.15-2.23 1.63-4.09 3.72-4.26.24 2.14-1.9 4.24-3.72 4.26z",
   },
   {
-    caption: "Get it on",
-    label: "Google Play",
+    caption: "get_it_on",
+    label: "google_play",
     to: "#",
     path: "M3.6 2.6c-.3.3-.5.7-.5 1.2v16.4c0 .5.2.9.5 1.2l.1.1L13 12l-9.3-9.4-.1 0zM15.9 14.9l-2.5-2.5L3.7 22.1c.3.2.7.2 1.1 0l11.1-7.2zM15.9 9.1L4.8 1.9c-.4-.2-.8-.2-1.1 0l9.7 9.7 2.5-2.5zM20.6 10.9l-3.5-2-2.7 2.1 2.7 2.1 3.5-2c.6-.4.6-1.4 0-1.8-.1-.1-.1-.1 0-.4z",
   },
 ];
 
 const legalLinks = [
-  { label: "Privacy Policy", to: "/privacy" },
-  { label: "Terms of Service", to: "/terms" },
-  { label: "Cookie Policy", to: "/cookies" },
+  { label: "privacy_policy", to: "/privacy" },
+  { label: "terms_of_service", to: "/terms" },
+  { label: "cookie_policy", to: "/cookies" },
 ];
 
 export function Footer() {
   const isPathEnabled = useIsPathEnabled();
+  const { t } = useTranslation();
   return (
     <footer className="w-full border-t border-[#e2e8f0] bg-white">
       <div className="site-container pt-10 pb-28 sm:pt-14 md:pb-14">
@@ -108,12 +110,11 @@ export function Footer() {
                 width={82}
                 height={32}
                 className="h-12 w-auto"
-                aria-label="True Khmer"
+                aria-label={t("true_khmer")}
               />
             </Link>
             <p className="text-sm leading-6 text-[#6a7282]">
-              The leading community platform for Khmer business and career
-              growth. Bridging the gap between talent and opportunity worldwide.
+              {t("the_leading_community_platform_for_khmer")}
             </p>
             <div className="flex items-center gap-3">
               {socialLinks.map((item) => {
@@ -124,7 +125,7 @@ export function Footer() {
                     to={item.to}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={item.label}
+                    aria-label={t(item.label)}
                     className="flex size-9 items-center justify-center rounded-full border border-[#e2e8f0] bg-white text-[#6a7282] transition-all hover:border-[#2f6fe4] hover:text-[#2f6fe4]"
                   >
                     <Icon className="size-4" />
@@ -151,10 +152,10 @@ export function Footer() {
                   </svg>
                   <span className="whitespace-nowrap">
                     <span className="block text-[9px] leading-tight font-medium text-white">
-                      {store.caption}
+                      {t(store.caption)}
                     </span>
                     <span className="block text-[13px] leading-tight font-bold text-white">
-                      {store.label}
+                      {t(store.label)}
                     </span>
                   </span>
                 </a>
@@ -167,7 +168,7 @@ export function Footer() {
             {footerColumns.map((column) => (
               <div key={column.heading} className="flex flex-col gap-4">
                 <h3 className="text-xs font-semibold tracking-wider text-[#2f6fe4] uppercase">
-                  {column.heading}
+                  {t(column.heading)}
                 </h3>
                 <ul className="flex flex-col gap-3">
                   {column.links
@@ -178,7 +179,7 @@ export function Footer() {
                           to={link.to}
                           className="text-sm leading-5 text-[#374151] transition-colors hover:text-[#2f6fe4]"
                         >
-                          {link.label}
+                          {t(link.label)}
                         </Link>
                       </li>
                     ))}
@@ -190,7 +191,11 @@ export function Footer() {
 
         {/* Bottom bar */}
         <div className="mt-10 flex flex-col gap-4 border-t border-[#e2e8f0] pt-6 text-sm text-[#6a7282] sm:mt-12 sm:flex-row sm:items-center sm:justify-between sm:pt-8">
-          <p>© {new Date().getFullYear()} True Khmer. All Rights Reserved.</p>
+          <p>
+            {t("fullyear_true_khmer_all_rights_reserved", {
+              fullYear: new Date().getFullYear(),
+            })}
+          </p>
           <div className="flex flex-wrap items-center gap-6">
             {legalLinks.map((link) => (
               <Link
@@ -198,7 +203,7 @@ export function Footer() {
                 to={link.to}
                 className="transition-colors hover:text-[#2f6fe4]"
               >
-                {link.label}
+                {t(link.label)}
               </Link>
             ))}
           </div>

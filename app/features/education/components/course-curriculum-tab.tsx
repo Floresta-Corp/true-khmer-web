@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import { ChevronDown, Lock } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { CARD } from "~/features/education/lib/education-styles";

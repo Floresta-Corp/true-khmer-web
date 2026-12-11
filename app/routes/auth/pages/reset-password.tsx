@@ -1,11 +1,7 @@
 import { useState } from "react";
 import { Lock } from "lucide-react";
-import {
-  Form,
-  useActionData,
-  useNavigation,
-  useSearchParams,
-} from "react-router";
+import { Form, useActionData, useSearchParams } from "react-router";
+import { useNavigation } from "~/lib/i18n/navigation";
 import { Button } from "~/components/ui/button";
 import { FormError } from "~/routes/auth/components/form-error";
 import { PasswordField } from "~/routes/auth/components/password-field";

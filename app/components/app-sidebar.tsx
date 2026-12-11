@@ -11,7 +11,8 @@ import {
   Ticket,
   UserRound,
 } from "lucide-react";
-import { Link, useLocation, useRouteLoaderData } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
+import { useAppLayoutData } from "~/hooks/use-app-layout-data";
 import SpaceSwitchButton, {
   type SpaceSwitchFooter,
 } from "~/components/space-switch/space-switch-button";
@@ -40,7 +41,6 @@ import {
 import { useUserDisplay } from "~/hooks/use-user-display";
 import { useIsPathEnabled } from "~/hooks/use-features";
 import { cn } from "~/lib/utils";
-import type { loader as appLayoutLoader } from "~/layout/app-layout";
 
 export type SidebarNavItem = {
   id: string;
@@ -73,8 +73,7 @@ export default function AppSidebar({
 }: AppSidebarProps) {
   const location = useLocation();
   const { isMobile } = useSidebar();
-  const routeData =
-    useRouteLoaderData<typeof appLayoutLoader>("layout/app-layout");
+  const routeData = useAppLayoutData();
   const user = routeData?.user;
   const { displayName, initials, profileImage } = useUserDisplay(user);
   const isPathEnabled = useIsPathEnabled();

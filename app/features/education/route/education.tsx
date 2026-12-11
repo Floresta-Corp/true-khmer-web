@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  useLoaderData,
-  useLocation,
-  useNavigation,
-  useSearchParams,
-} from "react-router";
+import { useLoaderData, useSearchParams } from "react-router";
+import { useLocation, useNavigation } from "~/lib/i18n/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { debounce } from "~/lib/utils";
 import { useCourseSaves } from "../hooks/use-course-saves";

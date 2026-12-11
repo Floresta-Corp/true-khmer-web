@@ -1,4 +1,5 @@
-import { Form, Link } from "react-router";
+import { Form } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useFetcher, useNavigate } from "react-router";
+import { useFetcher } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import { BuilderFooter } from "../builder-footer";
 import { BuilderRail } from "../builder-rail";
 import { BasicStep } from "../steps/basic-step";

@@ -8,7 +8,8 @@ import {
 import { toast } from "sonner";
 import { showActionSuccessToast } from "~/components/notification-toast";
 import { Plus, X } from "lucide-react";
-import { Link, useFetcher, useLocation, useRevalidator } from "react-router";
+import { useFetcher, useRevalidator } from "react-router";
+import { Link, useCurrentPath } from "~/lib/i18n/navigation";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -66,7 +67,7 @@ export default function AskQuestionDialog({
   open: controlledOpen,
   onOpenChange,
 }: AskQuestionDialogProps) {
-  const location = useLocation();
+  const currentPath = useCurrentPath();
   const revalidator = useRevalidator();
 
   const form = useForm<CreateForumQuestionInput>({
@@ -110,7 +111,7 @@ export default function AskQuestionDialog({
   const [removeExistingImage, setRemoveExistingImage] = useState(false);
   const wasSubmitting = useRef(false);
   // const [searchParams, setSearchParams] = useSearchParams();
-  const redirectTo = `${location.pathname}${location.search}`;
+  const redirectTo = currentPath;
   const loginHref = `/login?redirectTo=${encodeURIComponent(redirectTo)}`;
 
   const submittedTags = useMemo(() => {

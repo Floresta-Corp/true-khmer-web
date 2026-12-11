@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 

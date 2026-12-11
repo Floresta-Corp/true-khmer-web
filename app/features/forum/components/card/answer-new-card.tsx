@@ -12,7 +12,7 @@ import { type ReportReasonData } from "../dialog/forum-report-dialog";
 import NestedReplyCard from "./nested-reply-card";
 import CommentWrapper from "~/components/comment-wrapper";
 import { useState, useEffect, useRef } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 import CommentReplyBox from "~/components/comment-reply-box";
 import {
   Accordion,

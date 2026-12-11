@@ -1,6 +1,14 @@
 import type { MetaDescriptor } from "react-router";
 
-import { buildSeoMeta, type SeoInput } from "./meta";
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  localizePath,
+  splitLocalePath,
+  type Locale,
+} from "~/lib/i18n/locale";
+
+import { buildSeoMeta, siteUrl, type SeoInput } from "./meta";
 import { isPrivatePath } from "./robots-policy";
 import { rootSeo } from "./root-seo";
 import { organizationJsonLd } from "./structured-data";
@@ -37,7 +45,7 @@ export function pageMeta(
   const noindex =
     Boolean(input.noindex) || !indexable || isPrivatePath(pathname);
 
-  return buildSeoMeta({
+  const meta = buildSeoMeta({
     ...input,
     origin,
     pathname,
@@ -51,6 +59,37 @@ export function pageMeta(
         ? []
         : [organizationJsonLd(origin), ...(input.jsonLd ?? [])],
   });
+
+  return noindex || !origin
+    ? meta
+    : [...meta, ...languageAlternates(origin, pathname)];
+}
+
+/**
+ * Tells search engines each page exists in English and Khmer, so both are
+ * indexed and each searcher gets their language. English is the default.
+ */
+function languageAlternates(
+  origin: string,
+  pathname: string,
+): MetaDescriptor[] {
+  const page = splitLocalePath(pathname).pathname;
+  const hrefFor = (locale: Locale) =>
+    siteUrl(origin, localizePath(page, locale));
+  return [
+    ...LOCALES.map((locale) => ({
+      tagName: "link" as const,
+      rel: "alternate",
+      hrefLang: locale,
+      href: hrefFor(locale),
+    })),
+    {
+      tagName: "link" as const,
+      rel: "alternate",
+      hrefLang: "x-default",
+      href: hrefFor(DEFAULT_LOCALE),
+    },
+  ];
 }
 
 /** The resolved origin, for a route that needs to build JSON-LD itself. */

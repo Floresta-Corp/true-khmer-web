@@ -1,12 +1,11 @@
+import { Outlet, useLoaderData } from "react-router";
+import { useAppLayoutData } from "~/hooks/use-app-layout-data";
 import {
   Link,
   NavLink,
-  Outlet,
-  useLoaderData,
   useLocation,
   useNavigation,
-  useRouteLoaderData,
-} from "react-router";
+} from "~/lib/i18n/navigation";
 import { ChevronLeft } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "~/lib/utils";
@@ -101,9 +100,8 @@ function BackToEvents() {
 
 export default function EventDetailPage() {
   const prefersReducedMotion = useReducedMotion();
-  const appLayoutData = useRouteLoaderData("layout/app-layout") as
-    | { user: unknown | null }
-    | undefined;
+  // The /km copy of the layout has its own id; only one of them is matched.
+  const appLayoutData = useAppLayoutData();
   const { event, loadError } = useLoaderData<typeof loader>();
   const location = useLocation();
   const navigation = useNavigation();

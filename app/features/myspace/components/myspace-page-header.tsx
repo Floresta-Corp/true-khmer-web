@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { Eye, Link2, MoreVertical, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";

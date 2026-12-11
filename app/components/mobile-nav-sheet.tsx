@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router";
+import { useTranslation } from "react-i18next";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 import { Menu, X } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import { Button } from "~/components/ui/button";
@@ -12,6 +13,7 @@ import {
   SheetTrigger,
 } from "~/components/ui/sheet";
 import { cn } from "~/lib/utils";
+import { LanguageSwitcher } from "~/components/language-switcher";
 import type { AuthenticatedUser } from "~/lib/server/types";
 import LogoSvg from "~/components/icons/logoSvg";
 import {
@@ -49,6 +51,7 @@ export default function MobileNavSheet({
   onOpenChange,
 }: MobileNavSheetProps) {
   const location = useLocation();
+  const { t } = useTranslation();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = controlledOpen ?? uncontrolledOpen;
   const setOpen = onOpenChange ?? setUncontrolledOpen;
@@ -82,7 +85,7 @@ export default function MobileNavSheet({
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Open navigation menu"
+          aria-label={t("open_navigation_menu")}
           className="-ml-1 text-[#344256] md:hidden"
         >
           <Menu className="h-6 w-6" />
@@ -105,12 +108,12 @@ export default function MobileNavSheet({
                 width={102}
                 height={40}
                 className="h-9 w-auto"
-                aria-label="True Khmer"
+                aria-label={t("true_khmer")}
               />
             </Link>
           </SheetTitle>
           <SheetClose asChild>
-            <Button variant="ghost" size="icon" aria-label="Close menu">
+            <Button variant="ghost" size="icon" aria-label={t("close_menu")}>
               <X className="h-5 w-5" />
             </Button>
           </SheetClose>
@@ -140,7 +143,7 @@ export default function MobileNavSheet({
           )}
 
           <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-wide text-gray-400 uppercase">
-            Explore
+            {t("explore")}
           </p>
           <ul className="flex flex-col gap-1">
             {navLinks.map((link) => {
@@ -167,8 +170,13 @@ export default function MobileNavSheet({
           </ul>
         </nav>
 
+        {/* Pinned to the bottom, above the footer actions. */}
+        <div className="mt-auto flex items-center justify-between border-t border-[#f1f5f9] px-4 py-2">
+          <LanguageSwitcher showLabel className="w-full justify-start" />
+        </div>
+
         {spaceNav && switchFooter && (
-          <div className="mt-auto border-t border-[#f1f5f9] p-4">
+          <div className="border-t border-[#f1f5f9] p-4">
             <Button
               asChild
               onClick={() => setOpen(false)}
@@ -183,12 +191,12 @@ export default function MobileNavSheet({
         )}
 
         {!user && (
-          <div className="mt-auto flex flex-col gap-2 border-t border-[#f1f5f9] p-4">
+          <div className="flex flex-col gap-2 border-t border-[#f1f5f9] p-4">
             <Button variant="ghost" asChild onClick={() => setOpen(false)}>
               <Link
                 to={`/login?redirectTo=${encodeURIComponent(loginRedirectTo || "/")}`}
               >
-                Sign in
+                {t("sign_in")}
               </Link>
             </Button>
             <Button
@@ -196,7 +204,7 @@ export default function MobileNavSheet({
               onClick={() => setOpen(false)}
               className="bg-linear-to-r from-[#0082e1] to-[#5ab9ff] text-white hover:from-[#0078d2] hover:to-[#4aaef8]"
             >
-              <Link to="/register">Join the community</Link>
+              <Link to="/register">{t("join_the_community")}</Link>
             </Button>
           </div>
         )}

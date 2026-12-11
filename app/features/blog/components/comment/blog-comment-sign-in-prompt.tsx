@@ -1,8 +1,8 @@
-import { Link, useLocation } from "react-router";
+import { Link, useCurrentPath } from "~/lib/i18n/navigation";
 
 export default function BlogCommentSignInPrompt() {
-  const location = useLocation();
-  const redirectTo = `${location.pathname}${location.search}`;
+  const currentPath = useCurrentPath();
+  const redirectTo = currentPath;
 
   return (
     <div className="flex flex-col items-start gap-2 rounded-xl border border-dashed border-[#e2e8f0] bg-white p-6">

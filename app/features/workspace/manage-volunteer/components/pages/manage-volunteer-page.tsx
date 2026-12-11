@@ -1,6 +1,7 @@
 import WorkSpacePageLayout from "~/layout/workspace-page-layout";
 import PostingPagination from "../manage-volunteer-pagination";
-import { useLoaderData, useNavigation, useSearchParams } from "react-router";
+import { useLoaderData, useSearchParams } from "react-router";
+import { useNavigation } from "~/lib/i18n/navigation";
 import ManagePostCard from "../card/manage-volunteer-card";
 import ManagePostCardSkeleton from "../manage-volunteer-skeleton";
 import ManagePostFilters from "../card/manage-volunteer-filter";

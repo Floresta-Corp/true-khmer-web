@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { ChevronLeft, ChevronRight, History, PieChart } from "lucide-react";
 import type {
   PointsBreakdownItem,

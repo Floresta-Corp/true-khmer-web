@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
-import { Form, useActionData, useNavigate, useNavigation } from "react-router";
+import { Form, useActionData } from "react-router";
+import { useNavigate, useNavigation } from "~/lib/i18n/navigation";
 import { ChevronLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import LogoSvg from "~/components/icons/logoSvg";

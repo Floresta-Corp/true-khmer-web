@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { motion, MotionConfig } from "motion/react";
 import { slideUpVariants, staggerContainerVariants } from "./home-motion";
 import { useIsPathEnabled } from "~/hooks/use-features";

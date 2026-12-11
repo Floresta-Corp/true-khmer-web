@@ -1,6 +1,6 @@
 import { ChevronDown, MapPin, Search } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,

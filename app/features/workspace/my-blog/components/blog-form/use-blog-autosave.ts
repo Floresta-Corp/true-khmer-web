@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import type { AutosaveStatusValue } from "~/components/autosave-status";
 import { BLOG_AUTOSAVE_STORAGE_PREFIX } from "../../types";
 

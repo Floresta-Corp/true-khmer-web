@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { cn } from "~/lib/utils";
 import LogoSvg from "~/components/icons/logoSvg";
 

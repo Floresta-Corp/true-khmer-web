@@ -2,7 +2,8 @@ import { useCallback } from "react";
 import { ChevronRight } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import LaunchpadProjectCard from "../card/launchpad-project-card";
-import { useLoaderData, useNavigate } from "react-router";
+import { useLoaderData } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import type { LaunchpadOpportunity } from "~/features/launchpad/types";
 import type { loader } from "~/features/launchpad/route/launchpad";
 

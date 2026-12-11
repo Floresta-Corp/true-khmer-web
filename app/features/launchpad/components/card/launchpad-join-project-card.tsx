@@ -6,7 +6,7 @@ import { useLaunchpadSelectedRoles } from "../../../../stores/selected-launchpad
 import { Star, Trash2, Send, Info } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { AnimatePresence, motion } from "motion/react";
-import { useLocation, useNavigate } from "react-router";
+import { useCurrentPath, useNavigate } from "~/lib/i18n/navigation";
 
 interface LaunchpadJoinProjectCardProps {
   project: LaunchpadDetail;
@@ -26,7 +26,7 @@ export default function LaunchpadJoinProjectCard({
   userId,
 }: LaunchpadJoinProjectCardProps) {
   const navigate = useNavigate();
-  const location = useLocation();
+  const currentPath = useCurrentPath();
   const { selectedRoleIds, topPickRoleId, removeRole, setTopPick } =
     useLaunchpadSelectedRoles();
 
@@ -207,7 +207,7 @@ export default function LaunchpadJoinProjectCard({
               <Button
                 disabled={isNoRolesSelected}
                 onClick={() => {
-                  const redirectTo = `${location.pathname}${location.search}`;
+                  const redirectTo = currentPath;
                   navigate(
                     `/login?redirectTo=${encodeURIComponent(redirectTo)}`,
                   );

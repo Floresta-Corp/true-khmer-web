@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { X } from "lucide-react";
-import { Link, useFetcher, useLocation, useRevalidator } from "react-router";
+import { useFetcher, useRevalidator } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 import { toast } from "sonner";
 import { useFetcherOutcome } from "~/hooks/use-fetcher-outcome";
 

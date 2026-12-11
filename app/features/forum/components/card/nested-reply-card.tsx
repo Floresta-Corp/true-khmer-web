@@ -10,7 +10,7 @@ import { formatMinutesOrHoursAgo } from "~/lib/time";
 import AddAnswerDialog from "../dialog/add-answer-dialog";
 import DeleteAnswerDialog from "../dialog/delete-answer-dialog";
 import { useState, useEffect, useRef } from "react";
-import { useLocation } from "react-router";
+import { useLocation } from "~/lib/i18n/navigation";
 import SlideToLeftHoverAnimation from "~/components/slide-to-left-hover-animation";
 import ForumReportDialog, {
   ReportDialogType,

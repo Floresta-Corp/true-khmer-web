@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Form, useActionData, useNavigation } from "react-router";
+import { Form, useActionData } from "react-router";
+import { useNavigation } from "~/lib/i18n/navigation";
 import { LockKeyhole, Mail } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";

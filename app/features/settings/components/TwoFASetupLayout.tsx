@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { ArrowLeft } from "lucide-react";
 
 // Shared frame for the 2FA setup pages. The form column is kept narrow so

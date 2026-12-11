@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { resolveImageURL } from "~/lib/utils";
 import type { QuestionResponse } from "~/types/api-client";

@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { motion } from "motion/react";
 import { CourseActionsMenu } from "./course-actions-menu";
 import { CourseStatusBadge } from "./course-status-badge";

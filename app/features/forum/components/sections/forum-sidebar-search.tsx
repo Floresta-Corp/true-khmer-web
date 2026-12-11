@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { type FormEvent, useState } from "react";
-import { useNavigate, useNavigation } from "react-router";
+
+import { useNavigate, useNavigation } from "~/lib/i18n/navigation";
 import { Button } from "~/components/ui/button";
 
 const SEARCH_PATHNAME = "/forum/search";

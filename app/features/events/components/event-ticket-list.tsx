@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate } from "~/lib/i18n/navigation";
 import { Ticket } from "lucide-react";
 import PlumpiRedirectOverlay from "~/components/plumpi-redirect-overlay";
 import { cn } from "~/lib/utils";

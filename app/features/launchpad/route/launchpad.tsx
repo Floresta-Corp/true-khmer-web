@@ -4,7 +4,8 @@ import { LaunchpadBrowseCategoriesSection } from "../components/section/launchpa
 import { LaunchpadAvailableProjectsSection } from "../components/section/launchpad-available-project-section";
 import { launchpadLoader } from "../services/launchpad.loader";
 import type { Route } from "./+types/launchpad";
-import { useLoaderData, useNavigate } from "react-router";
+import { useLoaderData } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import { metaOrigin, pageMeta } from "~/lib/seo";
 import { breadcrumbJsonLd } from "~/lib/seo/structured-data";
 

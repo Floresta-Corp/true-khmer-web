@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect, useCallback } from "react";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { EventCategory } from "~/features/events/lib/event-types";
 import { Button } from "~/components/ui/button";

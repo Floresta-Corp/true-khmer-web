@@ -1,6 +1,10 @@
 import { siteUrl } from "~/lib/seo";
 import { isIndexableOrigin, resolveSiteOrigin } from "~/lib/seo/origin.server";
-import { CRAWLABLE_SECTIONS, PRIVATE_RULES } from "~/lib/seo/robots-policy";
+import {
+  CRAWLABLE_SECTIONS,
+  localizedRulePaths,
+  PRIVATE_RULES,
+} from "~/lib/seo/robots-policy";
 import { textResponse } from "../lib/xml";
 
 /**
@@ -32,10 +36,16 @@ export function robotsLoader({ request }: { request: Request }) {
 
   const body = [
     "User-agent: *",
-    ...CRAWLABLE_SECTIONS.map((section) => `Allow: ${section}`),
+    ...CRAWLABLE_SECTIONS.flatMap((section) =>
+      section === "/"
+        ? ["Allow: /", "Allow: /km"]
+        : [`Allow: ${section}`, `Allow: /km${section}`],
+    ),
     "",
     "# Signed-in areas, auth flows, authoring screens and resource routes.",
-    ...PRIVATE_RULES.map((rule) => `Disallow: ${rule.path}`),
+    ...PRIVATE_RULES.flatMap((rule) =>
+      localizedRulePaths(rule).map((path) => `Disallow: ${path}`),
+    ),
     "",
     "# Campaign parameters only ever produce a duplicate of a canonical page.",
     "Disallow: /*?*utm_",

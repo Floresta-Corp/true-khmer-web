@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate } from "~/lib/i18n/navigation";
 import { ClipboardList, Briefcase, Target, UsersRound } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { cn, resolveImageURL } from "~/lib/utils";

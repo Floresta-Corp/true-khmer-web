@@ -1,5 +1,5 @@
 import { Search, ChevronDown, Plus, MapPin } from "lucide-react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate } from "~/lib/i18n/navigation";
 import { motion } from "motion/react";
 import {
   DropdownMenu,

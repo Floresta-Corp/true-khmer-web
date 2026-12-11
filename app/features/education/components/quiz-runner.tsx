@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useSubmit, useNavigation } from "react-router";
+import { useSubmit } from "react-router";
+import { useNavigation } from "~/lib/i18n/navigation";
 import { BackLink } from "~/components/back-link";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "~/lib/utils";

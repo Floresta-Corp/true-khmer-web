@@ -1,12 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
-import {
-  useNavigate,
-  useSearchParams,
-  useFetcher,
-  useLoaderData,
-} from "react-router";
+import { useSearchParams, useFetcher, useLoaderData } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";

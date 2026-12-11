@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { AuthorAvatar } from "~/components/author-avatar";
 import HeaderSearch from "~/components/header-search";

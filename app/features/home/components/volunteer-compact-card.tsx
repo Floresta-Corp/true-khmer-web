@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { resolveImageURL } from "~/lib/utils";
 import type { Opportunity } from "~/features/volunteer/types/volunteer-types";
 

@@ -16,7 +16,8 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { Link, useFetcher, useNavigate } from "react-router";
+import { useFetcher } from "react-router";
+import { Link, useNavigate } from "~/lib/i18n/navigation";
 import { toast } from "sonner";
 import { showActionSuccessToast } from "~/components/notification-toast";
 import { Button } from "~/components/ui/button";

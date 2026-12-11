@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "motion/react";
-import { useLoaderData, useLocation } from "react-router";
+import { useLoaderData } from "react-router";
+import { useLocation } from "~/lib/i18n/navigation";
 import { useRef, useState } from "react";
 import { EllipsisVertical } from "lucide-react";
 import LaunchpadProjectDetailCard from "../card/launchpad-project-detail-card";

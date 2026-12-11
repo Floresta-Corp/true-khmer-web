@@ -1,0 +1,17 @@
+{
+  "all_notifications": "All notifications",
+  "failed_to_fetch_notifications": "Failed to fetch notifications",
+  "failed_to_mark_all_as_read": "Failed to mark all as read",
+  "failed_to_mark_as_read": "Failed to mark as read",
+  "invalid_request": "Invalid request",
+  "load_older_notifications": "Load older notifications",
+  "mark_all_as_read": "Mark all as read",
+  "mark_as_read": "Mark as read",
+  "notification_read_actions": "Notification read actions",
+  "notificationids_must_be_an_array_of": "notificationIds must be an array of non-empty strings",
+  "notifications_true_khmer": "Notifications | True Khmer",
+  "open_actions_for_title": "Open actions for \"{{title}}\"",
+  "search_updates": "Search updates...",
+  "unread": "Unread",
+  "you_re_all_caught_up": "You're all caught up!"
+}

@@ -1,6 +1,7 @@
 import type { Route } from "./+types/launchpad.all";
 import FilterPanelHeader from "~/components/filter-panel-header";
-import { useLoaderData, useNavigate, useSearchParams } from "react-router";
+import { useLoaderData, useSearchParams } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "~/components/ui/input";

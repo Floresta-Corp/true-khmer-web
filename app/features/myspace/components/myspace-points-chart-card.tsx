@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { Card, CardTitle } from "~/components/ui/card";
 import { BarChart3 } from "lucide-react";
 

@@ -1,6 +1,7 @@
 import type { Route } from "project-types/community/route/+types/community.$partnerId";
 import { useState } from "react";
-import { Link, useLoaderData } from "react-router";
+import { useLoaderData } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { Button } from "~/components/ui/button";
 import BigFlower from "~/components/icons/bigFlower";
 import FullFlower from "~/components/icons/fullFlower";

@@ -1,5 +1,6 @@
 import { Bookmark, Calendar, MapPin } from "lucide-react";
-import { Link, useFetcher, useNavigate } from "react-router";
+import { useFetcher } from "react-router";
+import { Link, useNavigate } from "~/lib/i18n/navigation";
 import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
 import { cn, resolveImageURL } from "~/lib/utils";

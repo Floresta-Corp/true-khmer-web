@@ -11,7 +11,8 @@ import {
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useFetcher, useLoaderData, useLocation } from "react-router";
+import { useFetcher, useLoaderData } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 import { toast } from "sonner";
 import BackToButton from "~/components/back-to-button";
 import { Badge } from "~/components/ui/badge";

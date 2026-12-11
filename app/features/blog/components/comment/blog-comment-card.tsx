@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { MessageCircle } from "lucide-react";
-import { useLocation } from "react-router";
+import { useLocation } from "~/lib/i18n/navigation";
 import CommentFormDialog from "~/components/comment-form-dialog";
 import {
   Accordion,

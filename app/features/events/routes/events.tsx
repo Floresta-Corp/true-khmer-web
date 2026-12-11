@@ -1,5 +1,6 @@
 import type { Route } from "./+types/events";
-import { useLoaderData, useNavigate, useNavigation } from "react-router";
+import { useLoaderData } from "react-router";
+import { useNavigate, useNavigation } from "~/lib/i18n/navigation";
 import { useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";

@@ -1,7 +1,8 @@
 import { Tag } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useCallback } from "react";
-import { useLoaderData, useNavigate } from "react-router";
+import { useLoaderData } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import type { CategoriesPicker } from "~/features/forum/types";
 import type { QuestionResponse } from "~/types/api-client";
 import type { Opportunity } from "~/features/volunteer/types/volunteer-types";

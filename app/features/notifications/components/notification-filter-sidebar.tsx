@@ -7,7 +7,7 @@ import {
   Zap,
   Archive,
 } from "lucide-react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation } from "~/lib/i18n/navigation";
 import { Card } from "~/components/ui/card";
 
 type NotificationFilterItem = {

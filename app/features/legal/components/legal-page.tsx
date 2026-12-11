@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 
 import type { LegalDocument } from "../types";
 import { formatLegalDate, LEGAL } from "../lib/legal-info";

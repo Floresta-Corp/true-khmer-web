@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useFetcher } from "react-router";
+import { useFetcher } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import { Button } from "~/components/ui/button";
 import RolesList from "./section/roles-list";
 import OpenRolesForm from "./section/open-roles-form";

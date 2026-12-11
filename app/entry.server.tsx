@@ -1,7 +1,10 @@
 import { isbot } from "isbot";
 import { renderToReadableStream } from "react-dom/server";
 import type { AppLoadContext, EntryContext } from "react-router";
+import { I18nextProvider } from "react-i18next";
 import { ServerRouter } from "react-router";
+import { createI18n, NAMESPACES } from "~/lib/i18n/config";
+import { splitLocalePath } from "~/lib/i18n/locale";
 import { isIndexableOrigin, resolveSiteOrigin } from "~/lib/seo/origin.server";
 import { isPrivatePath } from "~/lib/seo/robots-policy";
 
@@ -44,8 +47,14 @@ export default async function handleRequest(
   let shellRendered = false;
   const userAgent = request.headers.get("user-agent");
 
+  // Every text is ready before rendering, so the page is sent in its language.
+  const { locale } = splitLocalePath(new URL(request.url).pathname);
+  const i18n = await createI18n(locale, NAMESPACES);
+
   const body = await renderToReadableStream(
-    <ServerRouter context={routerContext} url={request.url} />,
+    <I18nextProvider i18n={i18n}>
+      <ServerRouter context={routerContext} url={request.url} />
+    </I18nextProvider>,
     {
       onError(error: unknown) {
         responseStatusCode = 500;

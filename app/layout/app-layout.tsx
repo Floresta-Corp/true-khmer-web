@@ -1,4 +1,5 @@
-import { Outlet, data, useLoaderData, useLocation } from "react-router";
+import { Outlet, data, useLoaderData } from "react-router";
+import { useCurrentPath } from "~/lib/i18n/navigation";
 import { Navbar } from "~/components/navbar";
 import type { Route } from "./+types/app-layout";
 import { getOptionalUser } from "~/lib/server/route-guards.server";
@@ -15,11 +16,11 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function AppLayout() {
   const { user } = useLoaderData<typeof loader>();
-  const location = useLocation();
+  const currentPath = useCurrentPath();
 
   return (
     <NotificationProvider enabled={!!user}>
-      <Navbar user={user} loginRedirectTo={location.pathname} />
+      <Navbar user={user} loginRedirectTo={currentPath} />
       <Outlet />
       <ScrollToTopButton />
     </NotificationProvider>

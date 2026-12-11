@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,

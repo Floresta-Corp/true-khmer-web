@@ -1,6 +1,6 @@
 import { ChevronLeft } from "lucide-react";
 import { Button } from "./ui/button";
-import { useNavigate } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import { cn } from "~/lib/utils";
 
 interface BackToButtonProps {

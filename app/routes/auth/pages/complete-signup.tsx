@@ -1,10 +1,6 @@
 import { useMemo, useState } from "react";
-import {
-  Form,
-  useActionData,
-  useLoaderData,
-  useNavigation,
-} from "react-router";
+import { Form, useActionData, useLoaderData } from "react-router";
+import { useNavigation } from "~/lib/i18n/navigation";
 import { Check, Info } from "lucide-react";
 import {
   getCountries,

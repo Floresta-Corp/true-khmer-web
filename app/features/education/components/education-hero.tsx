@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { ArrowRight, Search, Sparkles } from "lucide-react";
 
 const CARD =

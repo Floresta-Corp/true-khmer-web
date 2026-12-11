@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { X } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import AutosaveStatus, {

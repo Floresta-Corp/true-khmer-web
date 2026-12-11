@@ -1,5 +1,6 @@
 import { Archive } from "lucide-react";
-import { useNavigation, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
+import { useNavigation } from "~/lib/i18n/navigation";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { cn } from "~/lib/utils";
 

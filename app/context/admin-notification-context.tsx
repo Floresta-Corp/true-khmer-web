@@ -8,7 +8,8 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
-import { useNavigate, type NavigateFunction } from "react-router";
+import { type NavigateFunction } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import { Bell, Flag, Newspaper, ShieldAlert } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {

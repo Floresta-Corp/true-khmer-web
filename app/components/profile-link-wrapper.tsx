@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from "react";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { cn } from "~/lib/utils";
 
 interface ProfileLinkWrapperProps extends PropsWithChildren {

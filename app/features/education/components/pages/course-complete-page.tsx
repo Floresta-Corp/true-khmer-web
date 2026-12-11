@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useLoaderData } from "react-router";
+import { useLoaderData } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import {
   Award,

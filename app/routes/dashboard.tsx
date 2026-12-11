@@ -1,4 +1,5 @@
-import { useLoaderData, Link } from "react-router";
+import { useLoaderData } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import type { Route } from "./+types/dashboard";
 import { requireUser } from "~/lib/server/route-guards.server";
 import { withAuthData } from "~/lib/server/auth-response.server";

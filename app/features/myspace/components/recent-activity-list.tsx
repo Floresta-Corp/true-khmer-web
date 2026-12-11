@@ -1,5 +1,5 @@
 import { Clock, ChevronRight } from "lucide-react";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import type { RecentActivity } from "~/features/myspace/types";
 import { RecentActivityItem } from "./recent-activity-item";
 import { Card, CardTitle } from "~/components/ui/card";

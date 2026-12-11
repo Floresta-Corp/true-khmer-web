@@ -1,5 +1,5 @@
 import { MessageCircle, Pencil, Trash2 } from "lucide-react";
-import { Link } from "react-router";
+import { Link } from "~/lib/i18n/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { getInitials } from "~/routes/onboarding/domain/profile/profile-utils";
 import { formatMinutesOrHoursAgo } from "~/lib/time";

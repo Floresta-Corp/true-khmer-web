@@ -1,12 +1,8 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import {
-  useFetcher,
-  useLoaderData,
-  useNavigate,
-  useSearchParams,
-} from "react-router";
+import { useFetcher, useLoaderData, useSearchParams } from "react-router";
+import { useNavigate } from "~/lib/i18n/navigation";
 import BackToButton from "~/components/back-to-button";
 import { fadeUp } from "~/components/default-animation";
 import LaunchpadPostPage1 from "./launchpad-post-page-1";

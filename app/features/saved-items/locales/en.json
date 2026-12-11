@@ -1,0 +1,18 @@
+{
+  "courses": "Courses",
+  "cursor": "cursor=",
+  "external": "External",
+  "forums": "Forums",
+  "managing_all_your_saved_items_across": "Managing all your saved items across the platform ({{visibleTotal}} total).",
+  "missing_or_invalid_actiontype_or_itemid": "Missing or invalid actionType or itemId",
+  "missing_or_invalid_opportunityid": "Missing or invalid opportunityId",
+  "no_saved_value_yet": "No saved {{value}} yet.",
+  "remove_value_from_saved": "Remove {{value}} from saved",
+  "saved_content_will_appear_here_after": "Saved content will appear here after you bookmark it.",
+  "saved_items": "Saved Items",
+  "saved_items_true_khmer": "Saved Items | True Khmer",
+  "saved_savedat": "Saved {{savedAt}}",
+  "unknown_saved_item_type": "Unknown saved item type",
+  "untitled": "Untitled",
+  "volunteers": "Volunteers"
+}
