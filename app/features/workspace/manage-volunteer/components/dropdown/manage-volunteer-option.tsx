@@ -7,7 +7,6 @@ import {
   Eye,
   CalendarClock,
   CheckCircle,
-  Globe,
   MoreHorizontal,
   Pencil,
   Star,
@@ -38,6 +37,7 @@ import type {
 import { Separator } from "~/components/ui/separator";
 import { formatDateMonthYear } from "~/features/events/lib/event-formatters";
 import { addDays, isValid } from "date-fns";
+import { useManageVolunteer } from "../pages/manage-volunteer-page";
 
 type Props = {
   status: ManagePostStatus;
@@ -78,6 +78,7 @@ export default function ManagePostOption({
     error?: string;
   }>();
   const navigate = useNavigate();
+  const context = useManageVolunteer();
   const [deadlineDialogOpen, setDeadlineDialogOpen] = useState(false);
   const [deadline, setDeadline] = useState("");
   const [deadlineError, setDeadlineError] = useState<string>();
@@ -101,14 +102,27 @@ export default function ManagePostOption({
   ) : null;
 
   const handleAction = (postingAction: UpdateManagePostResponse) => {
-    wasPostingAction.current = true;
-    fetcher.submit(
-      { postingAction },
-      {
-        method: "POST",
-        action: detailRoute,
-      },
-    );
+    const action = () => {
+      context?.setActionLoading(true);
+      wasPostingAction.current = true;
+      fetcher.submit(
+        { postingAction },
+        {
+          method: "POST",
+          action: detailRoute,
+        },
+      );
+    };
+    switch (postingAction) {
+      case "close":
+        context?.setActionModal("CLOSE_RECRUITMENT", action);
+        break;
+      case "mark_complete":
+        context?.setActionModal("MARK_AS_COMPLETE", action);
+        break;
+      default:
+        break;
+    }
   };
   const handleEdit = (e: MouseEvent) => {
     e.stopPropagation();
@@ -144,7 +158,6 @@ export default function ManagePostOption({
       },
     );
   };
-
   useEffect(() => {
     if (
       !wasPostingAction.current ||
@@ -190,7 +203,12 @@ export default function ManagePostOption({
   }, [extendDeadlineFetcher.data, extendDeadlineFetcher.state]);
 
   const [pickerKey, setPickerKey] = useState(0);
-
+  useEffect(() => {
+    if (fetcher.data) {
+      context?.setActionLoading(false);
+      context?.closeModal();
+    }
+  }, [fetcher.data]);
   return (
     <>
       <DropdownMenu>
