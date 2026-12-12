@@ -61,7 +61,6 @@ export const validateDetailStep = (
   mode: ValidateDetailMode = "submit",
 ): VolunteerPostPage1Errors => {
   const errors: VolunteerPostPage1Errors = {};
-
   // Fields required for both continue and submit
   if (!hasText(formData.title)) {
     errors.title = "Opportunity title is required.";
@@ -112,10 +111,8 @@ export const validateDetailStep = (
     errors.overview = "Overview is required.";
   }
 
-  if (mode === "submit") {
-    if (!hasText(formData.applicationDeadline)) {
-      errors.applicationDeadline = "Application deadline is required.";
-    }
+  if (!formData.applicationDeadline) {
+    errors.applicationDeadline = "Application deadline is required.";
   }
 
   // Require cover image for both continue and submit flows so upload shows errors

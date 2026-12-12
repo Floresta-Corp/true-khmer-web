@@ -15,6 +15,7 @@ type VolunteerDateRangeFieldProps = {
   endDate?: string;
   onChange: (value: { startDate: string; endDate: string }) => void;
   error?: string;
+  disableStart?: boolean;
 };
 
 const toDate = (value?: string) => {
@@ -27,6 +28,7 @@ export default function VolunteerDateRangeField({
   endDate,
   onChange,
   error,
+  disableStart,
 }: VolunteerDateRangeFieldProps) {
   const start = toDate(startDate);
   const end = toDate(endDate);
@@ -66,6 +68,7 @@ export default function VolunteerDateRangeField({
           />
           <PopoverContent align="start" className="w-auto p-0">
             <Calendar
+              disabled={disableStart ? true : { before: new Date() }}
               mode="range"
               selected={start ? { from: start, to: end } : undefined}
               defaultMonth={start ?? new Date()}

@@ -14,7 +14,6 @@ import IconButton from "~/components/icon-button";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { SelectOption } from "~/components/ui/select-option";
-import { Textarea } from "~/components/ui/textarea";
 import VolunteerDatePickerField from "~/features/volunteer/components/volunteer-date-picker-field";
 import VolunteerDateRangeField from "../volunteer-date-range-field";
 import BenefitsSection from "../benefits-section";
@@ -24,6 +23,7 @@ import type { FormDataVolunteerInput } from "~/features/volunteer/types";
 import { cn } from "~/lib/utils";
 import { useImageDropPaste } from "~/hooks/use-image-drop-paste";
 import { fetchImageAsFile } from "~/lib/image-transfer";
+import { subDays } from "date-fns";
 
 export type VolunteerPostPage1Errors = {
   title?: string;
@@ -99,6 +99,7 @@ interface VolunteerPostPage1Props {
   onContinueToRole: () => void;
   locations: { id: string; name: string }[];
   categories: { id: string; name: string }[];
+  disableStart?: boolean;
 }
 
 export default function VolunteerPostPage1({
@@ -111,11 +112,11 @@ export default function VolunteerPostPage1({
   onContinueToRole,
   locations,
   categories,
+  disableStart,
 }: VolunteerPostPage1Props) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
   const navigate = useNavigate();
-
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -127,7 +128,6 @@ export default function VolunteerPostPage1({
       behavior: prefersReducedMotion ? "auto" : "smooth",
     });
   }, []);
-
   const [benefits, setBenefits] = useState(() =>
     (formData.benefits ?? []).map((benefit, index) => ({
       id: index,
@@ -298,9 +298,16 @@ export default function VolunteerPostPage1({
           <div className="grid gap-5 md:grid-cols-3">
             <div className="md:col-span-2">
               <VolunteerDateRangeField
+                disableStart={disableStart}
                 startDate={formData.startDate}
                 endDate={formData.endDate}
                 onChange={({ startDate, endDate }) => {
+                  if (
+                    new Date(startDate).getTime() <=
+                    new Date(formData.applicationDeadline).getTime()
+                  ) {
+                    onUpdateField("applicationDeadline", "");
+                  }
                   onUpdateField("startDate", startDate);
                   onUpdateField("endDate", endDate);
                 }}
@@ -311,10 +318,13 @@ export default function VolunteerPostPage1({
             <div className="space-y-4">
               <FieldLabel required>Application deadline</FieldLabel>
               <VolunteerDatePickerField
+                disableBefore={subDays(new Date(), -1)}
+                disableAfter={subDays(new Date(formData.startDate), 1)}
                 value={formData.applicationDeadline}
                 onChange={(value) =>
                   onUpdateField("applicationDeadline", value)
                 }
+                placeholder="Select application deadline"
                 error={errors?.applicationDeadline}
               />
             </div>
