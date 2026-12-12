@@ -1,6 +1,5 @@
-import { useMemo } from "react";
 import { Calendar as CalendarIcon } from "lucide-react";
-import { endOfDay, format, isValid, parseISO, startOfToday } from "date-fns";
+import { endOfDay, format, isValid, parseISO } from "date-fns";
 import { Calendar } from "~/components/ui/calendar";
 import {
   Popover,
@@ -8,10 +7,8 @@ import {
   PopoverTrigger,
 } from "~/components/ui/popover";
 import { InputGroup, InputGroupAddon } from "~/components/ui/input-group";
-import subtractDays from "~/helper/subtractDays";
-
-const DATE_FORMAT = "PPP";
-
+import type { Matcher } from "react-day-picker";
+import { enUS } from "date-fns/locale";
 type VolunteerDatePickerFieldProps = {
   value?: string;
   onChange: (value: string) => void;
@@ -19,6 +16,7 @@ type VolunteerDatePickerFieldProps = {
   placeholder?: string;
   disablePastDates?: boolean;
   disableAfter?: Date;
+  disableBefore?: Date;
 };
 
 /**
@@ -34,17 +32,13 @@ export default function VolunteerDatePickerField({
   value,
   onChange,
   error,
-  disablePastDates = true,
   disableAfter,
+  placeholder = "Select date",
+  disableBefore,
 }: VolunteerDatePickerFieldProps) {
   const parsedDate = value ? parseISO(value) : undefined;
   const selectedDate =
     parsedDate && isValid(parsedDate) ? parsedDate : undefined;
-  // Memoised so the `disabled` matcher keeps a stable identity across renders.
-  const minDate = useMemo(
-    () => (disablePastDates ? startOfToday() : undefined),
-    [disablePastDates],
-  );
 
   function handleCalendarSelect(date: Date | undefined) {
     if (date) {
@@ -68,13 +62,12 @@ export default function VolunteerDatePickerField({
               <InputGroupAddon>
                 <CalendarIcon className="size-4 text-[#99a1af]" />
               </InputGroupAddon>
-              {selectedDate
-                ? selectedDate.toLocaleDateString("en", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })
-                : "Select application deadline"}
+
+              <button>
+                {selectedDate
+                  ? format(selectedDate, "MMM dd, yyyy", { locale: enUS })
+                  : placeholder}
+              </button>
             </InputGroup>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-auto p-0">
@@ -83,12 +76,16 @@ export default function VolunteerDatePickerField({
               selected={selectedDate}
               onSelect={handleCalendarSelect}
               disabled={
-                disableAfter && {
-                  after: subtractDays(disableAfter, 1),
-                }
+                [
+                  isValid(disableAfter) && {
+                    after: disableAfter,
+                  },
+                  isValid(disableBefore) && {
+                    before: disableBefore,
+                  },
+                ].filter(Boolean) as Matcher[]
               }
-              startMonth={minDate}
-              defaultMonth={selectedDate ?? minDate}
+              defaultMonth={selectedDate}
             />
           </PopoverContent>
         </Popover>

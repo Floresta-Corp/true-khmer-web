@@ -357,6 +357,12 @@ export default function VolunteerEditPage() {
             animationDelay={0.05}
           >
             <VolunteerPostPage1
+              disableStart={
+                new Date(volunteer?.startDate!).getTime() <=
+                new Date().getTime()
+                  ? true
+                  : false
+              }
               formData={formData}
               errors={detailErrors}
               setDetailErrors={setDetailErrors}
