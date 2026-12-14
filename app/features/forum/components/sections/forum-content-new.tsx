@@ -10,6 +10,7 @@ import type { CategoriesPicker, QuestionSortBy } from "~/features/forum/types";
 import YourActivitiesCard from "../card/your-activities-card";
 import TopContributorsCard from "../card/top-contributors-card";
 import MobileQuestionFilter from "../mobile-question-filter";
+import MobileCategoryChips from "../mobile-category-chips";
 import QuestionSortByDropdown from "../question-sort-by-dropdown";
 import QuestionCard from "../card/question-card";
 import ForumEmptyState from "../card/forum-empty-state";
@@ -193,6 +194,14 @@ export default function ForumContentNew({
           </div>
         </motion.div>
 
+        {/* Without the sidebar, the category filter sits under the tabs. */}
+        <MobileCategoryChips
+          categories={categories}
+          selectedCategory={selectedCategory}
+          onCategorySelect={onCategorySelect}
+          className="-mt-2 lg:hidden"
+        />
+
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -277,7 +286,6 @@ export default function ForumContentNew({
         <div className="space-y-5 lg:hidden">
           {userId && <YourActivitiesCard />}
           <TopContributorsCard />
-          {categoriesCard}
           {trendingCard}
         </div>
       </div>
