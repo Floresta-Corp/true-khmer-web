@@ -160,6 +160,7 @@ function AnswerComponent({
                 isCurrentAuthor={isCurrentAuthor}
                 isAuthenticated={isAuthenticated}
                 canMarkBestAnswer={isViewerQuestionAuthor && !isBestAnswer}
+                canEdit={!isBestAnswer}
                 reportReasons={reportReasons}
               />
             </div>

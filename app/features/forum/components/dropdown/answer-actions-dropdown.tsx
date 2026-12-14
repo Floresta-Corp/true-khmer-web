@@ -27,6 +27,8 @@ interface AnswerActionsDropdownProps {
   isCurrentAuthor?: boolean;
   isAuthenticated?: boolean;
   canMarkBestAnswer?: boolean;
+  /** False once the answer is the chosen best answer: the API locks it (409). */
+  canEdit?: boolean;
   reportReasons?: ReportReasonData[];
   align?: "start" | "end";
   className?: string;
@@ -39,6 +41,7 @@ export default function AnswerActionsDropdown({
   isCurrentAuthor = false,
   isAuthenticated = false,
   canMarkBestAnswer = false,
+  canEdit = true,
   reportReasons = [],
   align = "end",
   className,
@@ -88,13 +91,15 @@ export default function AnswerActionsDropdown({
 
           {isCurrentAuthor && (
             <>
-              <DropdownMenuItem
-                onSelect={() => setActiveDialog("edit")}
-                className="gap-2 px-2.5 py-2 text-[#2c2f31]"
-              >
-                <Pencil className="size-4" />
-                Edit
-              </DropdownMenuItem>
+              {canEdit && (
+                <DropdownMenuItem
+                  onSelect={() => setActiveDialog("edit")}
+                  className="gap-2 px-2.5 py-2 text-[#2c2f31]"
+                >
+                  <Pencil className="size-4" />
+                  Edit
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem
                 onSelect={() => setActiveDialog("delete")}
                 className="gap-2 px-2.5 py-2 text-[#e7000b] focus:bg-[#e7000b]/10 focus:text-[#e7000b]"
@@ -139,13 +144,15 @@ export default function AnswerActionsDropdown({
 
       {isCurrentAuthor && (
         <>
-          <AddAnswerDialog
-            questionId={questionId}
-            isEditing
-            data={{ id: answerId, body: answerBody }}
-            open={activeDialog === "edit"}
-            onOpenChange={closeDialog}
-          />
+          {canEdit && (
+            <AddAnswerDialog
+              questionId={questionId}
+              isEditing
+              data={{ id: answerId, body: answerBody }}
+              open={activeDialog === "edit"}
+              onOpenChange={closeDialog}
+            />
+          )}
           <DeleteAnswerDialog
             answerId={answerId}
             open={activeDialog === "delete"}
