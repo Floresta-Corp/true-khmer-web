@@ -37,6 +37,9 @@ export default function BlogListenButton({ slug }: BlogListenButtonProps) {
   const partCountRef = useRef<number | null>(null);
   const currentPartRef = useRef(0);
   const abortRef = useRef(new AbortController());
+  // Set by the "error" listener, so the rejected play() of the same attempt
+  // does not report it again. Cleared at the start of every play attempt.
+  const errorReportedRef = useRef(false);
 
   // A different post means different audio; drop what was rendered for the last one.
   useEffect(() => {
@@ -150,6 +153,8 @@ export default function BlogListenButton({ slug }: BlogListenButtonProps) {
     audio.addEventListener("error", () => {
       if (!isCurrent() || !audio.src.startsWith("blob:")) return;
       const index = currentPartRef.current;
+      // Before load(): it clears audio.error, which the catch can no longer see.
+      errorReportedRef.current = true;
       audio.removeAttribute("src");
       audio.load();
       dropPart(index);
@@ -159,13 +164,9 @@ export default function BlogListenButton({ slug }: BlogListenButtonProps) {
   }
 
   /** Report a rejected play(), unless it was not a failure. */
-  function handlePlayError(
-    error: unknown,
-    index: number,
-    audio: HTMLAudioElement | null,
-  ) {
-    // The "error" listener has already handled a part that cannot be decoded.
-    if (audio?.error) return;
+  function handlePlayError(error: unknown, index: number) {
+    // The "error" listener has already reported a part that cannot be decoded.
+    if (errorReportedRef.current) return;
     // Paused or given a new source while starting: that is not a failure.
     if (error instanceof DOMException && error.name === "AbortError") return;
     // Anything else (e.g. the browser blocking autoplay) keeps the part for a retry.
@@ -180,12 +181,12 @@ export default function BlogListenButton({ slug }: BlogListenButtonProps) {
     currentPartRef.current = index;
     setState("loading");
 
-    let audio: HTMLAudioElement | null = null;
     try {
       const url = await fetchPart(index);
       if (signal.aborted) return;
 
-      audio = getAudio();
+      const audio = getAudio();
+      errorReportedRef.current = false;
       audio.src = url;
       await audio.play();
 
@@ -196,18 +197,19 @@ export default function BlogListenButton({ slug }: BlogListenButtonProps) {
       }
     } catch (error) {
       if (signal.aborted) return;
-      handlePlayError(error, index, audio);
+      handlePlayError(error, index);
     }
   }
 
   async function resume(audio: HTMLAudioElement) {
     const { signal } = abortRef.current;
     setState("loading");
+    errorReportedRef.current = false;
     try {
       await audio.play();
     } catch (error) {
       if (signal.aborted || audioRef.current !== audio) return;
-      handlePlayError(error, currentPartRef.current, audio);
+      handlePlayError(error, currentPartRef.current);
     }
   }
 
