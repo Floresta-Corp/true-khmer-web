@@ -1,18 +1,14 @@
-import { formatPostingStatus } from "~/lib/posting-status";
 import { cn, resolveImageURL } from "~/lib/utils";
 import type { OpportunityDetail } from "~/features/volunteer/types/opportunities";
+import { formatPostingStatus } from "~/lib/posting-status";
 
 const coverImage = "/images/volunteer-placeholder.svg";
 
 interface OpportunityCoverProps {
   volunteer: OpportunityDetail;
-  isClosed: boolean;
 }
 
-export default function OpportunityCover({
-  volunteer,
-  isClosed,
-}: OpportunityCoverProps) {
+export default function OpportunityCover({ volunteer }: OpportunityCoverProps) {
   const image = resolveImageURL(volunteer.coverImageKey, coverImage);
   const label = [
     {
@@ -20,9 +16,7 @@ export default function OpportunityCover({
       type: "category",
     },
     {
-      name: isClosed
-        ? formatPostingStatus("COMPLETED")
-        : formatPostingStatus(volunteer.status),
+      name: formatPostingStatus(volunteer.status),
       type: "status",
     },
   ];
