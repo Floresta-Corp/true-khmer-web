@@ -362,6 +362,7 @@ export default [
     "api/blog/autosave",
     "features/workspace/my-blog/route/my-blog.autosave.ts",
   ),
+  route("api/blog/tts", "features/blog/route/blog.tts.ts"),
   route(
     "api/admin/partners/:partnerId/photo-presign",
     "routes/api/api.admin.partners.$partnerId.photo-presign.tsx",
