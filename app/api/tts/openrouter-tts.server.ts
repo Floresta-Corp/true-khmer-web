@@ -121,7 +121,18 @@ export async function synthesizeEnglishWithOpenRouter(
   }
 
   const contentType = response.headers.get("content-type") ?? "";
-  const audio = await response.arrayBuffer();
+  let audio: ArrayBuffer;
+  try {
+    audio = await response.arrayBuffer();
+  } catch (error) {
+    // A 200 whose body broke off: fail, so synthesizePart falls back to Khmer.
+    console.error("The OpenRouter speech audio did not arrive", error);
+    return {
+      status: "failed",
+      httpStatus: 502,
+      message: "This story could not be read aloud.",
+    };
+  }
   if (!contentType.startsWith("audio/pcm")) {
     // A format we did not ask for: pass it through as the server labelled it.
     return { status: "ok", audio: new Blob([audio]).stream(), contentType };

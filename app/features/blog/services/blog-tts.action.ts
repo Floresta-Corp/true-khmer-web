@@ -11,8 +11,11 @@ import {
 import { ProtectedApiError } from "~/lib/server/api-client.server";
 import { TTS_PART_COUNT_HEADER } from "../types";
 
-function jsonError(status: number, error: string) {
-  return Response.json({ ok: false, error }, { status });
+function jsonError(status: number, error: string, setCookie?: string) {
+  return Response.json(
+    { ok: false, error },
+    { status, headers: setCookie ? { "Set-Cookie": setCookie } : undefined },
+  );
 }
 
 /**
@@ -39,38 +42,42 @@ export async function blogTtsAction({ request }: ActionFunctionArgs) {
     return jsonError(400, "Invalid part.");
   }
 
-  let post: { title: string; content: string };
+  let lookup: Awaited<ReturnType<typeof getPublicBlogPostBySlug>>;
   try {
-    post = (await getPublicBlogPostBySlug(request, slug)).data.post;
+    lookup = await getPublicBlogPostBySlug(request, slug);
   } catch (error) {
     if (error instanceof ProtectedApiError && error.status === 404) {
       return jsonError(404, "This story was not found.");
     }
     throw error;
   }
+  const { post } = lookup.data;
+  // If the lookup refreshed the session, the browser must get the new tokens:
+  // replaying the rotated refresh token later would sign the reader out.
+  const { setCookie } = lookup;
 
   // Title first, then the body, with a sentence break between them.
   const parts = splitForSpeech(
     `${asSentence(post.title)} ${htmlToSpeechText(post.content)}`,
   );
-  if (part >= parts.length) return jsonError(404, "No such part.");
+  if (part >= parts.length) return jsonError(404, "No such part.", setCookie);
 
   // Numbers are written out after splitting, so "1. ហេតុអ្វី…" is not cut at its full stop.
   const text = verbalizeNumbers(parts[part]);
   const result = await synthesizePart(text);
 
   if (result.status === "unconfigured") {
-    return jsonError(503, "Listening is not available right now.");
+    return jsonError(503, "Listening is not available right now.", setCookie);
   }
   if (result.status === "failed") {
-    return jsonError(result.httpStatus, result.message);
+    return jsonError(result.httpStatus, result.message, setCookie);
   }
 
-  return new Response(result.audio, {
-    headers: {
-      "Content-Type": result.contentType,
-      "Cache-Control": "private, no-store",
-      [TTS_PART_COUNT_HEADER]: String(parts.length),
-    },
+  const headers = new Headers({
+    "Content-Type": result.contentType,
+    "Cache-Control": "private, no-store",
+    [TTS_PART_COUNT_HEADER]: String(parts.length),
   });
+  if (setCookie) headers.set("Set-Cookie", setCookie);
+  return new Response(result.audio, { headers });
 }

@@ -20,7 +20,7 @@ const SILENT_WAV =
   "data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==";
 
 const BUTTON_CLASS =
-  "h-8.75 min-w-8.75 cursor-pointer gap-1.5 rounded-[16px] border-0 bg-[#f8fafb] px-3 text-[13px] font-semibold text-[#9eacc0] hover:bg-[#eff3f8] hover:text-[#65758b] disabled:opacity-100";
+  "h-8.75 min-w-8.75 cursor-pointer gap-1.5 rounded-[16px] border-0 bg-[#f8fafb] px-3 text-[13px] font-semibold text-[#5b6b80] hover:bg-[#eff3f8] hover:text-[#475569] disabled:opacity-100";
 
 /**
  * Reads the story aloud with the Khmer TTS service (via /api/blog/tts). The
@@ -99,19 +99,43 @@ export default function BlogListenButton({ slug }: BlogListenButtonProps) {
     audio.play().catch(() => {});
   }
 
-  /** The element, listening for play/pause/ended once real audio goes in. */
+  /** Forget a part the browser could not play, so the next click asks for it again. */
+  function dropPart(index: number) {
+    const cached = partsRef.current.get(index);
+    partsRef.current.delete(index);
+    void cached?.then((url) => {
+      URL.revokeObjectURL(url);
+      // In place: the cleanup effect holds this same array.
+      const urls = urlsRef.current;
+      if (urls.includes(url)) urls.splice(urls.indexOf(url), 1);
+    });
+  }
+
+  /** A part stopped or never started; let the reader try it again. */
+  function stopWithError(index: number, message: string) {
+    setState(index > 0 ? "paused" : "idle");
+    toast.error(message);
+  }
+
+  /** The element, listening for its events once real audio goes in. */
   function getAudio() {
     const audio = audioRef.current ?? new Audio();
     audioRef.current = audio;
     if (listeningRef.current) return audio;
     listeningRef.current = true;
+    // An element dropped for another post still fires events; ignore them.
+    const isCurrent = () => audioRef.current === audio;
 
-    audio.addEventListener("play", () => setState("playing"));
+    // "playing", not "play": Pause shows only once sound is actually coming.
+    audio.addEventListener("playing", () => {
+      if (isCurrent()) setState("playing");
+    });
     // A finished part also fires "pause"; that is not the reader pausing.
     audio.addEventListener("pause", () => {
-      if (!audio.ended) setState("paused");
+      if (isCurrent() && !audio.ended) setState("paused");
     });
     audio.addEventListener("ended", () => {
+      if (!isCurrent()) return;
       const next = currentPartRef.current + 1;
       if (next < (partCountRef.current ?? 0)) {
         void playPart(next);
@@ -121,7 +145,34 @@ export default function BlogListenButton({ slug }: BlogListenButtonProps) {
         setState("idle");
       }
     });
+    // The part could not be decoded, before or during playback. Detach and
+    // drop it, so a retry fetches it fresh instead of replaying a bad blob.
+    audio.addEventListener("error", () => {
+      if (!isCurrent() || !audio.src.startsWith("blob:")) return;
+      const index = currentPartRef.current;
+      audio.removeAttribute("src");
+      audio.load();
+      dropPart(index);
+      stopWithError(index, FALLBACK_ERROR);
+    });
     return audio;
+  }
+
+  /** Report a rejected play(), unless it was not a failure. */
+  function handlePlayError(
+    error: unknown,
+    index: number,
+    audio: HTMLAudioElement | null,
+  ) {
+    // The "error" listener has already handled a part that cannot be decoded.
+    if (audio?.error) return;
+    // Paused or given a new source while starting: that is not a failure.
+    if (error instanceof DOMException && error.name === "AbortError") return;
+    // Anything else (e.g. the browser blocking autoplay) keeps the part for a retry.
+    stopWithError(
+      index,
+      error instanceof Error ? error.message : FALLBACK_ERROR,
+    );
   }
 
   async function playPart(index: number) {
@@ -129,11 +180,12 @@ export default function BlogListenButton({ slug }: BlogListenButtonProps) {
     currentPartRef.current = index;
     setState("loading");
 
+    let audio: HTMLAudioElement | null = null;
     try {
       const url = await fetchPart(index);
       if (signal.aborted) return;
 
-      const audio = getAudio();
+      audio = getAudio();
       audio.src = url;
       await audio.play();
 
@@ -144,8 +196,18 @@ export default function BlogListenButton({ slug }: BlogListenButtonProps) {
       }
     } catch (error) {
       if (signal.aborted) return;
-      setState(index > 0 ? "paused" : "idle");
-      toast.error(error instanceof Error ? error.message : FALLBACK_ERROR);
+      handlePlayError(error, index, audio);
+    }
+  }
+
+  async function resume(audio: HTMLAudioElement) {
+    const { signal } = abortRef.current;
+    setState("loading");
+    try {
+      await audio.play();
+    } catch (error) {
+      if (signal.aborted || audioRef.current !== audio) return;
+      handlePlayError(error, currentPartRef.current, audio);
     }
   }
 
@@ -155,7 +217,7 @@ export default function BlogListenButton({ slug }: BlogListenButtonProps) {
     if (state === "playing" && audio) {
       audio.pause();
     } else if (state === "paused" && audio && !audio.ended && audio.src) {
-      void audio.play();
+      void resume(audio);
     } else {
       // Not started, finished, or the next part failed to load: (re)load it.
       unlockAudio();
