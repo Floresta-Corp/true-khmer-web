@@ -27,3 +27,7 @@ export function validateQuestionImageFile(file: File): string | null {
 
   return parsed.error.issues[0]?.message ?? "That image cannot be uploaded.";
 }
+
+export function toPreviewBody(body: string) {
+  return body.trim().replace(/\s*\n\s*\n\s*/g, "\n");
+}

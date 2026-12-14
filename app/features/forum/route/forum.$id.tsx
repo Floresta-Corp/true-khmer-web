@@ -230,7 +230,7 @@ export default function ForumDetailPage() {
                 {question.title}
               </h1>
 
-              <p className="sm:leading-1.65 mt-4 text-base leading-6.75 text-[#595c5e] sm:mt-2 sm:text-base">
+              <p className="sm:leading-1.65 mt-4 text-base leading-6.75 whitespace-pre-line text-[#595c5e] sm:mt-2 sm:text-base">
                 {question.body}
               </p>
 
