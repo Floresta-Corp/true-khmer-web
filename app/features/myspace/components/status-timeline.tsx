@@ -11,6 +11,7 @@ import { Card, CardContent } from "~/components/ui/card";
 import { cn } from "~/lib/utils";
 import { formatDate as formatDateValue } from "~/lib/time";
 import type { Timeline } from "~/features/myspace/types";
+import type { VolunteerStatusFilter } from "~/features/admin/manage-content/types";
 
 export interface StatusTimelineProps {
   activeStep: number;
@@ -18,6 +19,7 @@ export interface StatusTimelineProps {
   timeline?: Partial<Timeline>;
   inactive?: boolean;
   status?: string;
+  opportunityStatus: Maybe<VolunteerStatusFilter>;
 }
 
 function formatDate(dateString?: string | null) {
@@ -33,6 +35,7 @@ export function StatusTimeline({
   timeline,
   inactive,
   status,
+  opportunityStatus,
 }: StatusTimelineProps) {
   const prefersReducedMotion = useReducedMotion();
   const normalizedStatus = status?.toUpperCase() ?? "";
@@ -43,12 +46,16 @@ export function StatusTimeline({
   const terminalLabel = isWithdrawn
     ? "Withdrawn"
     : closedBySystem
-      ? "Closed"
+      ? opportunityStatus === "CANCELED"
+        ? "CANCELED"
+        : timeline.approved
+          ? "NOT CONFIRMED"
+          : "NOT REVIEWED"
       : "Declined";
   const terminalSubtext = isWithdrawn
     ? "Withdrawn by you"
     : closedBySystem
-      ? "Closed automatically"
+      ? "Application Expired"
       : timeline?.declined?.by === "POSTER"
         ? "Declined by organizer"
         : "No longer active";
