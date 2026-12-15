@@ -113,7 +113,7 @@ const fadeUp = {
 
 // ─── Page ────────────────────────────────────────────────────────────────────
 export default function ForumDetailPage() {
-  const { question, bestAnswer, answers, userId, reportReasons } =
+  const { question, removal, bestAnswer, answers, userId, reportReasons } =
     useLoaderData<typeof loader>();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -142,12 +142,29 @@ export default function ForumDetailPage() {
           transition={{ duration: 0.3 }}
           className="text-center"
         >
-          <h1 className="text-xl font-semibold text-[#030213]">
-            Discussion not found
-          </h1>
-          <p className="mt-2 text-[#65758b]">
-            The post you are looking for does not exist or failed to load.
-          </p>
+          {removal ? (
+            <>
+              <h1 className="text-xl font-semibold text-[#030213]">
+                This discussion was removed by a moderator
+              </h1>
+              <p className="mt-2 text-[#65758b]">It is no longer available.</p>
+              {/* Only the author is sent the reason. */}
+              {removal.reason && (
+                <p className="mx-auto mt-2 max-w-md text-[#65758b]">
+                  Reason: {removal.reason}
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <h1 className="text-xl font-semibold text-[#030213]">
+                Discussion not found
+              </h1>
+              <p className="mt-2 text-[#65758b]">
+                The post you are looking for does not exist or failed to load.
+              </p>
+            </>
+          )}
           <Link
             to="/forum"
             className="mt-4 inline-block text-[#2f6fe4] hover:underline"

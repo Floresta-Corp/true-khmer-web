@@ -18,6 +18,22 @@ import type {
 import { ForumQuestionImagePresignInputSchema } from "~/features/forum/types";
 import type { VoteIntent } from "~/services/types";
 
+/** A question a moderator removed; `reason` is only sent to its author. */
+export type QuestionRemoval = { reason: string | null };
+
+// The API answers a moderator-removed question with a 404 that says so; an
+// author's own delete stays a plain 404.
+function moderatorRemovalFrom(
+  error: ProtectedApiError,
+): QuestionRemoval | null {
+  const details = error.details;
+  if (!details || typeof details !== "object" || Array.isArray(details)) {
+    return null;
+  }
+  if (details.code !== "REMOVED_BY_MODERATOR") return null;
+  return { reason: typeof details.reason === "string" ? details.reason : null };
+}
+
 export interface QuestionPaginationParams {
   cursor?: string;
   limit?: number;
@@ -168,7 +184,7 @@ export async function getPublicQuestionById(
     return result;
   } catch (error) {
     if (error instanceof ProtectedApiError && error.status === 404) {
-      return null;
+      return { data: null, removal: moderatorRemovalFrom(error) };
     }
 
     throw error;
@@ -188,7 +204,7 @@ export async function getQuestionById(request: Request, questionId: string) {
     return result;
   } catch (error) {
     if (error instanceof ProtectedApiError && error.status === 404) {
-      return null;
+      return { data: null, removal: moderatorRemovalFrom(error) };
     }
 
     throw error;
