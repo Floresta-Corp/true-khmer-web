@@ -37,7 +37,9 @@ import type {
 import { Separator } from "~/components/ui/separator";
 import { formatDateMonthYear } from "~/features/events/lib/event-formatters";
 import { addDays, isValid } from "date-fns";
-import { useManageVolunteer } from "../pages/manage-volunteer-page";
+import PostingActionConfirmDialog, {
+  type ConfirmablePostingAction,
+} from "../dialog/posting-action-confirm-dialog";
 
 type Props = {
   status: ManagePostStatus;
@@ -78,7 +80,8 @@ export default function ManagePostOption({
     error?: string;
   }>();
   const navigate = useNavigate();
-  const context = useManageVolunteer();
+  const [confirmAction, setConfirmAction] =
+    useState<ConfirmablePostingAction | null>(null);
   const [deadlineDialogOpen, setDeadlineDialogOpen] = useState(false);
   const [deadline, setDeadline] = useState("");
   const [deadlineError, setDeadlineError] = useState<string>();
@@ -101,28 +104,31 @@ export default function ManagePostOption({
     </DropdownMenuItem>
   ) : null;
 
+  const isSubmittingAction = fetcher.state !== "idle";
+
+  const submitAction = (postingAction: UpdateManagePostResponse) => {
+    if (isSubmittingAction) return;
+    wasPostingAction.current = true;
+    fetcher.submit(
+      { postingAction },
+      {
+        method: "POST",
+        action: detailRoute,
+      },
+    );
+  };
+
   const handleAction = (postingAction: UpdateManagePostResponse) => {
-    const action = () => {
-      context?.setActionLoading(true);
-      wasPostingAction.current = true;
-      fetcher.submit(
-        { postingAction },
-        {
-          method: "POST",
-          action: detailRoute,
-        },
-      );
-    };
-    switch (postingAction) {
-      case "close":
-        context?.setActionModal("CLOSE_RECRUITMENT", action);
-        break;
-      case "mark_complete":
-        context?.setActionModal("MARK_AS_COMPLETE", action);
-        break;
-      default:
-        break;
+    if (postingAction === "close" || postingAction === "mark_complete") {
+      setConfirmAction(postingAction);
+      return;
     }
+    submitAction(postingAction);
+  };
+
+  const handleConfirmOpenChange = (open: boolean) => {
+    // Keep the dialog up while its request is in flight.
+    if (!open && !isSubmittingAction) setConfirmAction(null);
   };
   const handleEdit = (e: MouseEvent) => {
     e.stopPropagation();
@@ -158,6 +164,7 @@ export default function ManagePostOption({
       },
     );
   };
+
   useEffect(() => {
     if (
       !wasPostingAction.current ||
@@ -168,6 +175,7 @@ export default function ManagePostOption({
     }
 
     wasPostingAction.current = false;
+    setConfirmAction(null);
 
     if (fetcher.data.success || fetcher.data.ok) {
       toast.success("Posting updated successfully.");
@@ -203,12 +211,7 @@ export default function ManagePostOption({
   }, [extendDeadlineFetcher.data, extendDeadlineFetcher.state]);
 
   const [pickerKey, setPickerKey] = useState(0);
-  useEffect(() => {
-    if (fetcher.data) {
-      context?.setActionLoading(false);
-      context?.closeModal();
-    }
-  }, [fetcher.data]);
+
   return (
     <>
       <DropdownMenu>
@@ -363,6 +366,13 @@ export default function ManagePostOption({
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <PostingActionConfirmDialog
+        action={confirmAction}
+        isSubmitting={isSubmittingAction}
+        onOpenChange={handleConfirmOpenChange}
+        onConfirm={() => confirmAction && submitAction(confirmAction)}
+      />
 
       <Dialog open={deadlineDialogOpen} onOpenChange={setDeadlineDialogOpen}>
         <DialogContent
