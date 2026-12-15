@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { Check, EllipsisVertical, Flag, Pencil, Trash2 } from "lucide-react";
+import {
+  Check,
+  CircleSlash,
+  EllipsisVertical,
+  Flag,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import { Link, useLocation } from "react-router";
 import {
   DropdownMenu,
@@ -18,7 +25,7 @@ import ForumReportDialog, {
   type ReportReasonData,
 } from "../dialog/forum-report-dialog";
 
-type AnswerDialog = "mark-best" | "edit" | "delete" | "report";
+type AnswerDialog = "mark-best" | "unmark-best" | "edit" | "delete" | "report";
 
 interface AnswerActionsDropdownProps {
   answerId: string;
@@ -27,6 +34,10 @@ interface AnswerActionsDropdownProps {
   isCurrentAuthor?: boolean;
   isAuthenticated?: boolean;
   canMarkBestAnswer?: boolean;
+  /** The question already has a best answer, so marking this one replaces it. */
+  hasBestAnswer?: boolean;
+  /** This is the best answer and the viewer asked the question. */
+  canUnmarkBestAnswer?: boolean;
   /** False once the answer is the chosen best answer: the API locks it (409). */
   canEdit?: boolean;
   reportReasons?: ReportReasonData[];
@@ -41,6 +52,8 @@ export default function AnswerActionsDropdown({
   isCurrentAuthor = false,
   isAuthenticated = false,
   canMarkBestAnswer = false,
+  hasBestAnswer = false,
+  canUnmarkBestAnswer = false,
   canEdit = true,
   reportReasons = [],
   align = "end",
@@ -58,7 +71,9 @@ export default function AnswerActionsDropdown({
 
   const canReport = !isCurrentAuthor;
 
-  if (!canMarkBestAnswer && !isCurrentAuthor && !canReport) return null;
+  const canChooseBestAnswer = canMarkBestAnswer || canUnmarkBestAnswer;
+
+  if (!canChooseBestAnswer && !isCurrentAuthor && !canReport) return null;
 
   return (
     <>
@@ -85,7 +100,17 @@ export default function AnswerActionsDropdown({
               className="gap-2 px-2.5 py-2 font-semibold text-[#00a63e] focus:bg-[#00a63e]/10 focus:text-[#00a63e]"
             >
               <Check className="size-4" />
-              Mark best answer
+              {hasBestAnswer ? "Make this the best answer" : "Mark best answer"}
+            </DropdownMenuItem>
+          )}
+
+          {canUnmarkBestAnswer && (
+            <DropdownMenuItem
+              onSelect={() => setActiveDialog("unmark-best")}
+              className="gap-2 px-2.5 py-2 text-[#2c2f31]"
+            >
+              <CircleSlash className="size-4" />
+              Unmark best answer
             </DropdownMenuItem>
           )}
 
@@ -110,7 +135,7 @@ export default function AnswerActionsDropdown({
             </>
           )}
 
-          {canReport && (canMarkBestAnswer || isCurrentAuthor) && (
+          {canReport && (canChooseBestAnswer || isCurrentAuthor) && (
             <DropdownMenuSeparator />
           )}
 
@@ -137,7 +162,17 @@ export default function AnswerActionsDropdown({
       {canMarkBestAnswer && (
         <MarkBestAnswerDialog
           answerId={answerId}
+          mode={hasBestAnswer ? "change" : "mark"}
           open={activeDialog === "mark-best"}
+          onOpenChange={closeDialog}
+        />
+      )}
+
+      {canUnmarkBestAnswer && (
+        <MarkBestAnswerDialog
+          answerId={answerId}
+          mode="unmark"
+          open={activeDialog === "unmark-best"}
           onOpenChange={closeDialog}
         />
       )}

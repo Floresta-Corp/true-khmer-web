@@ -52,6 +52,7 @@ export default function ForumBestAnswer({
         reportReasons={mappedReportReasons}
         answer={answer}
         isBestAnswer={true}
+        hasBestAnswer={true}
         isAuthenticated={isAuthenticated}
         isCurrentAuthor={isCurrentAuthor}
         questionAuthorId={question?.author.id ?? null}

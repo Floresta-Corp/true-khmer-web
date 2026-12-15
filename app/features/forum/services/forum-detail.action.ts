@@ -16,6 +16,7 @@ import {
   addSaveQuestion,
   deleteSaveQuestion,
   markAsBestAnswer,
+  unmarkBestAnswer,
 } from "~/api/forum/forum.server";
 import type { Route as ForumDetailRoute } from "project-types/forum/route/+types/forum.$id";
 import { transformActionResponse } from "~/lib/server/action-response.server";
@@ -48,6 +49,7 @@ export async function forumDetailAction({
     "save-question",
     "unsave-question",
     "mark-as-best-answer",
+    "unmark-best-answer",
   ]);
 
   if (actionType && !allowedActionTypes.has(actionType)) {
@@ -67,6 +69,20 @@ export async function forumDetailAction({
     }
     try {
       return respond(await markAsBestAnswer(request, answerId));
+    } catch (error) {
+      return respond(transformActionResponse(error));
+    }
+  }
+
+  if (actionType === "unmark-best-answer") {
+    if (!answerId) {
+      return respond({
+        ok: false,
+        message: "Answer ID is required for unmarking the best answer.",
+      });
+    }
+    try {
+      return respond(await unmarkBestAnswer(request, answerId));
     } catch (error) {
       return respond(transformActionResponse(error));
     }

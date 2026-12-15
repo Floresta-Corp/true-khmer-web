@@ -113,6 +113,7 @@ export default function AllAnswers({ answers }: AllAnswersProps) {
                 isCurrentAuthor={isCurrentAuthor}
                 isAuthenticated={Boolean(userId)}
                 questionAuthorId={question?.author.id ?? null}
+                hasBestAnswer={Boolean(question?.bestAnswerId)}
                 reportReasons={
                   reportReasons?.reportingTypes.map((v) => ({
                     id: v.id,

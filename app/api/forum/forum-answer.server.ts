@@ -196,6 +196,16 @@ export async function markAsBestAnswer(request: Request, answerId: string) {
   );
 }
 
+export async function unmarkBestAnswer(request: Request, answerId: string) {
+  return await apiRequestWithSession(
+    request,
+    `/forum/answer/unmark-best-answer/${answerId}`,
+    {
+      method: "POST",
+    },
+  );
+}
+
 export async function getTopContributors(request: Request, limit?: number) {
   const qs = limit ? `?limit=${limit}` : "";
 

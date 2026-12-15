@@ -30,6 +30,8 @@ interface AnswerNewCardProps {
   isCurrentAuthor?: boolean;
   isAuthenticated?: boolean;
   isBestAnswer?: boolean;
+  /** The question has a best answer (this one or another). */
+  hasBestAnswer?: boolean;
   reportReasons?: ReportReasonData[];
   userId: string | null;
   questionAuthorId?: string | null;
@@ -41,6 +43,7 @@ function AnswerComponent({
   index = 0,
   isAuthenticated = false,
   isBestAnswer = false,
+  hasBestAnswer = false,
   isCurrentAuthor = false,
   reportReasons,
   questionAuthorId,
@@ -160,6 +163,8 @@ function AnswerComponent({
                 isCurrentAuthor={isCurrentAuthor}
                 isAuthenticated={isAuthenticated}
                 canMarkBestAnswer={isViewerQuestionAuthor && !isBestAnswer}
+                hasBestAnswer={hasBestAnswer}
+                canUnmarkBestAnswer={isViewerQuestionAuthor && isBestAnswer}
                 canEdit={!isBestAnswer}
                 reportReasons={reportReasons}
               />
