@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
@@ -30,6 +31,8 @@ type Props = {
   isSubmitting: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
+  /** Where focus goes on close; the menu item that opened us is gone by then. */
+  returnFocusRef?: RefObject<HTMLElement | null>;
 };
 
 export default function PostingActionConfirmDialog({
@@ -37,6 +40,7 @@ export default function PostingActionConfirmDialog({
   isSubmitting,
   onOpenChange,
   onConfirm,
+  returnFocusRef,
 }: Props) {
   const copy = action ? COPY[action] : null;
 
@@ -44,6 +48,12 @@ export default function PostingActionConfirmDialog({
     <Dialog open={action !== null} onOpenChange={onOpenChange}>
       <DialogContent
         onClick={(e) => e.stopPropagation()}
+        onCloseAutoFocus={(e) => {
+          const trigger = returnFocusRef?.current;
+          if (!trigger?.isConnected) return;
+          e.preventDefault();
+          trigger.focus();
+        }}
         className="max-w-md rounded-2xl px-6 py-8"
       >
         <DialogTitle className="text-xl font-bold">{copy?.title}</DialogTitle>
