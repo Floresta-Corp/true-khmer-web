@@ -7,7 +7,6 @@ import {
   Eye,
   CalendarClock,
   CheckCircle,
-  Globe,
   MoreHorizontal,
   Pencil,
   Star,
@@ -38,6 +37,9 @@ import type {
 import { Separator } from "~/components/ui/separator";
 import { formatDateMonthYear } from "~/features/events/lib/event-formatters";
 import { addDays, isValid } from "date-fns";
+import PostingActionConfirmDialog, {
+  type ConfirmablePostingAction,
+} from "../dialog/posting-action-confirm-dialog";
 
 type Props = {
   status: ManagePostStatus;
@@ -78,6 +80,15 @@ export default function ManagePostOption({
     error?: string;
   }>();
   const navigate = useNavigate();
+  // Remember which posting the confirmation was opened for, so a postingId
+  // change (e.g. Back on the detail page) can't confirm it for another posting.
+  const [pendingConfirm, setPendingConfirm] = useState<{
+    action: ConfirmablePostingAction;
+    postingId: string;
+  } | null>(null);
+  const confirmAction =
+    pendingConfirm?.postingId === postingId ? pendingConfirm.action : null;
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [deadlineDialogOpen, setDeadlineDialogOpen] = useState(false);
   const [deadline, setDeadline] = useState("");
   const [deadlineError, setDeadlineError] = useState<string>();
@@ -100,7 +111,10 @@ export default function ManagePostOption({
     </DropdownMenuItem>
   ) : null;
 
-  const handleAction = (postingAction: UpdateManagePostResponse) => {
+  const isSubmittingAction = fetcher.state !== "idle";
+
+  const submitAction = (postingAction: UpdateManagePostResponse) => {
+    if (isSubmittingAction) return;
     wasPostingAction.current = true;
     fetcher.submit(
       { postingAction },
@@ -109,6 +123,19 @@ export default function ManagePostOption({
         action: detailRoute,
       },
     );
+  };
+
+  const handleAction = (postingAction: UpdateManagePostResponse) => {
+    if (postingAction === "close" || postingAction === "mark_complete") {
+      setPendingConfirm({ action: postingAction, postingId });
+      return;
+    }
+    submitAction(postingAction);
+  };
+
+  const handleConfirmOpenChange = (open: boolean) => {
+    // Keep the dialog up while its request is in flight.
+    if (!open && !isSubmittingAction) setPendingConfirm(null);
   };
   const handleEdit = (e: MouseEvent) => {
     e.stopPropagation();
@@ -155,6 +182,7 @@ export default function ManagePostOption({
     }
 
     wasPostingAction.current = false;
+    setPendingConfirm(null);
 
     if (fetcher.data.success || fetcher.data.ok) {
       toast.success("Posting updated successfully.");
@@ -196,6 +224,7 @@ export default function ManagePostOption({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
+            ref={triggerRef}
             aria-label="Open posting actions"
             onClick={(e) => e.stopPropagation()}
             className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white text-gray-400 hover:border-blue-600 hover:text-blue-600"
@@ -346,97 +375,109 @@ export default function ManagePostOption({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <Dialog open={deadlineDialogOpen} onOpenChange={setDeadlineDialogOpen}>
-        <DialogContent
-          onClick={(e) => e.stopPropagation()}
-          className="max-w-md rounded-2xl px-6 py-8"
-        >
-          <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100">
-              <Calendar className="text-blue-600" size={22} />
-            </div>
-            <div>
-              <DialogTitle className="text-base font-semibold text-gray-900">
-                Confirm Application Deadline
-              </DialogTitle>
-              <p className="mt-1 text-sm leading-relaxed text-gray-500">
-                {title}
-              </p>
-            </div>
-          </div>
-          <Separator />
-          <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-            <div className="mb-1 flex justify-between text-sm font-semibold text-slate-500">
-              <span>Current Deadline</span>
-              <span className="font-bold text-slate-700 dark:text-slate-300">
-                {currentDeadline
-                  ? formatDateMonthYear(currentDeadline)
-                  : "No deadline set"}
-              </span>
-            </div>
-          </div>
-          <span className="text-sm font-semibold tracking-wide text-gray-700">
-            New Deadline <span className="text-red-500">*</span>
-          </span>
+      {/* Dialogs portal out of the DOM, but React still bubbles their clicks
+          (overlay included) up to the card's navigate-on-click. */}
+      <div className="contents" onClick={(e) => e.stopPropagation()}>
+        <PostingActionConfirmDialog
+          action={confirmAction}
+          isSubmitting={isSubmittingAction}
+          onOpenChange={handleConfirmOpenChange}
+          onConfirm={() => confirmAction && submitAction(confirmAction)}
+          returnFocusRef={triggerRef}
+        />
 
-          <div className="space-y-2">
-            <VolunteerDatePickerField
-              key={pickerKey}
-              value={deadline}
-              onChange={(value) => {
-                setDeadline(value);
-                setDeadlineError(undefined);
-              }}
-              error={deadlineError}
-              placeholder="Select new deadline"
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-semibold tracking-wide text-slate-400 uppercase">
-              Quick presets
+        <Dialog open={deadlineDialogOpen} onOpenChange={setDeadlineDialogOpen}>
+          <DialogContent
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-md rounded-2xl px-6 py-8"
+          >
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100">
+                <Calendar className="text-blue-600" size={22} />
+              </div>
+              <div>
+                <DialogTitle className="text-base font-semibold text-gray-900">
+                  Confirm Application Deadline
+                </DialogTitle>
+                <p className="mt-1 text-sm leading-relaxed text-gray-500">
+                  {title}
+                </p>
+              </div>
+            </div>
+            <Separator />
+            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+              <div className="mb-1 flex justify-between text-sm font-semibold text-slate-500">
+                <span>Current Deadline</span>
+                <span className="font-bold text-slate-700 dark:text-slate-300">
+                  {currentDeadline
+                    ? formatDateMonthYear(currentDeadline)
+                    : "No deadline set"}
+                </span>
+              </div>
+            </div>
+            <span className="text-sm font-semibold tracking-wide text-gray-700">
+              New Deadline <span className="text-red-500">*</span>
             </span>
-            <div className="flex gap-2">
-              {PRESET_DATE.map(({ label, days }) => (
-                <Button
-                  key={days}
-                  onClick={() => {
-                    const base =
-                      deadline && isValid(new Date(deadline))
-                        ? new Date(deadline)
-                        : new Date();
-                    const newDeadline = addDays(base, days).toISOString();
-                    setDeadline(newDeadline);
-                    setDeadlineError(undefined);
-                    setPickerKey((k) => k + 1);
-                  }}
-                  className="h-9 flex-1 cursor-pointer rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
-                >
-                  {label}
-                </Button>
-              ))}
-            </div>
-          </div>
 
-          <DialogFooter className="mt-2 border-0 bg-transparent p-3">
-            <Button
-              variant="outline"
-              className="cursor-pointer p-4"
-              disabled={isExtendingDeadline}
-              onClick={() => setDeadlineDialogOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              className="cursor-pointer bg-blue-500 p-4 px-4 text-white hover:bg-blue-600"
-              disabled={isExtendingDeadline}
-              onClick={handleExtendDeadline}
-            >
-              {isExtendingDeadline ? "Extending..." : "Confirm Deadline"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            <div className="space-y-2">
+              <VolunteerDatePickerField
+                key={pickerKey}
+                value={deadline}
+                onChange={(value) => {
+                  setDeadline(value);
+                  setDeadlineError(undefined);
+                }}
+                error={deadlineError}
+                placeholder="Select new deadline"
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <span className="text-xs font-semibold tracking-wide text-slate-400 uppercase">
+                Quick presets
+              </span>
+              <div className="flex gap-2">
+                {PRESET_DATE.map(({ label, days }) => (
+                  <Button
+                    key={days}
+                    onClick={() => {
+                      const base =
+                        deadline && isValid(new Date(deadline))
+                          ? new Date(deadline)
+                          : new Date();
+                      const newDeadline = addDays(base, days).toISOString();
+                      setDeadline(newDeadline);
+                      setDeadlineError(undefined);
+                      setPickerKey((k) => k + 1);
+                    }}
+                    className="h-9 flex-1 cursor-pointer rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            <DialogFooter className="mt-2 border-0 bg-transparent p-3">
+              <Button
+                variant="outline"
+                className="cursor-pointer p-4"
+                disabled={isExtendingDeadline}
+                onClick={() => setDeadlineDialogOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                className="cursor-pointer bg-blue-500 p-4 px-4 text-white hover:bg-blue-600"
+                disabled={isExtendingDeadline}
+                onClick={handleExtendDeadline}
+              >
+                {isExtendingDeadline ? "Extending..." : "Confirm Deadline"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
     </>
   );
 }
