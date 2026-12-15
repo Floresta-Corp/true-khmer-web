@@ -28,14 +28,13 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "~/components/ui/dropdown-menu";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import CommitmentSection from "../sections/commitment-section";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import AvailableRolesSection from "../sections/available-role-section";
 import { Separator } from "~/components/ui/separator";
 import OrganizerCard from "../sections/organizer-card";
 import VolunteerReportDialog from "../dialog/volunteer-report-dialog";
-import dateDiff from "~/helper/dateDiff";
 
 interface VolunteerDetailPageProps {}
 
@@ -43,9 +42,12 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
   const { userId, volunteer, reportReasons } = useLoaderData<typeof loader>();
   const prefersReducedMotion = useReducedMotion();
   const fetcher = useFetcher();
-  const isClosed =
-    dateDiff(volunteer?.endDate, new Date().toISOString()) > 0 ||
-    volunteer?.status === "COMPLETED";
+  const isClosed = useMemo(
+    () =>
+      new Date().getTime() >=
+      new Date(volunteer?.applicationDeadline!).getTime(),
+    [volunteer?.applicationDeadline],
+  );
   const [isSaved, setIsSaved] = useState(volunteer?.viewerSave ?? false);
   const [reportOpen, setReportOpen] = useState(false);
   const navigate = useNavigate();
@@ -222,7 +224,7 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
               }}
               className="flex flex-col gap-8 overflow-hidden rounded-3xl bg-white"
             >
-              <OpportunityCover isClosed={isClosed} volunteer={volunteer} />
+              <OpportunityCover volunteer={volunteer} />
             </motion.article>
 
             <Tabs
