@@ -123,20 +123,23 @@ function AnswerActionsMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuGroup>
-          <AddAnswerDialog
-            questionId={questionId}
-            isEditing
-            data={{ id: answer.id, body: answer.body }}
-            trigger={
-              <DropdownMenuItem
-                onSelect={(e) => e.preventDefault()}
-                className="cursor-pointer"
-              >
-                <Pencil size={14} />
-                Edit answer
-              </DropdownMenuItem>
-            }
-          />
+          {/* A chosen best answer is locked by the API (409). */}
+          {!answer.isBestAnswer && (
+            <AddAnswerDialog
+              questionId={questionId}
+              isEditing
+              data={{ id: answer.id, body: answer.body }}
+              trigger={
+                <DropdownMenuItem
+                  onSelect={(e) => e.preventDefault()}
+                  className="cursor-pointer"
+                >
+                  <Pencil size={14} />
+                  Edit answer
+                </DropdownMenuItem>
+              }
+            />
+          )}
           <DeleteAnswerDialog
             answerId={answer.id}
             trigger={

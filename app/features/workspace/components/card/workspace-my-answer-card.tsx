@@ -82,24 +82,27 @@ export default function WorkspaceAnswerItem({ answer, index = 0 }: Props) {
           <div className="flex items-center justify-end">
             {/* <div className="flex h-[26.25px] w-[59.5px] items-center gap-1.75"> */}
             <SlideToLeftHoverAnimation isHovered={isHovered}>
-              <AddAnswerDialog
-                questionId={questionId}
-                isEditing
-                data={{
-                  id: firstAnswer?.id ?? "",
-                  body: firstAnswer?.body ?? "",
-                }}
-                trigger={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="h-[26.25px] w-[26.25px] rounded-xl bg-[#f9fafb] text-[#99a1af] hover:bg-[#f1f5f9] hover:text-[#344256]"
-                  >
-                    <Pencil size={12.25} />
-                  </Button>
-                }
-              />
+              {/* A chosen best answer is locked by the API (409). */}
+              {!firstAnswer.isBestAnswer && (
+                <AddAnswerDialog
+                  questionId={questionId}
+                  isEditing
+                  data={{
+                    id: firstAnswer?.id ?? "",
+                    body: firstAnswer?.body ?? "",
+                  }}
+                  trigger={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-[26.25px] w-[26.25px] rounded-xl bg-[#f9fafb] text-[#99a1af] hover:bg-[#f1f5f9] hover:text-[#344256]"
+                    >
+                      <Pencil size={12.25} />
+                    </Button>
+                  }
+                />
+              )}
               <DeleteAnswerDialog
                 answerId={firstAnswer?.id ?? ""}
                 trigger={
