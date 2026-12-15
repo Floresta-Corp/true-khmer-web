@@ -2,6 +2,7 @@ import { data, redirect } from "react-router";
 import type { Route } from "project-types/blog/route/+types/blog.$slug";
 import { getPublicBlogPostBySlug } from "~/api/blog/blog-public.server";
 import { getBlogComments } from "~/api/blog/blog-comment.server";
+import { isListenAvailable } from "~/api/tts/tts.server";
 import {
   ProtectedApiError,
   readOptional,
@@ -67,6 +68,7 @@ export async function blogDetailLoader({ request, params }: Route.LoaderArgs) {
         commentTotal: commentsResult?.data.total ?? 0,
         commentSort,
         viewer: toCommentViewer(user),
+        listenAvailable: isListenAvailable(),
       },
       setCookie ? { headers: { "Set-Cookie": setCookie } } : undefined,
     );

@@ -13,6 +13,9 @@ export const BLOG_COMMENT_ACTIONS = {
   delete: "delete-comment",
 } as const;
 
+/** /api/blog/tts response header: how many parts the whole story is voiced in. */
+export const TTS_PART_COUNT_HEADER = "X-TTS-Part-Count";
+
 export const BLOG_LIKE_ACTIONS = {
   like: "like-post",
   unlike: "unlike-post",

@@ -15,10 +15,18 @@ import type { blogDetailLoader } from "../services/blog-detail.loader";
 import BackToButton from "~/components/back-to-button";
 import BlogCommentsSection from "./comment/blog-comments-section";
 import BlogLikeButton from "./blog-like-button";
+import BlogListenButton from "./blog-listen-button";
 
 export function PublicBlogDetailPage() {
-  const { post, relatedPosts, comments, commentTotal, commentSort, viewer } =
-    useLoaderData<typeof blogDetailLoader>();
+  const {
+    post,
+    relatedPosts,
+    comments,
+    commentTotal,
+    commentSort,
+    viewer,
+    listenAvailable,
+  } = useLoaderData<typeof blogDetailLoader>();
   const author = resolveBlogAuthor(post);
   function handleShare() {
     copyToClipboard(window.location.href);
@@ -93,6 +101,7 @@ export function PublicBlogDetailPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            {listenAvailable && <BlogListenButton slug={post.slug} />}
             <BlogLikeButton
               postId={post.id}
               likeCount={post.likeCount}
