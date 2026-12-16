@@ -4,6 +4,7 @@ import {
   getAnswersByQuestionId,
   getPublicQuestionById,
   getPublicAnswersByQuestionId,
+  type QuestionRemoval,
 } from "~/api/forum/forum.server";
 import { getReportReasons } from "~/api/reporting";
 import type {
@@ -15,6 +16,8 @@ import type { Route as ForumDetailRoute } from "project-types/forum/route/+types
 
 type ForumDetailLoaderData = {
   question: QuestionResponse | null;
+  /** Set when the question is gone because a moderator removed it. */
+  removal: QuestionRemoval | null;
   bestAnswer: AnswerResponse[];
   answers: AnswerResponse[];
   userId: string | null;
@@ -50,7 +53,8 @@ export async function forumDetailLoader({
   );
 
   return {
-    question: questionResult?.data.question ?? null,
+    question: questionResult.data?.question ?? null,
+    removal: "removal" in questionResult ? questionResult.removal : null,
     bestAnswer: answersResult?.data.answers.bestAnswer ?? [],
     answers: answersResult?.data.answers.answers ?? [],
     userId: userId ?? null,
