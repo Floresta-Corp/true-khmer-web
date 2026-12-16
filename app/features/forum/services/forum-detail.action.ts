@@ -1,5 +1,8 @@
 import { requireUser } from "~/lib/server/route-guards.server";
-import { ProtectedApiError } from "~/lib/server/api-client.server";
+import {
+  ProtectedApiError,
+  type ApiResult,
+} from "~/lib/server/api-client.server";
 import { withAuthData } from "~/lib/server/auth-response.server";
 import {
   parseVoteAction,
@@ -16,6 +19,7 @@ import {
   addSaveQuestion,
   deleteSaveQuestion,
   markAsBestAnswer,
+  unmarkBestAnswer,
 } from "~/api/forum/forum.server";
 import type { Route as ForumDetailRoute } from "project-types/forum/route/+types/forum.$id";
 import { transformActionResponse } from "~/lib/server/action-response.server";
@@ -27,6 +31,17 @@ export async function forumDetailAction({
   const auth = await requireUser(request);
   const respond = <T>(payload: T, init?: ResponseInit) =>
     withAuthData(auth, payload, init);
+  // A refreshed session travels as a Set-Cookie header, never in the body:
+  // action data reaches the client, and the cookie holds the tokens.
+  const respondWithApiResult = <T>(result: ApiResult<T>) =>
+    withAuthData(
+      {
+        setCookie: [auth.setCookie, result.setCookie].flatMap((cookie) =>
+          cookie ? cookie : [],
+        ),
+      },
+      result.data,
+    );
 
   const formData = await request.formData();
   const method = request.method.toUpperCase();
@@ -48,6 +63,7 @@ export async function forumDetailAction({
     "save-question",
     "unsave-question",
     "mark-as-best-answer",
+    "unmark-best-answer",
   ]);
 
   if (actionType && !allowedActionTypes.has(actionType)) {
@@ -66,8 +82,25 @@ export async function forumDetailAction({
       });
     }
     try {
-      return respond(await markAsBestAnswer(request, answerId));
+      return respondWithApiResult(await markAsBestAnswer(request, answerId));
     } catch (error) {
+      // Auth redirects (thrown Response) must propagate so the user reaches login.
+      if (error instanceof Response) throw error;
+      return respond(transformActionResponse(error));
+    }
+  }
+
+  if (actionType === "unmark-best-answer") {
+    if (!answerId) {
+      return respond({
+        ok: false,
+        message: "Answer ID is required for unmarking the best answer.",
+      });
+    }
+    try {
+      return respondWithApiResult(await unmarkBestAnswer(request, answerId));
+    } catch (error) {
+      if (error instanceof Response) throw error;
       return respond(transformActionResponse(error));
     }
   }

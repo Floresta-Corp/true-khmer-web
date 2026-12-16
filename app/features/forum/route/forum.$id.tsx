@@ -13,6 +13,7 @@ import ForumDetailQuestionHeader from "../components/forum-detail-question-heade
 import CommentReplyBox from "~/components/comment-reply-box";
 import ShareQuestionDialog from "../components/dialog/share-question-dialog";
 import ForumBestAnswer from "../components/sections/forum-best-answer";
+import { useBestAnswerToast } from "../components/dialog/mark-best-answer-dialog";
 import { resolveImageURL } from "~/lib/utils";
 import { ImageLightbox } from "~/components/image-lightbox";
 import { ForumPageLayout } from "../components/forum-page-layout";
@@ -116,6 +117,8 @@ export default function ForumDetailPage() {
   const { question, bestAnswer, answers, userId, reportReasons } =
     useLoaderData<typeof loader>();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  // The dialog that submits usually unmounts before its result lands.
+  useBestAnswerToast();
 
   // Only the author is served a suspended question, and only they see why.
   const isSuspended = isSuspendedForViewer(question, userId);

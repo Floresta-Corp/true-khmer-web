@@ -7417,6 +7417,11 @@ const endpoints = makeApi([
 				description: `Not authorized`,
 				schema: AnswerErrorResponse
 			},
+			{
+				status: 409,
+				description: `Answer is already deleted, or it is the question&#x27;s best answer and is locked`,
+				schema: AnswerErrorResponse
+			},
 		]
 	},
 	{
@@ -7441,6 +7446,11 @@ const endpoints = makeApi([
 			{
 				status: 403,
 				description: `Not authorized`,
+				schema: AnswerErrorResponse
+			},
+			{
+				status: 409,
+				description: `Answer is not published, or it is the question&#x27;s best answer and is locked`,
 				schema: AnswerErrorResponse
 			},
 		]
@@ -7547,6 +7557,38 @@ const endpoints = makeApi([
 				status: 404,
 				description: `Category not found`,
 				schema: z.void()
+			},
+		]
+	},
+	{
+		method: "post",
+		path: "/v1/forum/answer/unmark-best-answer/:answerId",
+		alias: "postV1forumanswerunmarkBestAnswerAnswerId",
+		description: `Clears the question&#x27;s best answer, for the question author only, and takes back the best-answer points it earned. To pick a different best answer instead, mark that one: marking replaces the current choice.`,
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "answerId",
+				type: "Path",
+				schema: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i)
+			},
+		],
+		response: MarkBestAnswerResponse,
+		errors: [
+			{
+				status: 403,
+				description: `Not authorized`,
+				schema: AnswerErrorResponse
+			},
+			{
+				status: 404,
+				description: `Answer not found`,
+				schema: AnswerErrorResponse
+			},
+			{
+				status: 409,
+				description: `Answer is not the question&#x27;s best answer`,
+				schema: AnswerErrorResponse
 			},
 		]
 	},
@@ -7719,7 +7761,7 @@ const endpoints = makeApi([
 		errors: [
 			{
 				status: 404,
-				description: `Question not found`,
+				description: `Question not found. A question a moderator removed answers with code &quot;REMOVED_BY_MODERATOR&quot; (and, for its author, the moderator&#x27;s reason) instead of a plain not-found.`,
 				schema: z.void()
 			},
 		]
@@ -7836,7 +7878,7 @@ const endpoints = makeApi([
 		errors: [
 			{
 				status: 404,
-				description: `Question not found`,
+				description: `Question not found. A question a moderator removed answers with code &quot;REMOVED_BY_MODERATOR&quot; (and, for its author, the moderator&#x27;s reason) instead of a plain not-found.`,
 				schema: z.void()
 			},
 		]
