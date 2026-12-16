@@ -63,6 +63,46 @@ const COPY: Record<
   },
 };
 
+/**
+ * Every best-answer dialog shares this fetcher, so the page can watch it. The
+ * dialog itself usually unmounts as the request settles: the revalidated
+ * answers move it out of (or into) the best-answer section.
+ */
+const BEST_ANSWER_FETCHER_KEY = "forum-best-answer";
+
+function isDialogMode(value: unknown): value is BestAnswerDialogMode {
+  return typeof value === "string" && value in COPY;
+}
+
+/**
+ * Toasts the outcome of a best-answer submission. Call it from the question
+ * page, which stays mounted when the dialog that submitted is gone.
+ */
+export function useBestAnswerToast() {
+  const fetcher = useFetcher({ key: BEST_ANSWER_FETCHER_KEY });
+  const submittedMode = useRef<BestAnswerDialogMode | null>(null);
+
+  useEffect(() => {
+    if (fetcher.state === "submitting") {
+      const mode = fetcher.formData?.get("mode");
+      submittedMode.current = isDialogMode(mode) ? mode : "mark";
+      return;
+    }
+
+    if (submittedMode.current && fetcher.state === "idle" && fetcher.data) {
+      const copy = COPY[submittedMode.current];
+      submittedMode.current = null;
+      const { ok, message } = readActionResult(fetcher.data);
+
+      if (ok) {
+        toast.success(copy.success);
+      } else {
+        toast.error(message ?? copy.failure);
+      }
+    }
+  }, [fetcher.state, fetcher.data, fetcher.formData]);
+}
+
 interface MarkBestAnswerDialogProps {
   answerId: string;
   mode?: BestAnswerDialogMode;
@@ -79,7 +119,7 @@ export default function MarkBestAnswerDialog({
   onOpenChange,
 }: MarkBestAnswerDialogProps) {
   const copy = COPY[mode];
-  const fetcher = useFetcher();
+  const fetcher = useFetcher({ key: BEST_ANSWER_FETCHER_KEY });
   const isSubmitting = fetcher.state !== "idle";
   const wasSubmitting = useRef(false);
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
@@ -90,6 +130,8 @@ export default function MarkBestAnswerDialog({
     onOpenChange?.(next);
   };
 
+  // Toasts come from useBestAnswerToast; this only closes on success, for
+  // when the dialog is still mounted. A failure leaves it open to retry.
   useEffect(() => {
     if (fetcher.state === "submitting") {
       wasSubmitting.current = true;
@@ -97,20 +139,13 @@ export default function MarkBestAnswerDialog({
 
     if (wasSubmitting.current && fetcher.state === "idle" && fetcher.data) {
       wasSubmitting.current = false;
-      const { ok, message } = readActionResult(fetcher.data);
-
-      if (ok) {
-        setOpen(false);
-        toast.success(copy.success);
-      } else {
-        toast.error(message ?? copy.failure);
-      }
+      if (readActionResult(fetcher.data).ok) setOpen(false);
     }
   }, [fetcher.state, fetcher.data]);
 
   const handleConfirm = () => {
     fetcher.submit(
-      { actionType: copy.actionType, answerId },
+      { actionType: copy.actionType, answerId, mode },
       { method: "post" },
     );
   };
