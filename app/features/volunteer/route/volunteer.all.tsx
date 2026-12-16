@@ -55,6 +55,7 @@ export default function VolunteerAllPage() {
   const prefersReducedMotion = useReducedMotion();
   const duration = prefersReducedMotion ? 0 : 0.24;
   const sectionDelay = prefersReducedMotion ? 0 : 0.03;
+  const [totalFound, setTotalFound] = useState(0);
   const activeCategoryId = searchParams.get("categoryId") || undefined;
   const activeLocationId = searchParams.get("locationId") || undefined;
   const activeCommitmentLabel =
@@ -127,8 +128,8 @@ export default function VolunteerAllPage() {
 
   const searchQuery = (searchParams.get("search") || searchValue).trim();
   const resultsLabel = searchQuery
-    ? `Found ${visibleOpportunities.length} opportunities for "${searchQuery}"`
-    : `Found ${visibleOpportunities.length} opportunities`;
+    ? `Found ${totalFound} opportunities for "${searchQuery}"`
+    : `Found ${totalFound} opportunities`;
 
   const reloadOpportunities = useCallback(() => {
     fetcher.load(`/volunteer/all?${searchParams.toString()}`);
@@ -467,6 +468,7 @@ export default function VolunteerAllPage() {
             className="min-w-0 will-change-transform"
           >
             <VolunteerAvailableOpportunities
+              onLengthChange={(length) => setTotalFound(length)}
               showHeader={false}
               columns={3}
               className="w-full bg-transparent px-0 py-0"

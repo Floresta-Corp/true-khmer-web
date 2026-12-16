@@ -20,12 +20,17 @@ import {
 function buildOpportunityQuery(filter?: VolunteerOpportunityFilter) {
   const queryParams = new URLSearchParams();
 
-  if (filter?.cursor) queryParams.set("cursor", filter.cursor);
-  if (filter?.locationId) queryParams.set("locationId", filter.locationId);
-  if (filter?.categoryId) queryParams.set("categoryId", filter.categoryId);
-  if (filter?.limit) queryParams.set("limit", filter.limit.toString());
-  if (filter?.search) queryParams.set("search", filter.search);
+  // if (filter?.cursor) queryParams.set("cursor", filter.cursor);
+  // if (filter?.locationId) queryParams.set("locationId", filter.locationId);
+  // if (filter?.categoryId) queryParams.set("categoryId", filter.categoryId);
+  // if (filter?.limit) queryParams.set("limit", filter.limit.toString());
+  // if (filter?.search) queryParams.set("search", filter.search);
 
+  Object.entries(filter ?? {}).forEach((f) => {
+    if (f[1]) {
+      queryParams.set(f[0], f[1].toString());
+    }
+  });
   const query = queryParams.toString();
   return query ? `?${query}` : "";
 }
