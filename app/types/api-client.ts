@@ -300,6 +300,15 @@ const AdminLaunchpadPostResponse = z.object({ ok: z.literal(true), launchpad: Ad
 
 const AdminSuspendLaunchpadPostResponse = z.object({ ok: z.literal(true), status: z.enum(["DRAFT", "LIVE", "IN_PROGRESS", "COMPLETED", "CANCELED", "SUSPENDED", "DELETED"]) });
 
+const FeatureKey = z.enum(["forum", "volunteer", "khmer_voices", "events", "launchpad", "education"]);
+
+const AdminFeatureFlag = z.object({ key: FeatureKey, enabled: z.boolean(), updatedAt: z.string().nullable(), updatedBy: z.object({ id: z.string(), name: z.string() }).nullable() });
+
+const AdminFeatureFlagsResponse = z.object({ ok: z.literal(true), flags: z.array(AdminFeatureFlag) });
+
+const UpdateFeatureFlagRequest = z.object({ enabled: z.boolean() });
+const key = FeatureKey.nullable();
+
 const OnboardingOkResponse = z.record(z.string(), z.unknown().nullable());
 
 const OnboardingErrorResponse = z.record(z.string(), z.unknown().nullable());
@@ -456,6 +465,12 @@ const PublicStatsResponse = z.object({ ok: z.literal(true), stats: z.object({ ac
 
 const PublicStatsErrorResponse = z.object({ ok: z.literal(false), error: z.string() });
 
+const FeatureMap = z.object({ forum: z.boolean(), volunteer: z.boolean(), khmer_voices: z.boolean(), events: z.boolean(), launchpad: z.boolean(), education: z.boolean() });
+
+const PublicFeaturesResponse = z.object({ ok: z.literal(true), features: FeatureMap });
+
+const FeatureFlagErrorResponse = z.object({ ok: z.literal(false), error: z.string() });
+
 const CreateReportingRequest = z.object({ questionId: z.string(), answerId: z.string(), typeId: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i), description: z.string().max(10000).optional() });
 
 const CreateReportingResponse = z.object({ ok: z.boolean(), reportingId: z.string().uuid() });
@@ -544,7 +559,7 @@ const MyApplicationsErrorResponse = z.object({ ok: z.literal(false), error: z.st
 
 const MyApplicationRoleDetail = z.object({ applicationId: z.string(), roleId: z.string(), title: z.string(), description: z.string().nullable(), responsibilities: z.array(z.string()), requirements: z.array(z.string()), status: MyApplicationStatusGroup, appliedAt: z.string(), archived: z.boolean(), archivedAt: z.string().nullable(), actions: z.object({ canConfirm: z.boolean(), canDecline: z.boolean(), canWithdraw: z.boolean() }), timeline: MyApplicationTimeline });
 
-const MyApplicationDetail = z.object({ id: z.string(), sourceType: z.enum(["VOLUNTEER", "PROJECT"]), title: z.string(), imageKey: z.string().nullable(), status: MyApplicationStatusGroup, appliedAt: z.string(), deadline: z.string().nullable(), archived: z.boolean(), archivedAt: z.string().nullable(), needAttention: z.boolean(), totalRoleApplied: z.number().int().gte(0), canArchive: z.boolean(), opportunity: z.object({ id: z.string(), title: z.string(), overview: z.string().nullable(), category: MyApplicationReference.nullable(), location: MyApplicationReference.nullable(), startDate: z.string().nullable(), endDate: z.string().nullable(), commitmentLabel: z.string().nullable(), commitmentDescription: z.string().nullable(), filled: z.boolean(), impactRewardPoints: z.number().int().gte(0).nullable() }), owner: z.object({ id: z.string(), name: z.string(), avatarKey: z.string().nullable(), postedCount: z.number().int().gte(0), contact: z.object({ email: z.string(), phoneNumber: z.string().nullable(), telegramUsername: z.string().nullable() }) }), roles: z.array(MyApplicationRoleDetail), approvedRole: MyApplicationRole.nullable(), pointsEarned: z.number().int().gte(0) });
+const MyApplicationDetail = z.object({ id: z.string(), sourceType: z.enum(["VOLUNTEER", "PROJECT"]), title: z.string(), imageKey: z.string().nullable(), status: MyApplicationStatusGroup, appliedAt: z.string(), deadline: z.string().nullable(), archived: z.boolean(), archivedAt: z.string().nullable(), needAttention: z.boolean(), totalRoleApplied: z.number().int().gte(0), canArchive: z.boolean(), opportunity: z.object({ id: z.string(), title: z.string(), overview: z.string().nullable(), category: MyApplicationReference.nullable(), location: MyApplicationReference.nullable(), startDate: z.string().nullable(), endDate: z.string().nullable(), commitmentLabel: z.string().nullable(), commitmentDescription: z.string().nullable(), filled: z.boolean(), impactRewardPoints: z.number().int().gte(0).nullable(), status: z.enum(["DRAFT", "LIVE", "IN_PROGRESS", "COMPLETED", "CANCELED", "SUSPENDED", "DELETED"]).nullable() }), owner: z.object({ id: z.string(), name: z.string(), avatarKey: z.string().nullable(), postedCount: z.number().int().gte(0), contact: z.object({ email: z.string(), phoneNumber: z.string().nullable(), telegramUsername: z.string().nullable() }) }), roles: z.array(MyApplicationRoleDetail), approvedRole: MyApplicationRole.nullable(), pointsEarned: z.number().int().gte(0) });
 
 const MyApplicationDetailResponse = z.object({ ok: z.literal(true), application: MyApplicationDetail });
 
@@ -1071,6 +1086,11 @@ export const schemas = {
 	AdminLaunchpadPostDetailResponse,
 	AdminLaunchpadPostResponse,
 	AdminSuspendLaunchpadPostResponse,
+	FeatureKey,
+	AdminFeatureFlag,
+	AdminFeatureFlagsResponse,
+	UpdateFeatureFlagRequest,
+	key,
 	OnboardingOkResponse,
 	OnboardingErrorResponse,
 	OnboardingProfileStepRequest,
@@ -1151,6 +1171,9 @@ export const schemas = {
 	GetReportingTypesResponse,
 	PublicStatsResponse,
 	PublicStatsErrorResponse,
+	FeatureMap,
+	PublicFeaturesResponse,
+	FeatureFlagErrorResponse,
 	CreateReportingRequest,
 	CreateReportingResponse,
 	CreateVolunteerReportingRequest,
@@ -2677,6 +2700,56 @@ const endpoints = makeApi([
 			{
 				status: 409,
 				description: `Course status changed concurrently`,
+				schema: z.void()
+			},
+		]
+	},
+	{
+		method: "get",
+		path: "/v1/admin/feature-flags",
+		alias: "getV1adminfeatureFlags",
+		requestFormat: "json",
+		response: AdminFeatureFlagsResponse,
+		errors: [
+			{
+				status: 401,
+				description: `Unauthorized`,
+				schema: z.void()
+			},
+			{
+				status: 403,
+				description: `Super admin role required`,
+				schema: z.void()
+			},
+		]
+	},
+	{
+		method: "patch",
+		path: "/v1/admin/feature-flags/:key",
+		alias: "patchV1adminfeatureFlagsKey",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "body",
+				type: "Body",
+				schema: z.object({ enabled: z.boolean() })
+			},
+			{
+				name: "key",
+				type: "Path",
+				schema: key
+			},
+		],
+		response: AdminFeatureFlagsResponse,
+		errors: [
+			{
+				status: 401,
+				description: `Unauthorized`,
+				schema: z.void()
+			},
+			{
+				status: 403,
+				description: `Super admin role required`,
 				schema: z.void()
 			},
 		]
@@ -10871,6 +10944,20 @@ const endpoints = makeApi([
 	},
 	{
 		method: "get",
+		path: "/v1/public/features",
+		alias: "getV1publicfeatures",
+		requestFormat: "json",
+		response: PublicFeaturesResponse,
+		errors: [
+			{
+				status: 500,
+				description: `Internal server error`,
+				schema: FeatureFlagErrorResponse
+			},
+		]
+	},
+	{
+		method: "get",
 		path: "/v1/public/reporting-type",
 		alias: "getV1publicreportingType",
 		requestFormat: "json",
@@ -12656,6 +12743,11 @@ export type AdminLaunchpadPostsResponse = z.infer<typeof schemas.AdminLaunchpadP
 export type AdminLaunchpadPostDetailResponse = z.infer<typeof schemas.AdminLaunchpadPostDetailResponse>;
 export type AdminLaunchpadPostResponse = z.infer<typeof schemas.AdminLaunchpadPostResponse>;
 export type AdminSuspendLaunchpadPostResponse = z.infer<typeof schemas.AdminSuspendLaunchpadPostResponse>;
+export type FeatureKey = z.infer<typeof schemas.FeatureKey>;
+export type AdminFeatureFlag = z.infer<typeof schemas.AdminFeatureFlag>;
+export type AdminFeatureFlagsResponse = z.infer<typeof schemas.AdminFeatureFlagsResponse>;
+export type UpdateFeatureFlagRequest = z.infer<typeof schemas.UpdateFeatureFlagRequest>;
+export type key = z.infer<typeof schemas.key>;
 export type OnboardingOkResponse = z.infer<typeof schemas.OnboardingOkResponse>;
 export type OnboardingErrorResponse = z.infer<typeof schemas.OnboardingErrorResponse>;
 export type OnboardingProfileStepRequest = z.infer<typeof schemas.OnboardingProfileStepRequest>;
@@ -12736,6 +12828,9 @@ export type ReportingTypeResponse = z.infer<typeof schemas.ReportingTypeResponse
 export type GetReportingTypesResponse = z.infer<typeof schemas.GetReportingTypesResponse>;
 export type PublicStatsResponse = z.infer<typeof schemas.PublicStatsResponse>;
 export type PublicStatsErrorResponse = z.infer<typeof schemas.PublicStatsErrorResponse>;
+export type FeatureMap = z.infer<typeof schemas.FeatureMap>;
+export type PublicFeaturesResponse = z.infer<typeof schemas.PublicFeaturesResponse>;
+export type FeatureFlagErrorResponse = z.infer<typeof schemas.FeatureFlagErrorResponse>;
 export type CreateReportingRequest = z.infer<typeof schemas.CreateReportingRequest>;
 export type CreateReportingResponse = z.infer<typeof schemas.CreateReportingResponse>;
 export type CreateVolunteerReportingRequest = z.infer<typeof schemas.CreateVolunteerReportingRequest>;

@@ -1,6 +1,5 @@
 import {
   Archive,
-  BadgeCheck,
   Ban,
   CheckCircle2,
   Clock,
@@ -35,6 +34,8 @@ import { DetailAndContactCard } from "../components/detail-and-contact-card";
 import { ProjectOverviewCard } from "../components/project-overview-card";
 import { StatusTimeline } from "../components/status-timeline";
 import type { loader } from "../route/my-application.$sourceType.$postingId";
+import type { MyApplicationStatusGroup, Timeline } from "../types";
+import type { VolunteerStatusFilter } from "~/features/admin/manage-content/types";
 
 function formatDate(dateString?: string | null) {
   if (!dateString) return "-";
@@ -95,6 +96,8 @@ function StatusSummary({
   isArchiving,
   onStatusAction,
   onArchive,
+  timeline,
+  opportunityStatus,
 }: {
   status: string;
   closedBySystem: boolean;
@@ -111,6 +114,8 @@ function StatusSummary({
   isArchiving: boolean;
   onStatusAction: (action: "confirm" | "decline" | "withdraw") => void;
   onArchive: () => void;
+  timeline: Maybe<Timeline>;
+  opportunityStatus: Maybe<VolunteerStatusFilter>;
 }) {
   const normalizedStatus = status.toUpperCase();
   const isApproved = normalizedStatus === "APPROVED";
@@ -123,7 +128,14 @@ function StatusSummary({
   const canWithdraw =
     actions?.canWithdraw ??
     (!isApproved && !isConfirmed && !isCompleted && !isClosed && !isWithdrawn);
+  const declineMessage: Partial<Record<MyApplicationStatusGroup, string>> = {
+    APPROVED:
+      "You were approved, but the opportunity ended before you confirmed your spot.",
+    CONFIRMED: "This opportunity was cancelled by the organizer.",
+    SUBMITTED: "The opportunity ended before your application was reviewed.",
+  };
 
+  console.log(opportunityStatus);
   return (
     <Card
       className={cn(
@@ -178,7 +190,13 @@ function StatusSummary({
                   getStatusBadgeClass(closedBySystem ? "WITHDRAWN" : status),
                 )}
               >
-                {closedBySystem ? "Closed" : status.replaceAll("_", " ")}
+                {closedBySystem
+                  ? opportunityStatus === "CANCELED"
+                    ? "CANCELED"
+                    : timeline?.approved
+                      ? "NOT CONFIRMED"
+                      : "NOT REVIEWED"
+                  : status.replaceAll("_", " ")}
               </Badge>
             </div>
             <p
@@ -196,11 +214,11 @@ function StatusSummary({
                   : isCompleted
                     ? "This application has been completed."
                     : closedBySystem
-                      ? `This application closed without a decision, for example because the opportunity ended.${
-                          canArchive && !isArchived
-                            ? " You can archive it."
-                            : ""
-                        }`
+                      ? opportunityStatus === "CANCELED"
+                        ? declineMessage["CONFIRMED"]
+                        : timeline?.approved
+                          ? declineMessage["APPROVED"]
+                          : declineMessage["SUBMITTED"]
                       : isWithdrawn
                         ? "This application has been withdrawn by you."
                         : isClosed
@@ -474,7 +492,6 @@ export default function MyApplicationDetailPage() {
     setCopiedPostingLink(true);
     window.setTimeout(() => setCopiedPostingLink(false), 1800);
   }
-
   return (
     <main className="min-h-screen bg-white px-4 py-8 sm:px-6 lg:px-10 dark:bg-slate-950">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8">
@@ -645,6 +662,8 @@ export default function MyApplicationDetailPage() {
               }}
             >
               <StatusSummary
+                opportunityStatus={application.opportunity.status}
+                timeline={selectedRole.timeline}
                 status={roleStatus}
                 closedBySystem={closedBySystem}
                 roleTitle={roleTitle}
@@ -684,6 +703,7 @@ export default function MyApplicationDetailPage() {
               }}
             >
               <StatusTimeline
+                opportunityStatus={application.opportunity.status}
                 activeStep={getTimelineActiveStep(roleStatus)}
                 appliedAt={selectedRole?.appliedAt}
                 timeline={selectedRole?.timeline}
