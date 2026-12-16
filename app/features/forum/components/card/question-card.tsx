@@ -17,6 +17,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { ImageLightbox } from "~/components/image-lightbox";
 import ProfileLinkWrapper from "~/components/profile-link-wrapper";
 import { toPreviewBody } from "~/features/forum/utils";
+import LinkifiedText from "~/features/forum/components/linkified-text";
 
 interface QuestionCardProps {
   question: QuestionResponse;
@@ -129,7 +130,7 @@ export default function QuestionCard({
 
       {/* Question Body */}
       <p className="mb-3 line-clamp-2 text-xs leading-relaxed whitespace-pre-line text-[#48566a] sm:mb-4 sm:text-sm">
-        {toPreviewBody(question.body)}
+        <LinkifiedText text={toPreviewBody(question.body)} />
       </p>
 
       {question.imageKey && (

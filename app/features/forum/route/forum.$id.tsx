@@ -23,6 +23,7 @@ import { useDismissibleNotice } from "~/hooks/use-dismissible-notice";
 import { useRestorationNotice } from "~/hooks/use-restoration-notice";
 import { metaOrigin, pageMeta } from "~/lib/seo";
 import { breadcrumbJsonLd, qaPageJsonLd } from "~/lib/seo/structured-data";
+import LinkifiedText from "~/features/forum/components/linkified-text";
 
 export const loader = forumDetailLoader;
 export const action = forumDetailAction;
@@ -253,7 +254,7 @@ export default function ForumDetailPage() {
               </h1>
 
               <p className="sm:leading-1.65 mt-4 text-base leading-6.75 whitespace-pre-line text-[#595c5e] sm:mt-2 sm:text-base">
-                {question.body}
+                <LinkifiedText text={question.body} />
               </p>
 
               {question.imageKey ? (
