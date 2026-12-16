@@ -33,7 +33,9 @@ export function meta(args: Route.MetaArgs) {
   if (!question) {
     return pageMeta(args, {
       title: "Forum discussion",
-      description: "This discussion could not be found.",
+      description: args.loaderData?.removal
+        ? "This discussion was removed by a moderator."
+        : "This discussion could not be found.",
       noindex: true,
     });
   }

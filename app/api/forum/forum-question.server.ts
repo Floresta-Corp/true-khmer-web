@@ -26,12 +26,14 @@ export type QuestionRemoval = { reason: string | null };
 function moderatorRemovalFrom(
   error: ProtectedApiError,
 ): QuestionRemoval | null {
+  // `error.code` is the payload's own `code` (see accessErrorCodeFromPayload).
+  if (error.code !== "REMOVED_BY_MODERATOR") return null;
   const details = error.details;
-  if (!details || typeof details !== "object" || Array.isArray(details)) {
-    return null;
-  }
-  if (details.code !== "REMOVED_BY_MODERATOR") return null;
-  return { reason: typeof details.reason === "string" ? details.reason : null };
+  const reason =
+    details && typeof details === "object" && !Array.isArray(details)
+      ? details.reason
+      : null;
+  return { reason: typeof reason === "string" ? reason : null };
 }
 
 export interface QuestionPaginationParams {

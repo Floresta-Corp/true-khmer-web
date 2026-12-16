@@ -4,8 +4,8 @@ import {
   getAnswersByQuestionId,
   getPublicQuestionById,
   getPublicAnswersByQuestionId,
+  type QuestionRemoval,
 } from "~/api/forum/forum.server";
-import type { QuestionRemoval } from "~/api/forum/forum-question.server";
 import { getReportReasons } from "~/api/reporting";
 import type {
   AnswerResponse,
