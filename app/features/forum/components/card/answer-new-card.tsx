@@ -23,6 +23,7 @@ import {
 import { highlightAnswerClassName } from "../../utils";
 import ProfileLinkWrapper from "~/components/profile-link-wrapper";
 import AnswerActionsDropdown from "../dropdown/answer-actions-dropdown";
+import LinkifiedText from "~/features/forum/components/linkified-text";
 
 interface AnswerNewCardProps {
   answer: AnswerResponse;
@@ -173,7 +174,7 @@ function AnswerComponent({
 
           <div className="">
             <p className="text-base leading-6.5 whitespace-pre-line text-[#595c5e]">
-              {answer.body}
+              <LinkifiedText text={answer.body} />
             </p>
           </div>
 

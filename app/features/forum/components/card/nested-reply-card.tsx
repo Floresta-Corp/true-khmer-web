@@ -18,6 +18,7 @@ import ForumReportDialog, {
 } from "../dialog/forum-report-dialog";
 import { highlightAnswerClassName } from "../../utils";
 import { Badge } from "~/components/ui/badge";
+import LinkifiedText from "~/features/forum/components/linkified-text";
 
 type RepliedAnswer = NonNullable<AnswerResponse["repliedAnswers"]>[number];
 
@@ -148,7 +149,7 @@ export default function NestedReplyCard({
       </div>
 
       <p className="mt-4 text-sm leading-[22.75px] whitespace-pre-line text-[#595c5e]">
-        {repliedAnswer.body}
+        <LinkifiedText text={repliedAnswer.body} />
       </p>
 
       <div className="mt-4 flex items-center justify-between pt-[1.2px]">
