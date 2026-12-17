@@ -6,20 +6,43 @@ export type TextPart =
 
 // Only these two schemes are ever turned into links. Anything else
 // (javascript:, data:, vbscript:, mailto:, ...) is left as plain text.
-const URL_CANDIDATE = /\bhttps?:\/\/[^\s<>"'`]+/gi;
-const TRAILING_PUNCTUATION = /[.,;:!?'"*]+$/;
+// Apostrophes are allowed inside a URL (wiki/O'Reilly_Media); a trailing one
+// is dropped by trimUrl like other closing punctuation.
+const URL_CANDIDATE = /\bhttps?:\/\/[^\s<>"`]+/gi;
+const TRAILING_PUNCTUATION = new Set([
+  ".",
+  ",",
+  ";",
+  ":",
+  "!",
+  "?",
+  "'",
+  '"',
+  "*",
+]);
 
 /** Drop punctuation that ends a sentence rather than the URL, e.g. "see https://x.com/a." */
 function trimUrl(candidate: string): string {
-  let url = candidate.replace(TRAILING_PUNCTUATION, "");
+  let end = candidate.length;
+  const skipPunctuation = () => {
+    while (end > 0 && TRAILING_PUNCTUATION.has(candidate[end - 1])) end--;
+  };
+  skipPunctuation();
+
   // "(see https://x.com/a)" — keep a ")" only if it closes a "(" inside the URL.
-  while (url.endsWith(")")) {
-    const opens = url.split("(").length - 1;
-    const closes = url.split(")").length - 1;
-    if (closes <= opens) break;
-    url = url.slice(0, -1).replace(TRAILING_PUNCTUATION, "");
+  // Count once, then walk the end back, so a long run of ")" stays linear.
+  let opens = 0;
+  let closes = 0;
+  for (let i = 0; i < end; i++) {
+    if (candidate[i] === "(") opens++;
+    else if (candidate[i] === ")") closes++;
   }
-  return url;
+  while (end > 0 && candidate[end - 1] === ")" && closes > opens) {
+    end--;
+    closes--;
+    skipPunctuation();
+  }
+  return candidate.slice(0, end);
 }
 
 function toSafeHref(url: string): string | null {
@@ -34,11 +57,6 @@ function toSafeHref(url: string): string | null {
   }
 }
 
-/**
- * Splits user text into plain text and http(s) links. Nothing here builds
- * HTML: the parts are rendered as React text nodes and attributes, which React
- * escapes, so "<script>" or a quote in a URL stays inert text.
- */
 export function splitLinks(text: string): TextPart[] {
   const parts: TextPart[] = [];
   let cursor = 0;

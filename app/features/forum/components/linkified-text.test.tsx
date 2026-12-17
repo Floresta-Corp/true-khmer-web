@@ -75,6 +75,31 @@ describe("splitLinks", () => {
     ]);
   });
 
+  test("keeps an apostrophe inside the URL but drops quotes around it", () => {
+    const url = "https://en.wikipedia.org/wiki/O'Reilly_Media";
+    assert.deepEqual(splitLinks(url), [
+      { type: "link", value: url, href: url },
+    ]);
+    assert.deepEqual(splitLinks("'https://a.org/x', ok"), [
+      { type: "text", value: "'" },
+      { type: "link", value: "https://a.org/x", href: "https://a.org/x" },
+      { type: "text", value: "', ok" },
+    ]);
+  });
+
+  test("trims a long run of closing brackets quickly", () => {
+    const text = "https://example.org/" + ")".repeat(5000);
+    const started = performance.now();
+    const parts = splitLinks(text);
+    assert.ok(performance.now() - started < 50);
+    assert.deepEqual(parts[0], {
+      type: "link",
+      value: "https://example.org/",
+      href: "https://example.org/",
+    });
+    assert.equal(parts[1].value, ")".repeat(5000));
+  });
+
   test("returns the text untouched when there is no link", () => {
     assert.deepEqual(splitLinks("no links here"), [
       { type: "text", value: "no links here" },
