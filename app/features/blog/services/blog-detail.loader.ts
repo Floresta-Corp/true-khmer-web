@@ -3,6 +3,7 @@ import type { Route } from "project-types/blog/route/+types/blog.$slug";
 import { getPublicBlogPostBySlug } from "~/api/blog/blog-public.server";
 import { getBlogComments } from "~/api/blog/blog-comment.server";
 import { isListenAvailable } from "~/api/tts/tts.server";
+import { readingMinutes } from "~/lib/reading-time";
 import {
   ProtectedApiError,
   readOptional,
@@ -63,6 +64,8 @@ export async function blogDetailLoader({ request, params }: Route.LoaderArgs) {
     return data(
       {
         post: result.data.post,
+        // Counted once here so server and browser render the same number.
+        readMinutes: readingMinutes(result.data.post.content),
         relatedPosts: result.data.relatedPosts,
         comments: commentsResult?.data.comments ?? [],
         commentTotal: commentsResult?.data.total ?? 0,
