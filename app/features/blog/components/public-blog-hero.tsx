@@ -221,7 +221,7 @@ export function PublicBlogHero({
           </span>
 
           <h1 className="text-[28px] leading-[1.12] font-bold tracking-[-0.03em] text-slate-900 sm:text-[34px] sm:leading-[1.08] lg:text-[38px]">
-            <span className="text-[#32A8FF]">Share your story</span> with the
+            <span className="text-[#32A8FF]">Discover the story</span> of the
             Khmer community.
           </h1>
 

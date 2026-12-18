@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { EMPTY_TAG_MESSAGE, normalizeForumTag } from "~/features/forum/tags";
 
 // ── Vote types ─────────────────────────────────────────────────────────────
 export type VoteIntent = "UPVOTE" | "DOWNVOTE" | "NONE";
@@ -30,7 +31,12 @@ export const CreateForumQuestionInputSchema = z.object({
     .min(5, "Discussion details must be at least 5 characters.")
     .max(5000, "Discussion details must be at most 5000 characters."),
   tags: z
-    .array(z.string().trim().min(1))
+    .array(
+      z
+        .string()
+        .transform(normalizeForumTag)
+        .pipe(z.string().min(1, EMPTY_TAG_MESSAGE)),
+    )
     .max(5, "You can add up to 5 tags only."),
   imageKey: z.string().nullable(),
   status: ForumQuestionStatusSchema,

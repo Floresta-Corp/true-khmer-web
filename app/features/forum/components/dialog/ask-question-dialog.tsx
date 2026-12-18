@@ -34,6 +34,7 @@ import { Textarea } from "~/components/ui/textarea";
 import { cn, resolveImageURL } from "~/lib/utils";
 import { useImageDropPaste } from "~/hooks/use-image-drop-paste";
 import { validateQuestionImageFile } from "~/features/forum/utils";
+import { EMPTY_TAG_MESSAGE, normalizeForumTag } from "~/features/forum/tags";
 
 // Only object URLs created via URL.createObjectURL need revoking. Resolved
 // remote image URLs must be left untouched, so key the cleanup on the URL
@@ -114,10 +115,14 @@ export default function AskQuestionDialog({
   const loginHref = `/login?redirectTo=${encodeURIComponent(redirectTo)}`;
 
   const submittedTags = useMemo(() => {
-    const typed = tagInput.trim();
-    const combined = typed ? [...tags, typed] : tags;
+    // A tag typed but not yet entered is submitted too, written the same way.
+    // A leftover bare "#" is not a tag, so it is left out.
+    const typed = normalizeForumTag(tagInput);
+    const isNew =
+      typed && !tags.some((tag) => tag.toLowerCase() === typed.toLowerCase());
+    const combined = isNew ? [...tags, typed] : tags;
     // Ensure we never submit more than 5 tags
-    return combined.slice(0, 5).filter(Boolean);
+    return combined.slice(0, 5);
   }, [tags, tagInput]);
 
   // Keep react-hook-form tags in sync with local tags state
@@ -289,9 +294,13 @@ export default function AskQuestionDialog({
   }, [preview]);
 
   const addTag = (rawValue: string) => {
-    const nextTag = rawValue.trim();
+    if (!rawValue.trim()) {
+      return;
+    }
 
+    const nextTag = normalizeForumTag(rawValue);
     if (!nextTag) {
+      toast.error(EMPTY_TAG_MESSAGE);
       return;
     }
 

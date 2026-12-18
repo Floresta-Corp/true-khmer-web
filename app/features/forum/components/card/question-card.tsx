@@ -16,7 +16,9 @@ import SaveQuestionButton from "../save-question-button";
 import { motion, useReducedMotion } from "motion/react";
 import { ImageLightbox } from "~/components/image-lightbox";
 import ProfileLinkWrapper from "~/components/profile-link-wrapper";
+import { forumTagSearchHref } from "~/features/forum/tags";
 import { toPreviewBody } from "~/features/forum/utils";
+import LinkifiedText from "~/features/forum/components/linkified-text";
 
 interface QuestionCardProps {
   question: QuestionResponse;
@@ -129,7 +131,7 @@ export default function QuestionCard({
 
       {/* Question Body */}
       <p className="mb-3 line-clamp-2 text-xs leading-relaxed whitespace-pre-line text-[#48566a] sm:mb-4 sm:text-sm">
-        {toPreviewBody(question.body)}
+        <LinkifiedText text={toPreviewBody(question.body)} />
       </p>
 
       {question.imageKey && (
@@ -162,9 +164,13 @@ export default function QuestionCard({
       {question.tags.length > 0 && (
         <div className="mb-3 flex flex-wrap gap-x-2 gap-y-1 sm:mb-4">
           {question.tags.slice(0, 5).map((tag) => (
-            <span key={tag.id} className="text-xs text-[#99a1af]">
+            <Link
+              key={tag.id}
+              to={forumTagSearchHref(tag.name)}
+              className="text-xs text-[#99a1af] transition-colors hover:text-[#2f6fe4]"
+            >
               #{tag.name}
-            </span>
+            </Link>
           ))}
         </div>
       )}

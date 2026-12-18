@@ -8,6 +8,7 @@ import EmptyAnswerCard from "../components/card/empty-answer-card";
 import type { Route } from "./+types/forum.$id";
 import { forumDetailLoader } from "../services/forum-detail.loader";
 import { forumDetailAction } from "../services/forum-detail.action";
+import { forumTagSearchHref } from "~/features/forum/tags";
 import BackToButton from "~/components/back-to-button";
 import ForumDetailQuestionHeader from "../components/forum-detail-question-header";
 import CommentReplyBox from "~/components/comment-reply-box";
@@ -23,6 +24,7 @@ import { useDismissibleNotice } from "~/hooks/use-dismissible-notice";
 import { useRestorationNotice } from "~/hooks/use-restoration-notice";
 import { metaOrigin, pageMeta } from "~/lib/seo";
 import { breadcrumbJsonLd, qaPageJsonLd } from "~/lib/seo/structured-data";
+import LinkifiedText from "~/features/forum/components/linkified-text";
 
 export const loader = forumDetailLoader;
 export const action = forumDetailAction;
@@ -253,7 +255,7 @@ export default function ForumDetailPage() {
               </h1>
 
               <p className="sm:leading-1.65 mt-4 text-base leading-6.75 whitespace-pre-line text-[#595c5e] sm:mt-2 sm:text-base">
-                {question.body}
+                <LinkifiedText text={question.body} />
               </p>
 
               {question.imageKey ? (
@@ -285,7 +287,13 @@ export default function ForumDetailPage() {
               {question.tags?.length > 0 && (
                 <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-4.5 font-medium text-[#8a93a3] sm:text-sm sm:leading-5.25">
                   {question.tags.map((tag) => (
-                    <span key={tag.id}>#{tag.name}</span>
+                    <Link
+                      key={tag.id}
+                      to={forumTagSearchHref(tag.name)}
+                      className="transition-colors hover:text-[#2f6fe4]"
+                    >
+                      #{tag.name}
+                    </Link>
                   ))}
                 </div>
               )}

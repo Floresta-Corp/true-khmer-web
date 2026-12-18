@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
+    "test": "bun test app",
     "lint:fix": "eslint . --fix",
     "lint:changed": "bun scripts/lint-changed.js",
     "fix:changed": "bun scripts/lint-changed.js --fix",
