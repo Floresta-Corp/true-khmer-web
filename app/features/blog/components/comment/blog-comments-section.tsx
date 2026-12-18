@@ -71,18 +71,6 @@ export default function BlogCommentsSection({
           />
         </div>
       </div>
-
-      {viewer ? (
-        <CommentReplyBox
-          fields={{ actionType: BLOG_COMMENT_ACTIONS.create, postId }}
-          placeholder="Share your thoughts..."
-          submitLabel="Comment"
-          maxLength={BODY_MAX_LENGTH}
-        />
-      ) : (
-        <BlogCommentSignInPrompt />
-      )}
-
       <div
         aria-busy={isSorting}
         className={cn(
@@ -104,6 +92,16 @@ export default function BlogCommentsSection({
           ))
         )}
       </div>
+      {viewer ? (
+        <CommentReplyBox
+          fields={{ actionType: BLOG_COMMENT_ACTIONS.create, postId }}
+          placeholder="Share your thoughts..."
+          submitLabel="Comment"
+          maxLength={BODY_MAX_LENGTH}
+        />
+      ) : (
+        <BlogCommentSignInPrompt />
+      )}
     </motion.section>
   );
 }

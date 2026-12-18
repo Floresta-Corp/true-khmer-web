@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { useFetcher } from "react-router";
+import { useFetcher, useRevalidator } from "react-router";
 import { CircleCheck, X, TriangleAlert } from "lucide-react";
+import { toast } from "sonner";
 import type {
   Applicant,
   ApplicantStatusAction,
@@ -14,6 +15,7 @@ import {
 } from "~/components/ui/dialog";
 import ApplicantContactPopover from "./applicant-contact-popover";
 import { cn } from "~/lib/utils";
+import type { ManagePostingsErrorResponse } from "~/types/api-client";
 
 const DIALOG_PANEL_CLASS =
   "flex w-full max-w-md flex-col gap-5 rounded-2xl bg-white p-6 shadow-2xl sm:max-w-md";
@@ -56,10 +58,12 @@ export default function ApplicantStatusChangeButton({
   applicant,
   onDeclined,
 }: Props) {
-  const fetcher = useFetcher();
+  const fetcher = useFetcher<ManagePostingsErrorResponse>();
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
   const [declineAll, setDeclineAll] = useState(false);
   const [blockFutureApply, setBlockFutureApply] = useState(false);
+  const handledError = useRef<unknown>(null);
+  const { revalidate } = useRevalidator();
 
   const isLoading = fetcher.state !== "idle";
   const roles =
@@ -113,6 +117,8 @@ export default function ApplicantStatusChangeButton({
   const handleApprove = () => {
     if (!resolvedApplicationId) return;
     const formData = new FormData();
+    fetcher.reset();
+    handledError.current = null;
     formData.append("applicationId", resolvedApplicationId);
     formData.append("statusAction", "approve");
     fetcher.submit(formData, {
@@ -140,6 +146,8 @@ export default function ApplicantStatusChangeButton({
   const handleDecline = () => {
     if (!resolvedApplicationId) return;
     const formData = new FormData();
+    fetcher.reset();
+    handledError.current = null;
     formData.append("decline", "true");
     formData.append("actionType", "decline");
     formData.append("applicationId", resolvedApplicationId);
@@ -182,7 +190,7 @@ export default function ApplicantStatusChangeButton({
   useEffect(() => {
     if (
       fetcher.state === "idle" &&
-      fetcher.data?.ok === true &&
+      fetcher.data?.ok &&
       lastSubmittedAction.current === "decline"
     ) {
       onDeclinedRef.current?.(lastDeclinedCandidateId.current!, {
@@ -195,6 +203,18 @@ export default function ApplicantStatusChangeButton({
       lastDeclinedApplicationIds.current = [];
     }
   }, [fetcher.state, fetcher.data]);
+  useEffect(() => {
+    if (fetcher.state !== "idle" || !fetcher.data?.error) return;
+    if (handledError.current === fetcher.data) return;
+
+    handledError.current = fetcher.data;
+    revalidate();
+    toast.error(fetcher.data.error, {
+      description:
+        "We've reloaded the latest applicant status. Please check it before trying again.",
+      duration: 5000,
+    });
+  }, [fetcher.state, fetcher.data, revalidate]);
 
   return (
     <>
