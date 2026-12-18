@@ -26,6 +26,7 @@ interface BlogCommentsSectionProps {
   total: number;
   sort: BlogCommentSort;
   viewer: BlogCommentViewer | null;
+  className?: string;
 }
 
 export default function BlogCommentsSection({
@@ -34,6 +35,7 @@ export default function BlogCommentsSection({
   total,
   sort,
   viewer,
+  className,
 }: BlogCommentsSectionProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigation = useNavigation();
@@ -50,7 +52,10 @@ export default function BlogCommentsSection({
 
   return (
     <motion.section
-      className="mt-14 flex flex-col gap-6 border-t border-slate-200 pt-8 dark:border-white/10"
+      className={cn(
+        "mt-14 flex flex-col gap-6 border-t border-slate-200 pt-8 dark:border-white/10",
+        className,
+      )}
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: 0.1, ease: [0.25, 0.1, 0.25, 1] }}
