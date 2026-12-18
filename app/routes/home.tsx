@@ -4,7 +4,8 @@ import { homeLoader } from "~/features/home/services/home.loader";
 import { homeAction } from "~/features/home/services/home.action";
 import { HomeHeroSection } from "~/features/home/components/home-hero-section";
 import { HomeWelcomeHeroSection } from "~/features/home/components/home-welcome-hero-section";
-import { HomeExploreSection } from "~/features/home/components/home-explore-section";
+// Explore shortcuts are hidden on the homepage for now.
+// import { HomeExploreSection } from "~/features/home/components/home-explore-section";
 import { HomeTrustedBySection } from "~/features/home/components/home-trusted-by-section";
 import { HomePillarsSection } from "~/features/home/components/home-pillars-section";
 import {
@@ -52,7 +53,7 @@ export default function Home() {
         // ── Authenticated: welcome hero + explore shortcuts + community feeds ──
         <>
           <HomeWelcomeHeroSection name={user.name} />
-          <HomeExploreSection />
+          {/* <HomeExploreSection /> */}
           {discussions ? <DiscussionFeed items={discussions} /> : null}
           {events ? <EventsFeed items={events} /> : null}
           {volunteers ? <VolunteerFeed items={volunteers} /> : null}
@@ -68,6 +69,7 @@ export default function Home() {
           <HomeHeroSection />
           <HomeTrustedBySection />
           <HomePillarsSection />
+          {discussions ? <DiscussionFeed items={discussions} /> : null}
           {events ? <EventsFeed items={events} /> : null}
           {volunteers ? <VolunteerFeed items={volunteers} /> : null}
           {launchpads ? <LaunchpadFeed items={launchpads} /> : null}
