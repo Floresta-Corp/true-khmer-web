@@ -56,7 +56,7 @@ export function PublicBlogDetailPage() {
 
   return (
     // Same frame as the volunteer and launchpad detail pages.
-    <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 sm:py-10 md:px-12 lg:px-28 dark:bg-slate-950">
+    <main className="min-h-screen px-4 py-8 sm:px-6 sm:py-10 md:px-12 lg:px-28">
       <div className="mx-auto flex w-full max-w-304 flex-col gap-8">
         <div className="flex items-center justify-between gap-4">
           <BackToButton to="/khmer-voices" />
@@ -88,7 +88,7 @@ export function PublicBlogDetailPage() {
               ) : null}
             </figure>
 
-            <Card className="rounded-3xl bg-white shadow-none dark:bg-slate-900">
+            <Card className="rounded-3xl shadow-none">
               <CardContent className="p-6 sm:p-8 md:p-10">
                 {/* The sidebar carries the byline on wide screens. */}
                 <div className="mb-6 flex items-center gap-3 border-b border-[#e1e7ef] pb-6 xl:hidden dark:border-white/10">
@@ -139,18 +139,14 @@ export function PublicBlogDetailPage() {
             />
           </div>
 
-          <Card className="min-w-0 rounded-3xl bg-white shadow-none xl:col-start-1 dark:bg-slate-900">
-            <CardContent className="p-6 sm:p-8 md:p-10">
-              <BlogCommentsSection
-                postId={post.id}
-                comments={comments}
-                total={commentTotal}
-                sort={commentSort}
-                viewer={viewer}
-                className="mt-0 border-t-0 pt-0"
-              />
-            </CardContent>
-          </Card>
+          <BlogCommentsSection
+            postId={post.id}
+            comments={comments}
+            total={commentTotal}
+            sort={commentSort}
+            viewer={viewer}
+            className="mt-0 border-t-0 pt-0"
+          />
         </div>
 
         <BlogRelatedPosts posts={relatedPosts} />

@@ -25,7 +25,7 @@ export default function BlogCommentAuthor({
         <ProfileLinkWrapper
           authorId={comment.author.id}
           isAuthor={isOwner}
-          className="truncate text-base leading-6 font-semibold text-[#2c2f31]"
+          className="truncate text-base leading-6 font-semibold text-[#2c2f31] no-underline! hover:text-blue-600! hover:underline!"
         >
           {comment.author.name}
         </ProfileLinkWrapper>

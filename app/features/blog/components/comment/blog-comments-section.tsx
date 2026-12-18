@@ -53,7 +53,7 @@ export default function BlogCommentsSection({
   return (
     <motion.section
       className={cn(
-        "mt-14 flex flex-col gap-6 border-t border-slate-200 pt-8 dark:border-white/10",
+        "mt-14 flex flex-col gap-6 border-t border-slate-200 pt-8 dark:border-white/10 ",
         className,
       )}
       initial={{ opacity: 0, y: 16 }}
@@ -77,16 +77,7 @@ export default function BlogCommentsSection({
         </div>
       </div>
 
-      {viewer ? (
-        <CommentReplyBox
-          fields={{ actionType: BLOG_COMMENT_ACTIONS.create, postId }}
-          placeholder="Share your thoughts..."
-          submitLabel="Comment"
-          maxLength={BODY_MAX_LENGTH}
-        />
-      ) : (
-        <BlogCommentSignInPrompt />
-      )}
+   
 
       <div
         aria-busy={isSorting}
@@ -109,6 +100,19 @@ export default function BlogCommentsSection({
           ))
         )}
       </div>
+
+
+
+         {viewer ? (
+        <CommentReplyBox
+          fields={{ actionType: BLOG_COMMENT_ACTIONS.create, postId }}
+          placeholder="Share your thoughts..."
+          submitLabel="Comment"
+          maxLength={BODY_MAX_LENGTH}
+        />
+      ) : (
+        <BlogCommentSignInPrompt />
+      )}
     </motion.section>
   );
 }
