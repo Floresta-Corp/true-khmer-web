@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Sparkles } from "lucide-react";
 import { Progress } from "~/components/ui/progress";
 import type { StandingTier } from "~/features/myspace/types";
+import { countText } from "~/lib/plural";
 
 interface StandingSummaryProps {
   totalPoints: number;
@@ -66,7 +67,7 @@ export function StandingSummary({
         />
         <p className="text-xs font-semibold text-[#8a99b5]">
           {nextTier
-            ? `${(nextTier.minPoints - totalPoints).toLocaleString()} points until you unlock ${nextTier.name} Tier!`
+            ? `${countText(nextTier.minPoints - totalPoints, "point")} until you unlock ${nextTier.name} Tier!`
             : "You have reached the highest tier."}
         </p>
       </div>

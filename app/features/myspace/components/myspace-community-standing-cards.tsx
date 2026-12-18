@@ -6,6 +6,7 @@ import { Progress } from "~/components/ui/progress";
 import { Separator } from "~/components/ui/separator";
 import type { NextTier, Tier } from "~/features/myspace/types";
 import { Button } from "~/components/ui/button";
+import { countText } from "~/lib/plural";
 
 interface CommunityStandingCardProps {
   totalPoints: number;
@@ -34,7 +35,7 @@ export function CommunityStandingCard({
     ? `${totalPoints} / ${targetPoints} pts`
     : `${totalPoints} pts`;
   const nextTierMessage = nextTier
-    ? `${pointsUntilNextTier} points until you unlock ${nextTier.name} Tier!`
+    ? `${countText(pointsUntilNextTier, "point")} until you unlock ${nextTier.name} Tier!`
     : "You have reached the highest tier.";
 
   return (
