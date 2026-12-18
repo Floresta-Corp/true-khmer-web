@@ -19,6 +19,7 @@ import { cn } from "~/lib/utils";
 import { launchpadLoader } from "../services/launchpad.loader";
 import { metaOrigin, pageMeta } from "~/lib/seo";
 import { breadcrumbJsonLd } from "~/lib/seo/structured-data";
+import { countText } from "~/lib/plural";
 
 export const loader = launchpadLoader;
 
@@ -138,8 +139,8 @@ export default function LaunchpadAllPage() {
 
   const searchQuery = (searchParams.get("search") || "").trim();
   const resultsLabel = searchQuery
-    ? `Found ${projectLaunchpad.projects.length} opportunities for "${searchQuery}"`
-    : `Found ${projectLaunchpad.projects.length} opportunities`;
+    ? `Found ${countText(projectLaunchpad.projects.length, "opportunity", "opportunities")} for "${searchQuery}"`
+    : `Found ${countText(projectLaunchpad.projects.length, "opportunity", "opportunities")}`;
 
   return (
     <main className="min-h-screen bg-[#F5F7FB] py-8">

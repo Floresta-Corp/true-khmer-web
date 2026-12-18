@@ -20,6 +20,7 @@ import { cn } from "~/lib/utils";
 import BackToButton from "~/components/back-to-button";
 import { metaOrigin, pageMeta } from "~/lib/seo";
 import { breadcrumbJsonLd } from "~/lib/seo/structured-data";
+import { countText } from "~/lib/plural";
 
 export const loader = volunteerLoader;
 export const action = volunteerAction;
@@ -128,8 +129,8 @@ export default function VolunteerAllPage() {
 
   const searchQuery = (searchParams.get("search") || searchValue).trim();
   const resultsLabel = searchQuery
-    ? `Found ${totalFound} opportunities for "${searchQuery}"`
-    : `Found ${totalFound} opportunities`;
+    ? `Found ${countText(totalFound, "opportunity", "opportunities")} for "${searchQuery}"`
+    : `Found ${countText(totalFound, "opportunity", "opportunities")}`;
 
   const reloadOpportunities = useCallback(() => {
     fetcher.load(`/volunteer/all?${searchParams.toString()}`);

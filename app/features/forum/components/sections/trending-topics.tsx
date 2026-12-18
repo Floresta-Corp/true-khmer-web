@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Card } from "~/components/ui/card";
 import type { TrendingTagResponse } from "~/types/api-client";
+import { pluralWord } from "~/lib/plural";
 
 interface TrendingTopicsProps {
   tags?: TrendingTagResponse[] | undefined;
@@ -76,7 +77,7 @@ export default function TrendingTopics({
               #{tag.name}
             </span>
             <span className="shrink-0 text-xs text-[#9eacc0]">
-              {formatCount(tag.count)} posts
+              {formatCount(tag.count)} {pluralWord(tag.count, "post")}
             </span>
           </button>
         ))}
