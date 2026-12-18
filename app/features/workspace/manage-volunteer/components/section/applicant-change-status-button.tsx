@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useFetcher } from "react-router";
+import { useFetcher, useRevalidator } from "react-router";
 import { CircleCheck, X, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import type {
@@ -15,9 +15,7 @@ import {
 } from "~/components/ui/dialog";
 import ApplicantContactPopover from "./applicant-contact-popover";
 import { cn } from "~/lib/utils";
-import type {
-  ManagePostingsErrorResponse
-} from "~/types/api-client";
+import type { ManagePostingsErrorResponse } from "~/types/api-client";
 
 const DIALOG_PANEL_CLASS =
   "flex w-full max-w-md flex-col gap-5 rounded-2xl bg-white p-6 shadow-2xl sm:max-w-md";
@@ -65,6 +63,7 @@ export default function ApplicantStatusChangeButton({
   const [declineAll, setDeclineAll] = useState(false);
   const [blockFutureApply, setBlockFutureApply] = useState(false);
   const handledError = useRef<unknown>(null);
+  const { revalidate } = useRevalidator();
 
   const isLoading = fetcher.state !== "idle";
   const roles =
@@ -209,11 +208,13 @@ export default function ApplicantStatusChangeButton({
     if (handledError.current === fetcher.data) return;
 
     handledError.current = fetcher.data;
+    revalidate();
     toast.error(fetcher.data.error, {
-      description: "Please try again or choose another action.",
+      description:
+        "We've reloaded the latest applicant status. Please check it before trying again.",
       duration: 5000,
     });
-  }, [fetcher.state, fetcher.data]);
+  }, [fetcher.state, fetcher.data, revalidate]);
 
   return (
     <>
