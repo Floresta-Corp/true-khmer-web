@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 
 type BlogCategory = {
@@ -18,10 +17,13 @@ type BlogCategoryNavProps = {
 };
 
 const PILL_BASE =
-  "inline-flex shrink-0 items-center rounded-full px-6 py-2.5 text-sm leading-5 font-semibold transition";
-const PILL_ACTIVE = "bg-blue-500 text-white shadow-md shadow-blue-500/30";
+  "inline-flex shrink-0 items-center rounded-full border px-5 py-2.5 text-sm leading-5 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#174FB4] focus-visible:ring-offset-2 focus-visible:outline-none";
+const PILL_ACTIVE = "border-[#174FB4] bg-[#174FB4] text-white";
 const PILL_IDLE =
-  "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300";
+  "border-[#E5E7EB] bg-white text-[#333333] hover:border-[#174FB4]/40 hover:text-[#174FB4]";
+
+const ARROW_BUTTON =
+  "pointer-events-auto flex size-9 cursor-pointer items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#1A1A2E] shadow-[0_2px_8px_rgba(26,26,46,0.12)] transition-colors hover:text-[#174FB4]";
 
 export function BlogCategoryNav({
   categories,
@@ -62,8 +64,6 @@ export function BlogCategoryNav({
     pill?.scrollIntoView({ block: "nearest", inline: "center" });
   }, [activeCategory]);
 
-  const isScrollable = canScrollLeft || canScrollRight;
-
   function scrollByStep(direction: 1 | -1) {
     const el = scrollerRef.current;
     if (!el) return;
@@ -74,62 +74,61 @@ export function BlogCategoryNav({
   }
 
   return (
-    <div className="relative flex min-w-0 flex-1 items-center gap-4">
-      {isScrollable ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="hidden rounded-full sm:inline-flex"
-          onClick={() => scrollByStep(-1)}
-          disabled={!canScrollLeft}
-          aria-label="Scroll categories left"
-        >
-          <ChevronLeft />
-        </Button>
-      ) : null}
+    <div className="relative min-w-0 flex-1">
       <nav
         ref={scrollerRef}
-        className="-mx-1 -my-3 flex touch-pan-x items-center gap-3 overflow-x-auto overscroll-x-contain px-2 py-3 whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex touch-pan-x gap-3 overflow-x-auto overscroll-x-contain px-0.5 py-1 whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         aria-label="Blog categories"
       >
         <Link
           to={buildHref()}
+          preventScrollReset
+          aria-current={activeCategory ? undefined : "page"}
           className={cn(PILL_BASE, activeCategory ? PILL_IDLE : PILL_ACTIVE)}
         >
-          All blogs
+          All
         </Link>
-        {categories.map((category) => (
-          <Link
-            key={category.id}
-            to={buildHref(category.slug)}
-            data-category-id={category.id}
-            className={cn(
-              PILL_BASE,
-              activeCategory?.id === category.id ? PILL_ACTIVE : PILL_IDLE,
-            )}
-          >
-            {category.name}
-          </Link>
-        ))}
+        {categories.map((category) => {
+          const isActive = activeCategory?.id === category.id;
+          return (
+            <Link
+              key={category.id}
+              to={buildHref(category.slug)}
+              preventScrollReset
+              data-category-id={category.id}
+              aria-current={isActive ? "page" : undefined}
+              className={cn(PILL_BASE, isActive ? PILL_ACTIVE : PILL_IDLE)}
+            >
+              {category.name}
+            </Link>
+          );
+        })}
       </nav>
 
-      {isScrollable ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="hidden rounded-full sm:inline-flex"
-          onClick={() => scrollByStep(1)}
-          disabled={!canScrollRight}
-          aria-label="Scroll categories right"
-        >
-          <ChevronRight />
-        </Button>
+      {/* Arrows sit over a white fade at each end that still has pills. */}
+      {canScrollLeft ? (
+        <div className="pointer-events-none absolute inset-y-0 left-0 flex w-20 items-center bg-linear-to-r from-white from-45% to-white/0">
+          <button
+            type="button"
+            onClick={() => scrollByStep(-1)}
+            aria-label="Scroll categories left"
+            className={ARROW_BUTTON}
+          >
+            <ChevronLeft className="size-4" strokeWidth={2.4} />
+          </button>
+        </div>
       ) : null}
-
       {canScrollRight ? (
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-linear-to-l sm:hidden dark:from-slate-950" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex w-20 items-center justify-end bg-linear-to-l from-white from-45% to-white/0">
+          <button
+            type="button"
+            onClick={() => scrollByStep(1)}
+            aria-label="Scroll categories right"
+            className={ARROW_BUTTON}
+          >
+            <ChevronRight className="size-4" strokeWidth={2.4} />
+          </button>
+        </div>
       ) : null}
     </div>
   );
