@@ -27,6 +27,7 @@ import type {
   ApiNotification,
   NotificationIconName,
 } from "~/features/notifications/types";
+import { countText } from "~/lib/plural";
 
 export type { ApiNotification } from "~/features/notifications/types";
 
@@ -68,7 +69,7 @@ function summarizeNotifications(
     0,
   );
   const lines = summarizeLines(others.map((notif) => notif.body));
-  if (points > 0) lines.unshift(`+${points} points`);
+  if (points > 0) lines.unshift(`+${countText(points, "point")}`);
 
   const iconName: NotificationIconName = items.every(isAchievement)
     ? others.length === 0
@@ -77,8 +78,8 @@ function summarizeNotifications(
     : "Bell";
   const title =
     others.length === 0 && points > 0
-      ? `You earned ${points} points`
-      : `${items.length} new notifications`;
+      ? `You earned ${countText(points, "point")}`
+      : countText(items.length, "new notification");
   const routes = new Set(items.map(getNotificationRoute));
   const [sharedRoute] = routes;
   const route =
@@ -89,7 +90,7 @@ function summarizeNotifications(
     title,
     body:
       others.length === 0
-        ? `From ${pointsItems.length} activities`
+        ? `From ${countText(pointsItems.length, "activity", "activities")}`
         : lines.join(" · "),
     accentClassName: NOTIFICATION_ICON_ACCENT_MAP[iconName],
     onView: () => navigate(route),

@@ -4,6 +4,7 @@ import { Button } from "~/components/ui/button";
 import { forwardRef } from "react";
 import { useLoaderData, useSearchParams } from "react-router";
 import type { loader } from "../../route/forum.search";
+import { countText } from "~/lib/plural";
 
 interface ForumSearchHeaderProps {
   searchValue: string;
@@ -19,8 +20,9 @@ const ForumSearchHeader = forwardRef<HTMLInputElement, ForumSearchHeaderProps>(
     const [searchParams] = useSearchParams();
     const keywords = searchParams.get("search")?.trim() || "";
     const { data } = useLoaderData<typeof loader>();
-    const count = data.questions.length;
-    const countResult = `Found ${count} discussion${count > 1 ? "s" : ""}`;
+    // The total across every page, not just the first page that loaded.
+    const count = data.pagination?.total ?? data.questions.length;
+    const countResult = `Found ${countText(count, "discussion")}`;
     const handleSearch = () => {
       onSearch(searchValue.trim());
     };
