@@ -22,6 +22,7 @@ export default [
       route("dashboard", "routes/dashboard.tsx"),
       route("profile", "routes/onboarding-profile.tsx"),
       route("messages", "routes/messages.tsx"),
+      route("search", "features/search/route/search.tsx"),
       route("forum", "features/forum/route/forum.new.tsx"),
       route("forum/search", "features/forum/route/forum.search.tsx"),
       route("forum/detail/:questionId", "features/forum/route/forum.$id.tsx"),
