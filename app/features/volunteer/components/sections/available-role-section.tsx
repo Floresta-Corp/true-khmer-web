@@ -29,7 +29,8 @@ export default function AvailableRolesSection({
       {showHeader && (
         <h2 className="flex items-center gap-2.5 text-lg font-semibold tracking-[-0.44px] text-[#030213]">
           <Users className="size-[17.5px] text-[#2563eb]" />
-          Available Roles ({roles.reduce((a, b) => a + b.capacity, 0)})
+          Available Roles (
+          {roles.reduce((a, b) => a + Math.max(0, b.remaining), 0)})
         </h2>
       )}
 
@@ -71,6 +72,7 @@ function RoleCard({ role, hideApplyButton, isClosed }: RoleCardProps) {
 
   const selected = isRoleSelected(role.id);
   const topPick = isTopPick(role.id);
+  const isFull = role.remaining <= 0;
 
   const handleSelectRole = () => {
     addRole(role.id);
@@ -88,8 +90,17 @@ function RoleCard({ role, hideApplyButton, isClosed }: RoleCardProps) {
               {role.title}
             </h3>
             <p className="mt-1 flex items-center gap-2 text-[14px] font-medium text-[#99A1AF]">
-              <span className="text-[14px] font-medium text-[#009966]">
-                {role.capacity} spots open
+              <span
+                className={cn(
+                  "text-[14px] font-medium",
+                  isFull
+                    ? "rounded bg-gray-100 px-2 py-0.5 text-gray-600"
+                    : "text-[#009966]",
+                )}
+              >
+                {isFull
+                  ? "Full"
+                  : `${role.remaining} spost${role.remaining === 1 ? "" : "s"} open`}
               </span>
             </p>
           </div>
@@ -106,10 +117,11 @@ function RoleCard({ role, hideApplyButton, isClosed }: RoleCardProps) {
           <div className="my-7.25 w-full pt-7.25 pb-3">
             <div className="flex w-full items-center gap-2">
               <Button
-                disabled={role.viewerApplied || isClosed}
+                disabled={role.viewerApplied || isClosed || isFull}
+                title={isFull ? "This role is full" : undefined}
                 className={cn(
                   "h-10 flex-1 bg-[#1c5dd4] px-6 text-sm font-medium text-[#f8fafc] hover:bg-[#184fb0]",
-                  role.viewerApplied && "opacity-50",
+                  (role.viewerApplied || isFull) && "opacity-50",
                   !selected && "w-full",
                 )}
                 onClick={handleSelectRole}
@@ -122,12 +134,18 @@ function RoleCard({ role, hideApplyButton, isClosed }: RoleCardProps) {
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.15 }}
                   >
-                    {selected ? "Selected" : "Select Role"}
+                    {role.viewerApplied
+                      ? "Applied"
+                      : isFull
+                        ? "Role full"
+                        : selected
+                          ? "Selected"
+                          : "Select Role"}
                   </motion.span>
                 </AnimatePresence>
               </Button>
               <AnimatePresence>
-                {selected && (
+                {selected && !isFull && (
                   <motion.div
                     key="top-pick-btn"
                     initial={{ opacity: 0, x: -16, width: 0 }}

@@ -14,11 +14,17 @@ import {
   type SubmitVolunteerReportInput,
 } from "~/features/volunteer/types";
 import type { Route as VolunteerDetailRoute } from "project-types/volunteer/route/+types/volunteer.$id";
-import { AuthSessionExpiredError } from "~/lib/server/api-client.server";
+import {
+  AuthSessionExpiredError,
+  ProtectedApiError,
+} from "~/lib/server/api-client.server";
 import {
   transformActionResponse,
   errorActionResponse,
 } from "~/lib/server/action-response.server";
+import { ok } from "assert";
+import { error } from "console";
+import { codec } from "zod";
 
 export async function VolunteerDetailAction({
   request,
@@ -164,6 +170,13 @@ export async function VolunteerDetailAction({
         }
         return transformActionResponse(result);
       } catch (applyError) {
+        if (applyError instanceof ProtectedApiError) {
+          return {
+            ok: false,
+            error: applyError.message,
+            code: applyError.code,
+          };
+        }
         return transformActionResponse(applyError);
       }
     } catch (error) {
@@ -249,6 +262,13 @@ export async function VolunteerDetailAction({
         }
         return transformActionResponse(result);
       } catch (applyError) {
+        if (applyError instanceof ProtectedApiError) {
+          return {
+            ok: false,
+            error: applyError.message,
+            code: applyError.code,
+          };
+        }
         return transformActionResponse(applyError);
       }
     } catch (error) {

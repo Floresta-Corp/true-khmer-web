@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { useFetcher, useNavigate, useParams } from "react-router";
+import {
+  useFetcher,
+  useNavigate,
+  useParams,
+  useRevalidator,
+} from "react-router";
 import { toast } from "sonner";
 import type { Role } from "~/features/volunteer/types/opportunities";
 import { BatchApplyApplicationInputSchema } from "~/features/volunteer/types/application";
@@ -17,6 +22,7 @@ import { cn } from "~/lib/utils";
 import { useFileDropPaste } from "~/hooks/use-image-drop-paste";
 import { fileMatchesAccept } from "~/lib/file-accept";
 import { APPLICATION_DOCUMENT_MAX_SIZE_MB } from "~/features/volunteer/lib/volunteer-validation";
+import TopContributorsCard from "~/features/forum/components/card/top-contributors-card";
 
 const DOCUMENT_ACCEPT = ".pdf";
 const DOCUMENT_MAX_SIZE = APPLICATION_DOCUMENT_MAX_SIZE_MB * 1024 * 1024;
@@ -47,6 +53,8 @@ export default function VolunteerApplicationDialog({
 }: VolunteerApplicationDialogProps & { disableApplyButton?: boolean }) {
   const { id: opportunityId } = useParams();
   const fetcher = useFetcher();
+  const revalidator = useRevalidator();
+  const revalidate = revalidator.revalidate;
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     availability: "",
@@ -63,6 +71,7 @@ export default function VolunteerApplicationDialog({
         ok: boolean;
         data?: unknown;
         error?: string;
+        code?: string;
       };
       if (data.ok) {
         toast.success("Application submitted successfully");
@@ -74,11 +83,16 @@ export default function VolunteerApplicationDialog({
         setErrors({});
         setOpen(false);
         setSuccessDialogOpen(true);
+      } else if (data.error === "ROLE_FULL") {
+        toast.error(
+          "One or more selected roles are now full. You selection has been kept.",
+        );
+        revalidate();
       } else if (data.error) {
         toast.error(data.error);
       }
     }
-  }, [fetcher.state, fetcher.data]);
+  }, [fetcher.state, fetcher.data, revalidate]);
 
   const addFiles = (incoming: File[]) => {
     const acceptedFiles = incoming.filter((file) =>
@@ -141,14 +155,20 @@ export default function VolunteerApplicationDialog({
   };
 
   const handleSubmit = () => {
-    if (selectedRoleIds.length === 0) {
+    const availableRoleIds = selectedRoleIds.filter((id) =>
+      roles.some((role) => role.id === id && role.remaining > 0),
+    );
+    if (availableRoleIds.length === 0) {
       toast.error("Please select at least one role");
       return;
     }
 
     const validationResult = BatchApplyApplicationInputSchema.safeParse({
-      roleIds: selectedRoleIds,
-      topPickRoleId: topPickRoleId,
+      roleIds: availableRoleIds,
+      topPickRoleId:
+        topPickRoleId && availableRoleIds.includes(topPickRoleId)
+          ? topPickRoleId
+          : null,
       availability: formData.availability,
       relevantExperience: formData.relevantExperience,
     });

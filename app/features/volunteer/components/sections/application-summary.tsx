@@ -10,6 +10,7 @@ import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocation, useNavigate } from "react-router";
+import { useEffect } from "react";
 
 interface ApplicationSummaryProps {
   volunteer: OpportunityDetail;
@@ -32,6 +33,16 @@ export default function ApplicationSummary({
 }: ApplicationSummaryProps) {
   const { selectedRoleIds, topPickRoleId, removeRole, setTopPick } =
     useVolunteerSelectedRoles();
+  const fullSeleted = volunteer.roles.filter(
+    (r) => r.remaining <= 0 && selectedRoleIds.includes(r.id),
+  );
+  useEffect(() => {
+    if (
+      topPickRoleId &&
+      volunteer.roles.some((r) => r.id === topPickRoleId && r.remaining <= 0)
+    )
+      setTopPick(topPickRoleId);
+  }, [topPickRoleId, volunteer.roles, setTopPick]);
 
   const selectedRoles = volunteer.roles.filter((r) =>
     selectedRoleIds.includes(r.id),
@@ -55,11 +66,20 @@ export default function ApplicationSummary({
         topPickRoleId={topPickRoleId}
         removeRole={removeRole}
         setTopPick={setTopPick}
+        fullSelected={fullSeleted}
+        onRemoveFull={() => fullSeleted.forEach((r) => removeRole(r.id))}
       />
       <ActionButtons
         roles={volunteer.roles}
-        selectedRoleIds={selectedRoleIds}
-        topPickRoleId={topPickRoleId}
+        selectedRoleIds={selectedRoleIds.filter((id) =>
+          volunteer.roles.some((r) => r.id === id && r.remaining > 0),
+        )}
+        topPickRoleId={
+          topPickRoleId &&
+          volunteer.roles.some((r) => r.id === topPickRoleId && r.remaining > 0)
+            ? topPickRoleId
+            : null
+        }
         disableApplyButton={disableApplyButton || hasAnyApplied}
         disableButtonMessage={disableButtonMessage}
         onApplyNoRoles={onApplyNoRoles}
@@ -78,6 +98,8 @@ interface SummaryDetailsProps {
   topPickRoleId: string | null;
   removeRole: (roleId: string) => void;
   setTopPick: (roleId: string) => void;
+  fullSelected: Role[];
+  onRemoveFull: () => void;
 }
 
 function SummaryDetails({
@@ -87,6 +109,8 @@ function SummaryDetails({
   topPickRoleId,
   removeRole,
   setTopPick,
+  fullSelected,
+  onRemoveFull,
 }: SummaryDetailsProps) {
   return (
     <div className="mt-6">
@@ -94,7 +118,9 @@ function SummaryDetails({
         <div className="flex items-center justify-between">
           <span className="text-[#64748b]">Open Roles</span>
           <span className="flex items-center justify-center rounded-md bg-[#eff6ff] px-2.5 py-1 text-[13px] font-bold text-[#2f6fe4]">
-            {totalCapacity} Spots
+            {totalCapacity === 0
+              ? "Full"
+              : `${totalCapacity} Spot${totalCapacity === 1 ? "" : "s"}`}
           </span>
         </div>
         <div className="flex items-center justify-between">
@@ -128,6 +154,19 @@ function SummaryDetails({
           </div>
         ) : (
           <div className="space-y-2">
+            {fullSelected.length > 0 && (
+              <div className="flex items-center justify-between gap-3 rounded-lg">
+                <span>Full roles will be shipped when you apply.</span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onRemoveFull}
+                >
+                  Remove full roles
+                </Button>
+              </div>
+            )}
             <AnimatePresence mode="popLayout">
               {selectedRoles.map((role) => (
                 <motion.div
@@ -139,9 +178,11 @@ function SummaryDetails({
                   transition={{ duration: 0.2 }}
                   className={cn(
                     "flex items-center justify-between rounded-[18px] border px-5 py-4",
-                    topPickRoleId === role.id
-                      ? "border-[#fef08a] bg-[#fffdf5]"
-                      : "border-[#f1f5f9] bg-[#fcfcfd]",
+                    role.remaining <= 0
+                      ? "border-gray-200 bg-gray-100 opacity-60"
+                      : topPickRoleId === role.id
+                        ? "border-[#fef08a] bg-[#fffdf5]"
+                        : "border-[#f1f5f9] bg-[#fcfcfd]",
                   )}
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -155,10 +196,16 @@ function SummaryDetails({
                     >
                       {role.title}
                     </span>
+                    {role.remaining <= 0 && (
+                      <span className="rounded bg-gray-200 px-2 py-0.5 text-xs">
+                        Full
+                      </span>
+                    )}
                   </div>
                   <div className="ml-3 flex shrink-0 items-center gap-2">
                     <button
                       type="button"
+                      disabled={role.remaining <= 0}
                       onClick={() => setTopPick(role.id)}
                       className={cn(
                         "group flex size-8 items-center justify-center rounded-full transition-colors",

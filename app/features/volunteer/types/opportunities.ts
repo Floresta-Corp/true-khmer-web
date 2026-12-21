@@ -28,6 +28,7 @@ export const RoleSchema = z.object({
   title: z.string(),
   commitmentLabel: z.string(),
   capacity: z.number(),
+  remaining: z.number().int().gte(0),
   responsibilities: z.array(z.string()),
   requirements: z.array(z.string()),
   displayOrder: z.number(),

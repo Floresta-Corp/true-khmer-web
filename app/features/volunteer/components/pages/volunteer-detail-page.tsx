@@ -14,6 +14,7 @@ import {
   useSearchParams,
   useLocation,
   useNavigate,
+  useRevalidator,
 } from "react-router";
 import type { loader } from "../../route/volunteer.$id";
 import { Bookmark, EllipsisVertical, Flag } from "lucide-react";
@@ -42,6 +43,17 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
   const { userId, volunteer, reportReasons } = useLoaderData<typeof loader>();
   const prefersReducedMotion = useReducedMotion();
   const fetcher = useFetcher();
+  const revalidator = useRevalidator();
+  const revalidate = revalidator.revalidate;
+  useEffect(() => {
+    const refresh = () => revalidate();
+    window.addEventListener("focus", refresh);
+    const timer = window.setInterval(refresh, 45_000);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.clearInterval(timer);
+    };
+  }, [revalidate]);
   const isClosed = useMemo(
     () =>
       new Date().getTime() >=
@@ -88,11 +100,10 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
     return <EmptyPost />;
   }
 
-  const totalCapacity =
-    (volunteer as any)?.roles?.reduce(
-      (sum: number, role: any) => sum + (role?.capacity ?? 0),
-      0,
-    ) ?? 0;
+  const totalCapacity = volunteer.roles.reduce(
+    (sum, role) => sum + Math.max(0, role.remaining),
+    0,
+  );
   const hideApplyButton = (volunteer as any)?.organizer?.id === userId;
 
   const handleSave = () => {
@@ -279,7 +290,7 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
                     <CardContent className="p-6">
                       <AvailableRolesSection
                         isClosed={isClosed}
-                        roles={(volunteer as any).roles}
+                        roles={volunteer.roles}
                         showHeader
                         hideApplyButton={hideApplyButton}
                       />
