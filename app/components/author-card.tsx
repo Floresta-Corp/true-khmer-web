@@ -31,9 +31,9 @@ export default function AuthorCard({
   const profileImage = resolveImageURL(avatarKey);
 
   return (
-    <article className="h-26.5 rounded-[14px] border border-[`#e1e7ef`] bg-[`#F9FAFB`] p-4">
+    <article className="min-h-26.5 rounded-[14px] border border-[`#e1e7ef`] bg-[`#F9FAFB`] p-4">
       <div className="flex items-center gap-5">
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <p className="mb-3 text-sm font-medium text-gray-700">Posted By</p>
           <div className="">
             <div className="flex h-full items-center gap-3">
@@ -49,8 +49,8 @@ export default function AuthorCard({
                   {getInitials(profileName ?? "") || "?"}
                 </AvatarFallback>
               </Avatar>
-              <div>
-                <p className="text-[16px] leading-4 font-semibold whitespace-nowrap">
+              <div className="min-w-0">
+                <p className="text-[16px] leading-4 font-semibold wrap-break-word">
                   {authorId ? (
                     <ProfileLinkWrapper authorId={authorId} isAuthor={isAuthor}>
                       {profileName}
@@ -59,7 +59,7 @@ export default function AuthorCard({
                     profileName
                   )}
                 </p>
-                <span className="text-[12px] leading-3.75 font-medium whitespace-nowrap text-slate-700">
+                <span className="block text-[12px] leading-3.75 font-medium wrap-break-word text-slate-700">
                   {postedLabel}
                 </span>
               </div>

@@ -268,10 +268,12 @@ body {
 .blog-rich-text,
 .blog-tiptap {
   color: color-mix(in oklab, var(--blog-content) 88%, transparent);
-  /* Reading size: 17px at a ~70-character measure (the post page caps the
-     column at 720px). The editor shares this so it shows what readers see. */
-  font-size: 1.0625rem;
-  line-height: 1.75;
+  /* Reading size: 18px at a ~70-character measure (the post page caps the
+     column at 720px). Noto Sans Khmer already reserves room for stacked
+     vowels and subscripts, so 1.6 keeps lines close without them touching.
+     The editor shares this so it shows what readers see. */
+  font-size: 1.125rem;
+  line-height: 1.4;
   font-family: var(--font-sans);
 }
 
@@ -401,6 +403,12 @@ body {
    already separates the sections, so don't stack the two on the page. */
 .blog-rich-text p:empty:has(+ :is(h1, h2, h3, h4, h5, h6)),
 .blog-rich-text p:has(> br:only-child):has(+ :is(h1, h2, h3, h4, h5, h6)) {
+  display: none;
+}
+/* Nor a trailing blank line, which pushes what follows the story away. Only a
+   truly empty paragraph: `p:has(> br:only-child)` also matches
+   `<p>Last line<br></p>` (Shift+Enter), since CSS can't see text nodes. */
+.blog-rich-text > p:empty:last-child {
   display: none;
 }
 .blog-tiptap h5,
