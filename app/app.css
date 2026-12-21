@@ -405,8 +405,10 @@ body {
 .blog-rich-text p:has(> br:only-child):has(+ :is(h1, h2, h3, h4, h5, h6)) {
   display: none;
 }
-/* Nor a trailing blank line, which pushes what follows the story away. */
-.blog-rich-text > p:is(:empty, :has(> br:only-child)):last-child {
+/* Nor a trailing blank line, which pushes what follows the story away. Only a
+   truly empty paragraph: `p:has(> br:only-child)` also matches
+   `<p>Last line<br></p>` (Shift+Enter), since CSS can't see text nodes. */
+.blog-rich-text > p:empty:last-child {
   display: none;
 }
 .blog-tiptap h5,

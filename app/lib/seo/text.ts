@@ -16,15 +16,11 @@ const NAMED_ENTITIES: Record<string, string> = {
   ldquo: "“",
 };
 
-/**
- * Flatten rich text into the plain sentence a meta description needs.
- *
- * Blog posts, courses and events all store their body as editor HTML. Feeding
- * that straight into `<meta name="description">` puts markup in the SERP
- * snippet, so tags are dropped, entities decoded and whitespace collapsed.
- * Block boundaries become spaces rather than vanishing, otherwise the last word
- * of one paragraph fuses with the first of the next.
- */
+/** Past U+10FFFF `String.fromCodePoint` throws; HTML parsing shows U+FFFD. */
+function fromCodePoint(code: number): string {
+  return code <= 0x10ffff ? String.fromCodePoint(code) : "\uFFFD";
+}
+
 export function stripHtml(value: string | null | undefined): string {
   if (!value) return "";
 
@@ -33,9 +29,9 @@ export function stripHtml(value: string | null | undefined): string {
     .replace(/<\/(p|div|li|h[1-6]|blockquote|tr|section)>/gi, " ")
     .replace(/<br\s*\/?>/gi, " ")
     .replace(/<[^>]*>/g, "")
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, code) =>
-      String.fromCodePoint(Number.parseInt(code, 16)),
+    .replace(/&#(\d+);/g, (_, code: string) => fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code: string) =>
+      fromCodePoint(Number.parseInt(code, 16)),
     )
     .replace(/&([a-z]+);/gi, (match, name: string) => {
       return NAMED_ENTITIES[name.toLowerCase()] ?? match;

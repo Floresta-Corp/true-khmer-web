@@ -18,7 +18,7 @@ export default function BlogDetailCover({
   ].filter((label) => label !== null);
 
   return (
-    <div className="relative h-80 overflow-hidden rounded-3xl bg-slate-200 sm:h-100 dark:bg-slate-800">
+    <div className="relative isolate flex min-h-80 flex-col justify-end overflow-hidden rounded-3xl bg-slate-200 p-6 sm:min-h-100 sm:p-8 dark:bg-slate-800">
       <img
         src={post.coverImageUrl || FALLBACK_BLOG_IMAGE}
         alt={post.coverImageAlt || post.title}
@@ -26,16 +26,15 @@ export default function BlogDetailCover({
         fetchPriority="high"
         className="absolute inset-0 size-full object-cover"
       />
-      {/* Long Khmer titles run to three lines, so the shade climbs higher
-          than on the volunteer cover to keep every line readable. */}
+
       <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/30 via-45% to-transparent to-75%" />
 
-      <div className="absolute inset-x-6 bottom-6 flex min-w-0 flex-col gap-3 sm:inset-x-8 sm:bottom-8">
+      <div className="relative flex min-w-0 flex-col gap-3">
         {labels.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
             {labels.map((label) => (
               <span
-                key={label.name}
+                key={label.type}
                 className={cn(
                   "rounded-xl px-2 py-1 text-[10px] font-semibold tracking-[0.12px] uppercase",
                   label.type === "category"
