@@ -1,4 +1,5 @@
 import { Mail, Phone, Send } from "lucide-react";
+import { useState } from "react";
 import {
   InputGroup,
   InputGroupAddon,
@@ -57,7 +58,9 @@ export default function ContactDetailsForm({
   errors,
   onUpdateField,
 }: ContactDetailsFormProps) {
-  const hasErrors = errors?.phone || errors?.email || errors?.telegramUsername;
+  const [phoneFormatError, setPhoneFormatError] = useState("");
+  const phoneError = phoneFormatError || errors?.phone;
+  const hasErrors = phoneError || errors?.email || errors?.telegramUsername;
 
   return (
     <section className="rounded-2xl border border-[#E1E7EF] bg-white p-6">
@@ -80,7 +83,13 @@ export default function ContactDetailsForm({
             Phone number
             <span className="text-[#e12f3f]">*</span>
           </label>
-          <InputGroup className="h-11 rounded-lg has-[[data-slot=input-group-control]:focus-visible]:border-blue-500/45 has-[[data-slot=input-group-control]:focus-visible]:ring-blue-500/45">
+          <InputGroup
+            className={`h-11 rounded-lg has-[[data-slot=input-group-control]:focus-visible]:border-blue-500/45 has-[[data-slot=input-group-control]:focus-visible]:ring-blue-500/45 ${
+              phoneError
+                ? "border-red-500 ring-2 ring-red-200"
+                : "border-transparent"
+            }`}
+          >
             <InputGroupAddon className="border-r border-[#e1e7ef] bg-[#f8fafc] pr-3">
               <span className="text-[14px] font-medium text-[#434654]">
                 +855
@@ -88,18 +97,25 @@ export default function ContactDetailsForm({
             </InputGroupAddon>
             <InputGroupInput
               type="tel"
+              inputMode="numeric"
+              pattern="[0-9 ]*"
               placeholder="12 345 678"
               value={contact.phone ?? ""}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                onUpdateField("phone", e.target.value || null)
-              }
-              aria-invalid={Boolean(errors?.phone)}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                const inputValue = e.target.value;
+                const digitsAndSpacesOnly = inputValue.replace(/[^\d ]/g, "");
+                setPhoneFormatError(
+                  /[^0-9 ]/.test(inputValue)
+                    ? "Phone number must contain digits and spaces only."
+                    : "",
+                );
+                onUpdateField("phone", digitsAndSpacesOnly || null);
+              }}
+              aria-invalid={Boolean(phoneError)}
               className="text-[14px] font-medium text-[#364153] placeholder:text-[#c8d6e5]"
             />
           </InputGroup>
-          {errors?.phone && (
-            <p className="text-xs text-red-500">{errors.phone}</p>
-          )}
+          {phoneError && <p className="text-xs text-red-500">{phoneError}</p>}
         </div>
 
         <div className="space-y-2">

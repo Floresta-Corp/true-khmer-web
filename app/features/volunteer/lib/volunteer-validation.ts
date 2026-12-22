@@ -222,6 +222,8 @@ export const validateRoleStep = (
 
   if (!hasText(formData.contact.phone)) {
     contactErrors.phone = "Phone number is required.";
+  } else if (!/^[\d ]+$/.test(formData.contact.phone.trim())) {
+    contactErrors.phone = "Phone number must contain digits and spaces only.";
   }
   if (!hasText(formData.contact.email)) {
     contactErrors.email = "Email is required.";
