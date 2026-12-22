@@ -3,7 +3,12 @@ import FilterPanelHeader from "~/components/filter-panel-header";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { useFetcher, useLoaderData, useSearchParams } from "react-router";
+import {
+  useFetcher,
+  useLoaderData,
+  useNavigation,
+  useSearchParams,
+} from "react-router";
 import { Button } from "~/components/ui/button";
 import {
   Accordion,
@@ -16,11 +21,12 @@ import { VolunteerAvailableOpportunities } from "../components/pages/section/vol
 import { volunteerLoader } from "~/features/volunteer/services/volunteer-loader";
 import { volunteerAction } from "~/features/volunteer/services/volunteer-action";
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio";
-import { cn } from "~/lib/utils";
+import { cn, debounce } from "~/lib/utils";
 import BackToButton from "~/components/back-to-button";
 import { metaOrigin, pageMeta } from "~/lib/seo";
 import { breadcrumbJsonLd } from "~/lib/seo/structured-data";
 import { countText } from "~/lib/plural";
+import { isVolunteerOpportunityAvailable } from "~/features/volunteer/lib/volunteer-opportunity";
 
 export const loader = volunteerLoader;
 export const action = volunteerAction;
@@ -53,21 +59,22 @@ export default function VolunteerAllPage() {
     useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
   const fetcher = useFetcher();
+  const navigation = useNavigation();
   const prefersReducedMotion = useReducedMotion();
   const duration = prefersReducedMotion ? 0 : 0.24;
   const sectionDelay = prefersReducedMotion ? 0 : 0.03;
-  const [totalFound, setTotalFound] = useState(0);
+  const [totalFound, setTotalFound] = useState(opportunities?.length ?? 0);
   const activeCategoryId = searchParams.get("categoryId") || undefined;
   const activeLocationId = searchParams.get("locationId") || undefined;
   const activeCommitmentLabel =
     searchParams.get("commitmentLabel") || undefined;
   const activeSort = searchParams.get("sort") || "recent";
   const isLoading =
-    fetcher.state === "loading" || fetcher.state === "submitting";
-  const filteredPagination =
-    (fetcher.data?.pagination as typeof pagination) ?? pagination;
-  const filteredOpportunities =
-    (fetcher.data?.opportunities as typeof opportunities) ?? opportunities;
+    navigation.state === "loading" ||
+    fetcher.state === "loading" ||
+    fetcher.state === "submitting";
+  const filteredPagination = pagination;
+  const filteredOpportunities = opportunities;
 
   const [searchValue, setSearchValue] = useState(
     searchParams.get("search") || "",
@@ -94,14 +101,32 @@ export default function VolunteerAllPage() {
     setSearchValue(searchParams.get("search") || "");
   }, [searchParams]);
 
-  const visibleOpportunities = useMemo(() => {
-    const items = [...(filteredOpportunities ?? [])].filter((opportunity) => {
-      if (!activeCommitmentLabel) {
-        return true;
-      }
+  const debouncedSearch = useMemo(
+    () =>
+      debounce((value: string) => {
+        const params = new URLSearchParams(searchParams);
+        if (value.trim()) {
+          params.set("search", value.trim());
+        } else {
+          params.delete("search");
+        }
+        setSearchParams(params, { replace: true });
+      }, 300),
+    [searchParams, setSearchParams],
+  );
 
-      return opportunity.commitmentLabel === activeCommitmentLabel;
-    });
+  useEffect(() => () => debouncedSearch.cancel(), [debouncedSearch]);
+
+  const visibleOpportunities = useMemo(() => {
+    const items = [...(filteredOpportunities ?? [])]
+      .filter(isVolunteerOpportunityAvailable)
+      .filter((opportunity) => {
+        if (!activeCommitmentLabel) {
+          return true;
+        }
+
+        return opportunity.commitmentLabel === activeCommitmentLabel;
+      });
 
     if (activeSort === "soon") {
       return items.sort((left, right) => {
@@ -127,7 +152,7 @@ export default function VolunteerAllPage() {
     );
   }, [filteredOpportunities, activeCommitmentLabel, activeSort]);
 
-  const searchQuery = (searchParams.get("search") || searchValue).trim();
+  const searchQuery = searchValue.trim();
   const resultsLabel = searchQuery
     ? `Found ${countText(totalFound, "opportunity", "opportunities")} for "${searchQuery}"`
     : `Found ${countText(totalFound, "opportunity", "opportunities")}`;
@@ -138,11 +163,10 @@ export default function VolunteerAllPage() {
 
   const loadWithParams = (params: URLSearchParams) => {
     setSearchParams(params, { replace: true });
-    const query = params.toString();
-    fetcher.load(query ? `/volunteer/all?${query}` : "/volunteer/all");
   };
 
   const handleSearch = () => {
+    debouncedSearch.cancel();
     const params = new URLSearchParams(searchParams);
     const currentSearch = searchValue.trim();
     if (currentSearch) {
@@ -194,11 +218,16 @@ export default function VolunteerAllPage() {
   };
 
   const handleClearAll = () => {
+    debouncedSearch.cancel();
     setSearchValue("");
     setShowAllLocations(false);
     const params = new URLSearchParams();
     loadWithParams(params);
   };
+
+  const handleLengthChange = useCallback((length: number) => {
+    setTotalFound(length);
+  }, []);
 
   return (
     <main className="min-h-screen bg-[#F5F7FB] py-8">
@@ -260,6 +289,7 @@ export default function VolunteerAllPage() {
               value={searchValue}
               onChange={(event) => {
                 setSearchValue(event.target.value);
+                debouncedSearch(event.target.value);
               }}
               placeholder="Search opportunities..."
               className="h-11 border-0 bg-transparent px-0 text-sm font-medium text-[#334155] placeholder:font-normal placeholder:text-[#94a3b8] focus-visible:ring-0 focus-visible:ring-offset-0"
@@ -469,7 +499,8 @@ export default function VolunteerAllPage() {
             className="min-w-0 will-change-transform"
           >
             <VolunteerAvailableOpportunities
-              onLengthChange={(length) => setTotalFound(length)}
+              onLengthChange={handleLengthChange}
+              onClearSearch={handleClearAll}
               showHeader={false}
               columns={3}
               className="w-full bg-transparent px-0 py-0"

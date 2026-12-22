@@ -4,9 +4,10 @@ import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
 import { cn, resolveImageURL } from "~/lib/utils";
 import type { Opportunity } from "~/features/volunteer/types/volunteer-types";
-import { format } from "date-fns";
+import { format, isValid, parseISO } from "date-fns";
 import { motion } from "motion/react";
 import { useEffect, useRef } from "react";
+import { formatVolunteerDateRange } from "~/features/volunteer/lib/volunteer-opportunity";
 
 const volunteerPlaceholderImage = "/images/volunteer-placeholder.svg";
 
@@ -34,6 +35,13 @@ export function OpportunityCard({
     opportunity.capacity - opportunity.applicationCount,
     0,
   );
+  const dateRange = formatVolunteerDateRange(
+    opportunity.startDate,
+    opportunity.endDate,
+  );
+  const applicationDeadline = opportunity.applicationDeadline
+    ? parseISO(opportunity.applicationDeadline)
+    : null;
 
   const handleOnSaveClicked = () => {
     didNotifyRef.current = false;
@@ -125,14 +133,12 @@ export function OpportunityCard({
         </h3>
 
         <div className="flex flex-col gap-1.5 text-[13px] font-medium text-[#4a5565]">
-          <div className="flex items-center gap-1.5 whitespace-nowrap">
-            <Calendar size={14} className="shrink-0 text-[#2f6fe4]" />
-            <span>
-              {opportunity.startDate && opportunity.endDate
-                ? `${format(opportunity.startDate, "MMMM d")} - ${format(opportunity.endDate, "MMMM d, yyyy")}`
-                : "-"}
-            </span>
-          </div>
+          {dateRange && (
+            <div className="flex items-center gap-1.5 whitespace-nowrap">
+              <Calendar size={14} className="shrink-0 text-[#2f6fe4]" />
+              <span>{dateRange}</span>
+            </div>
+          )}
           <div className="flex items-center gap-1.5 whitespace-nowrap">
             <MapPin size={14} className="shrink-0 text-[#2f6fe4]" />
             <span>{opportunity.location.name}</span>
@@ -150,7 +156,9 @@ export function OpportunityCard({
               : "Unlimited spots"}
           </span>
           <span className="text-[12.5px] font-medium whitespace-nowrap text-[#9aa2af]">
-            {format(opportunity.applicationDeadline, "MMM d, yyyy")}
+            {applicationDeadline && isValid(applicationDeadline)
+              ? `Apply by ${format(applicationDeadline, "MMM d, yyyy")}`
+              : null}
           </span>
         </div>
       </div>

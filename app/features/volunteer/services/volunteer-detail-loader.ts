@@ -6,17 +6,44 @@ import {
 } from "~/api/volunteer/volunteer.opportunities.server";
 import type { GetReportingTypesResponse } from "~/types/api-client";
 import { getReportReasons } from "~/api/reporting";
+import { GetProfileById } from "~/api/profile/profile.server";
 
 export async function VolunteerDetailLoader({
   request,
   params,
 }: VolunteerRoute.LoaderArgs) {
   const userId = await getUserId(request);
-  const [volunteer, reportReasons] = await Promise.all([
+  const [volunteerResult, reportReasons] = await Promise.all([
     userId
       ? getOpportunityById(request, params.id)
       : getPublicOpportunityById(request, params.id),
     getReportReasons(request),
   ]);
-  return { volunteer: volunteer?.data.opportunity, userId, reportReasons };
+
+  const volunteer = volunteerResult?.data.opportunity;
+  let organizerVolunteerCount: number | undefined;
+
+  if (volunteer?.organizer?.id) {
+    try {
+      const profileResult = await GetProfileById(
+        request,
+        volunteer.organizer.id,
+      );
+      organizerVolunteerCount =
+        profileResult.data?.profile.postedCounts?.volunteer;
+    } catch (error) {
+      console.warn(
+        `[volunteer] organizer profile count unavailable for ${volunteer.organizer.id}`,
+        error,
+      );
+      organizerVolunteerCount = undefined;
+    }
+  }
+
+  return {
+    volunteer,
+    userId,
+    reportReasons,
+    organizerVolunteerCount,
+  };
 }

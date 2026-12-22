@@ -8,6 +8,7 @@ import { OpportunityCard } from "~/components/opportunity-card";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "~/lib/utils";
+import { isVolunteerOpportunityAvailable } from "~/features/volunteer/lib/volunteer-opportunity";
 
 const DEFAULT_LIMIT = 6;
 
@@ -17,6 +18,7 @@ interface VolunteerAvailableOpportunitiesProps {
   opportunities?: Opportunity[];
   pagination?: Pagination;
   showHeader?: boolean;
+  onClearSearch?: () => void;
   className?: string;
   /**
    * Width/gutters for the inner content. Pass `"site-container"` to line the
@@ -36,6 +38,7 @@ export function VolunteerAvailableOpportunities({
   opportunities: initialOpportunities = [],
   pagination: initialPagination,
   showHeader = true,
+  onClearSearch,
   className = "",
   containerClassName = "mx-auto w-full max-w-304",
   columns = 4,
@@ -49,9 +52,13 @@ export function VolunteerAvailableOpportunities({
   const sentinelRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
-  const [items, setItems] = useState<Opportunity[]>(initialOpportunities);
+  const [items, setItems] = useState<Opportunity[]>(
+    initialOpportunities.filter(isVolunteerOpportunityAvailable),
+  );
   const [hasMore, setHasMore] = useState(
-    initialPagination?.hasMore ?? initialOpportunities.length >= limit,
+    initialPagination?.hasMore ??
+      initialOpportunities.filter(isVolunteerOpportunityAvailable).length >=
+        limit,
   );
   const [cursor, setCursor] = useState<string | null>(
     initialPagination?.nextCursor ?? null,
@@ -107,7 +114,7 @@ export function VolunteerAvailableOpportunities({
   );
 
   useEffect(() => {
-    setItems(initialOpportunities);
+    setItems(initialOpportunities.filter(isVolunteerOpportunityAvailable));
     setCursor(initialPagination?.nextCursor ?? null);
     setHasMore(
       initialPagination?.hasMore ?? initialOpportunities.length >= limit,
@@ -147,7 +154,10 @@ export function VolunteerAvailableOpportunities({
     };
 
     if (data.opportunities && data.opportunities.length > 0) {
-      setItems((prev) => [...prev, ...data.opportunities!]);
+      setItems((prev) => [
+        ...prev,
+        ...data.opportunities!.filter(isVolunteerOpportunityAvailable),
+      ]);
     }
 
     if (data.pagination) {
@@ -158,10 +168,8 @@ export function VolunteerAvailableOpportunities({
     }
   }, [fetcher.state, fetcher.data]);
   useEffect(() => {
-    if (items.length > 0) {
-      onLengthChange?.(items.length);
-    }
-  }, [items]);
+    onLengthChange?.(items.length);
+  }, [items, onLengthChange]);
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel || !hasMore) return;
@@ -279,11 +287,12 @@ export function VolunteerAvailableOpportunities({
                 </p>
               </div>
               <Button
-                asChild
                 variant="outline"
+                type="button"
+                onClick={onClearSearch}
                 className="h-10 rounded-full border-[#dbe3ee] bg-white px-5 text-sm font-semibold text-[#364153] shadow-[0px_4px_14px_rgba(15,23,42,0.04)] hover:bg-[#f8fafc]"
               >
-                <Link to="/volunteer/all">Clear Search &amp; Browse All</Link>
+                Clear Search &amp; Browse All
               </Button>
             </div>
           </div>
