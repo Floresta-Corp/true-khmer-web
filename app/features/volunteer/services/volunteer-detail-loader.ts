@@ -13,6 +13,8 @@ export async function VolunteerDetailLoader({
   params,
 }: VolunteerRoute.LoaderArgs) {
   const userId = await getUserId(request);
+  // Taken before the read, so a slow response is not mistaken for a fresh one.
+  const rolesReadAt = Date.now();
   const [volunteerResult, reportReasons] = await Promise.all([
     userId
       ? getOpportunityById(request, params.id)
@@ -42,6 +44,7 @@ export async function VolunteerDetailLoader({
 
   return {
     volunteer,
+    rolesReadAt,
     userId,
     reportReasons,
     organizerVolunteerCount,

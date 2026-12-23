@@ -1,270 +1,157 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, PenLine } from "lucide-react";
 import { Link } from "react-router";
-import { motion, useReducedMotion } from "motion/react";
-import { AuthorAvatar } from "~/components/author-avatar";
-import HeaderSearch from "~/components/header-search";
-import { Skeleton } from "~/components/ui/skeleton";
-import { resolveBlogAuthor } from "~/lib/blog-author";
-import { formatDate } from "~/lib/time";
-import { cn } from "~/lib/utils";
-import type { PublicBlogPostListingItemResponse } from "~/types/api-client";
 
-const easings = {
-  enter: "easeInOut" as const,
-  smooth: "easeInOut" as const,
-};
-
-const FALLBACK_BLOG_IMAGE = "/images/hero-background-image.webp";
-const EMPTY_HERO_IMAGE = "/images/Inspiration.jpg";
+const HERO_IMAGE = "/images/khmer-voices/hero-friends.webp";
+const FLOWER = "/images/khmer-voices/flower.webp";
+const FLOWER_FILLED = "/images/khmer-voices/flower-filled.webp";
 
 // The editor's loader guards auth and bounces guests through login.
 const WRITE_ARTICLE_PATH = "/workspace/khmer-voices/new";
 
-type FeaturedProps = {
-  featuredPost: PublicBlogPostListingItemResponse | null;
-  featuredCategoryName: string | null;
-  isLoadingFeatured: boolean;
-};
-
-function BlogFeaturedOverlay({
-  post,
-  categoryName,
-}: {
-  post: PublicBlogPostListingItemResponse;
-  categoryName: string | null;
-}) {
-  const author = resolveBlogAuthor(post);
-
+/** "community" with a hand-drawn underline a pen traces on load. */
+function UnderlinedWord({ children }: { children: string }) {
   return (
-    <>
-      <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/25 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 px-6 pb-6 text-white sm:px-8 sm:pb-7 lg:px-9 lg:pb-8">
-        <div className="flex flex-wrap gap-2">
-          <span className="inline-flex items-center rounded-full bg-blue-500 px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-white uppercase">
-            Featured
-          </span>
-          {categoryName ? (
-            <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-white uppercase ring-1 ring-white/20 backdrop-blur-[6px]">
-              {categoryName}
-            </span>
-          ) : null}
-        </div>
-        <h2 className="mt-3 line-clamp-2 text-[22px] leading-[1.15] font-semibold tracking-tight text-white sm:text-[26px] lg:text-[28px]">
-          {post.title}
-        </h2>
-        <div className="mt-4 flex items-center gap-2.5">
-          {author.avatarKey ? (
-            <AuthorAvatar
-              name={author.name}
-              avatarKey={author.avatarKey}
-              className="h-8 w-8"
-            />
-          ) : null}
-          <div>
-            <p className="text-[13px] font-semibold text-white">
-              {author.name}
-            </p>
-            <p className="text-[12px] text-white/75">
-              {formatDate(post.publishedAt || post.createdAt)}
-            </p>
-          </div>
-        </div>
-      </div>
-    </>
-  );
-}
-
-/** Featured post card, shared by the desktop hero and the mobile list. */
-export function BlogFeaturedPanel({
-  featuredPost,
-  featuredCategoryName,
-  isLoadingFeatured,
-  className,
-}: FeaturedProps & { className?: string }) {
-  const frame = cn(
-    "relative z-0 block h-full w-full overflow-hidden bg-slate-100 dark:bg-slate-900",
-    className,
-  );
-
-  if (isLoadingFeatured) {
-    return (
-      <div aria-hidden className={frame}>
-        <Skeleton className="absolute inset-0 size-full rounded-none" />
-      </div>
-    );
-  }
-
-  if (!featuredPost) {
-    return (
-      <div className={frame}>
-        <img
-          src={EMPTY_HERO_IMAGE}
-          alt="Cambodians gathered with flags in front of the Royal Palace"
-          loading="eager"
-          className="h-full w-full object-cover object-center"
-        />
-      </div>
-    );
-  }
-
-  return (
-    <Link
-      to={`/khmer-voices/${featuredPost.slug}`}
-      className={cn("group", frame)}
-    >
-      <img
-        src={featuredPost.coverImageUrl || FALLBACK_BLOG_IMAGE}
-        alt={featuredPost.coverImageAlt || featuredPost.title}
-        loading="eager"
-        className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.015]"
-      />
-      <BlogFeaturedOverlay
-        post={featuredPost}
-        categoryName={featuredCategoryName}
-      />
-    </Link>
-  );
-}
-
-function BlogHeroImage({ dur, ...featured }: FeaturedProps & { dur: number }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: 40 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.7 * dur, ease: easings.enter }}
-      className="relative h-full w-full py-4"
-    >
-      <BlogFeaturedPanel
-        {...featured}
-        className="rounded-[28px] shadow-[0_18px_50px_rgba(15,23,42,0.12)]"
-      />
-    </motion.div>
-  );
-}
-
-function BlogWriteLink({ to, dur }: { to: string; dur: number }) {
-  return (
-    <motion.p
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{
-        opacity: 0,
-        y: -12,
-        transition: { duration: 0.2 * dur, ease: "easeInOut" as const },
-      }}
-      transition={{
-        duration: 0.5 * dur,
-        delay: 0.35 * dur,
-        ease: easings.enter,
-      }}
-      className="text-sm text-slate-500"
-    >
-      Have a story to share?{" "}
-      <Link
-        to={to}
-        className="group relative inline-flex items-center gap-1 font-semibold text-[#2463eb] transition-colors hover:text-[#1d56d2]"
+    <span className="relative inline-block font-bold">
+      {children}
+      <svg
+        viewBox="0 0 200 10"
+        preserveAspectRatio="none"
+        fill="none"
+        strokeWidth={3}
+        strokeLinecap="round"
+        aria-hidden
+        className="absolute -bottom-2 left-0 h-2.5 w-full overflow-visible stroke-[#174FB4] opacity-60"
       >
-        <span className="relative">
-          Write an article
-          <span className="absolute -bottom-0.5 left-0 h-0.5 w-full origin-center scale-x-0 bg-[#2463eb] transition-transform duration-300 ease-out group-hover:scale-x-100 group-hover:bg-[#1d56d2]" />
-        </span>
-
-        <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
-      </Link>
-    </motion.p>
+        <path className="kv-draw" pathLength={1} d="M3 6 C50 1 120 2 197 5" />
+      </svg>
+      <span className="kv-pen-wrap" aria-hidden>
+        <svg
+          viewBox="0 0 28 28"
+          width={30}
+          height={30}
+          fill="#fff"
+          strokeWidth={1.8}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          className="block -translate-x-0.5 -translate-y-6.5 overflow-visible stroke-[#174FB4]"
+        >
+          <path d="M2 26 L6 17 L19 4 L24 9 L11 22 Z" />
+          <path d="M6 17 L11 22 M2 26 L6 22" />
+        </svg>
+      </span>
+    </span>
   );
 }
 
 export function PublicBlogHero({
-  search,
-  category,
-  sort,
-  ...featured
-}: FeaturedProps & {
-  search: string;
-  category: string | null;
-  sort: "newest" | "oldest";
+  onReadStories,
+}: {
+  /** Clears the filters and scrolls to "All stories". */
+  onReadStories: () => void;
 }) {
-  const prefersReducedMotion = useReducedMotion();
-  const dur = prefersReducedMotion ? 0 : 1;
-
   return (
-    <motion.section
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{
-        opacity: 0,
-        transition: { duration: 0.2, ease: "easeInOut" as const },
-      }}
-      transition={{ duration: 0.4 * dur, ease: "easeInOut" as const }}
-      className="relative w-full overflow-hidden bg-white"
-    >
-      <div className="site-container grid grid-cols-1 items-stretch gap-8 pt-10 pb-2 sm:pt-12 sm:pb-3 lg:grid-cols-12 lg:gap-5 lg:py-5">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{
-            opacity: 0,
-            y: -20,
-            transition: { duration: 0.2, ease: "easeInOut" as const },
-          }}
-          transition={{ duration: 0.7 * dur, ease: easings.enter }}
-          className="flex flex-col items-start gap-4 py-2 text-left sm:gap-5 lg:col-span-5 lg:min-h-90 lg:justify-center"
-        >
-          <span className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] text-[#32A8FF] uppercase sm:text-xs">
-            <img
-              src="/home-explore-blog.png"
-              className="size-10 object-contain sm:size-12 lg:size-14"
-              alt=""
-            />
-            Khmer Voices
-          </span>
+    <section className="relative w-full overflow-hidden bg-white">
+      <div className="site-container flex flex-col items-center gap-4 pt-10 pb-6 lg:min-h-115 lg:flex-row lg:justify-between lg:gap-8 lg:pt-12 lg:pb-10">
+        <div className="relative z-10 w-full min-w-0 lg:flex-1">
+          <div className="max-w-130">
+            <p
+              className="kv-rise mb-3.5 text-[13px] font-bold tracking-[0.05em] text-[#174FB4] uppercase"
+              style={{ animationDelay: "0.1s" }}
+            >
+              Khmer Voices
+            </p>
 
-          <h1 className="text-[28px] leading-[1.12] font-bold tracking-[-0.03em] text-slate-900 sm:text-[34px] sm:leading-[1.08] lg:text-[38px]">
-            <span className="text-[#32A8FF]">Discover the story</span> of the
-            Khmer community.
-          </h1>
+            <h1
+              className="kv-rise mb-4 text-[32px] leading-[1.15] font-normal text-[#1A1A2E] sm:text-[40px] lg:text-[44px]"
+              style={{ animationDelay: "0.25s" }}
+            >
+              Discover the voices
+              <br />
+              of our <UnderlinedWord>community</UnderlinedWord>
+            </h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{
-              opacity: 0,
-              y: -16,
-              transition: { duration: 0.2, ease: "easeInOut" as const },
-            }}
-            transition={{
-              duration: 0.6 * dur,
-              delay: 0.15 * dur,
-              ease: easings.enter,
-            }}
-            className="max-w-lg text-[14px] leading-6 text-slate-500 sm:text-base sm:leading-7"
-          >
-            Stories, interviews and ideas on business, careers, culture and
-            building in Cambodia.
-          </motion.p>
+            <p
+              className="kv-rise mb-6.5 max-w-110 text-sm leading-[1.6] text-[#9A9AB0]"
+              style={{ animationDelay: "0.4s" }}
+            >
+              Read real stories, ideas and experiences from people across
+              Cambodia.
+            </p>
 
-          {/* Keyed so the input resets when the URL's search changes. */}
-          <HeaderSearch
-            key={search}
-            inputPlaceholder="Search voices..."
-            searchBaseUrl="/khmer-voices"
-            defaultSearch={search}
-            // Keep the active filters; "newest" is the default, so omit it.
-            extraParams={{
-              category,
-              sort: sort === "newest" ? null : sort,
-            }}
-            dur={dur}
+            <div
+              className="kv-rise flex flex-wrap gap-3.5"
+              style={{ animationDelay: "0.55s" }}
+            >
+              <Link
+                to={WRITE_ARTICLE_PATH}
+                className="inline-flex items-center gap-2.5 rounded-full border-[1.5px] border-[#174FB4] px-6.5 py-2.75 text-sm font-semibold text-[#174FB4] transition duration-200 hover:-translate-y-0.5 hover:bg-[#F4F8FF] motion-reduce:transform-none"
+              >
+                <PenLine className="size-4.5" aria-hidden />
+                Share your story
+              </Link>
+              <button
+                type="button"
+                onClick={onReadStories}
+                className="inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-[#174FB4] bg-[#174FB4] px-6.5 py-3 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_22px_rgba(28,93,212,0.25)] hover:brightness-[0.92] motion-reduce:transform-none"
+              >
+                Read our stories
+                <ArrowRight className="size-4" aria-hidden />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="relative w-full max-w-105 shrink-0 lg:w-[min(780px,57%)] lg:max-w-none">
+          <img
+            src={FLOWER_FILLED}
+            alt=""
+            aria-hidden
+            className="kv-pop pointer-events-none absolute -bottom-[6%] -left-[6%] w-[20%] -rotate-12"
+            style={
+              { "--o": 0.13, animationDelay: "0.2s" } as React.CSSProperties
+            }
           />
-
-          <BlogWriteLink to={WRITE_ARTICLE_PATH} dur={dur} />
-        </motion.div>
-
-        <div className="hidden w-full items-stretch lg:col-span-7 lg:flex">
-          <BlogHeroImage dur={dur} {...featured} />
+          <img
+            src={FLOWER_FILLED}
+            alt=""
+            aria-hidden
+            className="kv-pop pointer-events-none absolute top-[2%] -right-[2%] w-[13%] rotate-16"
+            style={
+              { "--o": 0.12, animationDelay: "0.3s" } as React.CSSProperties
+            }
+          />
+          <img
+            src={HERO_IMAGE}
+            alt="Friends chatting by the water with Angkor Wat in the background"
+            width={1560}
+            height={780}
+            fetchPriority="high"
+            className="kv-pop kv-float relative block h-auto w-full"
+            style={{ animationDelay: "0.15s, 1s" }}
+          />
+          <img
+            src={FLOWER}
+            alt=""
+            aria-hidden
+            className="kv-pop kv-float pointer-events-none absolute top-[12%] left-[23.5%] w-[9%] -rotate-12"
+            style={
+              {
+                "--o": 0.9,
+                animationDelay: "0.9s, 1.6s",
+              } as React.CSSProperties
+            }
+          />
+          <img
+            src={FLOWER}
+            alt=""
+            aria-hidden
+            className="kv-pop kv-float pointer-events-none absolute top-[70%] left-[59%] w-[9%] rotate-10"
+            style={
+              { "--o": 0.9, animationDelay: "1.1s, 2s" } as React.CSSProperties
+            }
+          />
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

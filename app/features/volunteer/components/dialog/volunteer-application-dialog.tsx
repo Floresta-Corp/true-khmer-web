@@ -27,6 +27,8 @@ interface VolunteerApplicationDialogProps {
   topPickRoleId: string | null;
   opportunityTitle: string;
   trigger?: React.ReactNode;
+  /** Called when the API rejects the application because a role filled up. */
+  onRoleFull?: () => void;
 }
 
 interface ApiError {
@@ -44,6 +46,7 @@ export default function VolunteerApplicationDialog({
   topPickRoleId,
   opportunityTitle,
   trigger,
+  onRoleFull,
 }: VolunteerApplicationDialogProps & { disableApplyButton?: boolean }) {
   const { id: opportunityId } = useParams();
   const fetcher = useFetcher();
@@ -56,6 +59,11 @@ export default function VolunteerApplicationDialog({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // Read through a ref so a new callback does not replay the last result's toast.
+  const onRoleFullRef = useRef(onRoleFull);
+  useEffect(() => {
+    onRoleFullRef.current = onRoleFull;
+  }, [onRoleFull]);
 
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data) {
@@ -63,6 +71,7 @@ export default function VolunteerApplicationDialog({
         ok: boolean;
         data?: unknown;
         error?: string;
+        code?: string;
       };
       if (data.ok) {
         toast.success("Application submitted successfully");
@@ -74,6 +83,11 @@ export default function VolunteerApplicationDialog({
         setErrors({});
         setOpen(false);
         setSuccessDialogOpen(true);
+      } else if (data.code === "ROLE_FULL") {
+        toast.error(
+          "One or more selected roles are now full. Your selection has been kept.",
+        );
+        onRoleFullRef.current?.();
       } else if (data.error) {
         toast.error(data.error);
       }
@@ -141,14 +155,24 @@ export default function VolunteerApplicationDialog({
   };
 
   const handleSubmit = () => {
-    if (selectedRoleIds.length === 0) {
-      toast.error("Please select at least one role");
+    const availableRoleIds = selectedRoleIds.filter((id) =>
+      roles.some((role) => role.id === id && role.remaining > 0),
+    );
+    if (availableRoleIds.length === 0) {
+      toast.error(
+        selectedRoleIds.length > 0
+          ? "All of your selected roles are now full. Please choose another role."
+          : "Please select at least one role",
+      );
       return;
     }
 
     const validationResult = BatchApplyApplicationInputSchema.safeParse({
-      roleIds: selectedRoleIds,
-      topPickRoleId: topPickRoleId,
+      roleIds: availableRoleIds,
+      topPickRoleId:
+        topPickRoleId && availableRoleIds.includes(topPickRoleId)
+          ? topPickRoleId
+          : null,
       availability: formData.availability,
       relevantExperience: formData.relevantExperience,
     });
@@ -168,8 +192,8 @@ export default function VolunteerApplicationDialog({
 
     const submitPayload = {
       opportunityId,
-      roleIds: selectedRoleIds,
-      topPickRoleId: topPickRoleId,
+      roleIds: validationResult.data.roleIds,
+      topPickRoleId: validationResult.data.topPickRoleId,
       availability: formData.availability,
       relevantExperience: formData.relevantExperience,
     };
@@ -188,7 +212,9 @@ export default function VolunteerApplicationDialog({
     });
   };
 
-  const selectedRoles = roles.filter((r) => selectedRoleIds.includes(r.id));
+  const selectedRoles = roles.filter(
+    (r) => selectedRoleIds.includes(r.id) && r.remaining > 0,
+  );
   const navigate = useNavigate();
 
   return (

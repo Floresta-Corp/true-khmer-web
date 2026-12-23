@@ -22,6 +22,7 @@ export default [
       route("dashboard", "routes/dashboard.tsx"),
       route("profile", "routes/onboarding-profile.tsx"),
       route("messages", "routes/messages.tsx"),
+      route("search", "features/search/route/search.tsx"),
       route("forum", "features/forum/route/forum.new.tsx"),
       route("forum/search", "features/forum/route/forum.search.tsx"),
       route("forum/detail/:questionId", "features/forum/route/forum.$id.tsx"),
@@ -381,6 +382,10 @@ export default [
   route(
     "api/launchpad/batch-apply",
     "features/launchpad/route/launchpad.batch-apply.ts",
+  ),
+  route(
+    "api/volunteer/:id/availability",
+    "features/volunteer/route/volunteer.$id.availability.ts",
   ),
   route("api/launchpad/save", "features/launchpad/route/launchpad.save.ts"),
   route(

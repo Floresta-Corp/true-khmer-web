@@ -1,33 +1,29 @@
 import { Skeleton } from "~/components/ui/skeleton";
 
-export function PublicBlogCardSkeleton() {
+export const STORY_GRID =
+  "grid grid-cols-1 gap-6 sm:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] sm:gap-8";
+
+export function BlogStoryCardSkeleton() {
   return (
     <div
       aria-hidden
-      className="flex h-full flex-col overflow-hidden rounded-xl border border-[#e2e8f0]/80 bg-white shadow-[0_4px_16px_rgba(15,23,42,0.04)] dark:border-white/10 dark:bg-slate-950"
+      className="flex h-full flex-col overflow-hidden rounded-[20px] border border-[#E5E7EB] bg-white"
     >
-      <div className="relative shrink-0 overflow-hidden rounded-t-xl">
-        <Skeleton className="h-64 w-full rounded-none" />
-        <Skeleton className="absolute top-4 left-4 h-6 w-24 rounded-full" />
-      </div>
-
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-6 w-6 rounded-full" />
-          <Skeleton className="h-3.5 w-24 rounded" />
-          <Skeleton className="h-1 w-1 rounded-full" />
-          <Skeleton className="h-3.5 w-20 rounded" />
+      <Skeleton className="h-47.5 w-full rounded-none" />
+      <div className="flex flex-1 flex-col px-5.5 pt-5.5 pb-5">
+        <Skeleton className="mb-3 h-3 w-28 rounded" />
+        <div className="mb-3 space-y-2">
+          <Skeleton className="h-4.5 w-full rounded" />
+          <Skeleton className="h-4.5 w-3/4 rounded" />
         </div>
-
-        <div className="mt-2 space-y-2">
-          <Skeleton className="h-5 w-full rounded" />
-          <Skeleton className="h-5 w-4/5 rounded" />
-        </div>
-
-        <div className="mt-3 space-y-2">
-          <Skeleton className="h-3.5 w-full rounded" />
+        <div className="mb-4 space-y-2">
           <Skeleton className="h-3.5 w-full rounded" />
           <Skeleton className="h-3.5 w-2/3 rounded" />
+        </div>
+        <div className="mt-auto flex items-center gap-3">
+          <Skeleton className="h-3 w-24 rounded" />
+          <Skeleton className="size-5.5 rounded-full" />
+          <Skeleton className="h-3 w-20 rounded" />
         </div>
       </div>
     </div>
@@ -36,13 +32,9 @@ export function PublicBlogCardSkeleton() {
 
 export function PublicBlogGridSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div
-      aria-busy="true"
-      aria-label="Loading blog posts"
-      className="mt-8 grid grid-cols-1 gap-x-5 gap-y-12 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-    >
+    <div aria-busy="true" aria-label="Loading stories" className={STORY_GRID}>
       {Array.from({ length: count }).map((_, index) => (
-        <PublicBlogCardSkeleton key={`blog-card-skeleton-${index}`} />
+        <BlogStoryCardSkeleton key={`blog-card-skeleton-${index}`} />
       ))}
     </div>
   );

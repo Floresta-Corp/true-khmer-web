@@ -282,7 +282,7 @@ const VolunteerOpportunityContactResponse = z.object({ email: z.string(), telegr
 
 const VolunteerOpportunityOrganizerResponse = z.object({ id: z.string(), name: z.string(), avatarKey: z.string().nullable(), opportunityCount: z.number(), organizerLocation: VolunteerOpportunityReference.nullable(), contact: VolunteerOpportunityContactResponse });
 
-const VolunteerOpportunityRoleResponse = z.object({ id: z.string(), title: z.string(), capacity: z.number(), responsibilities: z.array(z.string()), requirements: z.array(z.string()), displayOrder: z.number(), viewerApplied: z.boolean() });
+const VolunteerOpportunityRoleResponse = z.object({ id: z.string(), title: z.string(), capacity: z.number(), responsibilities: z.array(z.string()), requirements: z.array(z.string()), displayOrder: z.number(), remaining: z.number().int().gte(0), viewerApplied: z.boolean() });
 
 const AdminVolunteerPostDetailResponse = z.object({ id: z.string(), category: VolunteerOpportunityReference, location: VolunteerOpportunityReference, title: z.string(), overview: z.string(), communityImpact: z.string().nullable(), startDate: z.string().nullable(), endDate: z.string().nullable(), commitmentLabel: z.string().nullable(), commitmentDescription: z.string().nullable(), applicationDeadline: z.string(), applicationCount: z.number(), capacity: z.number(), filled: z.boolean(), totalView: z.number(), coverImageKey: z.string(), benefits: z.array(z.string()), status: z.enum(["DRAFT", "LIVE", "IN_PROGRESS", "COMPLETED", "CANCELED", "SUSPENDED", "DELETED"]), suspendedAt: z.string().nullable(), suspensionReason: z.string().nullable(), publishedAt: z.string().nullable(), organizer: VolunteerOpportunityOrganizerResponse, createdBy: z.string(), createdAt: z.string(), updatedAt: z.string(), viewerSave: z.boolean().nullable(), viewerTopPicked: z.string().nullable(), viewerBlocked: z.boolean(), roles: z.array(VolunteerOpportunityRoleResponse) });
 
@@ -553,7 +553,9 @@ const MyApplicationItem = z.object({ opportunityId: z.string(), opportunityTitle
 
 const MyApplicationsSummary = z.object({ PENDING: z.number().int().gte(0), APPROVED: z.number().int().gte(0), DECLINED: z.number().int().gte(0), ACTIVE: z.number().int().gte(0), COMPLETED: z.number().int().gte(0), WITHDRAWN: z.number().int().gte(0), ARCHIVED: z.number().int().gte(0) });
 
-const MyApplicationsResponse = z.object({ ok: z.literal(true), applications: z.array(MyApplicationItem).nullable(), summary: MyApplicationsSummary });
+const MyApplicationsPagination = z.object({ limit: z.number().int().gt(0), hasMore: z.boolean(), nextCursor: z.string().nullable(), total: z.number().int().gte(0) });
+
+const MyApplicationsResponse = z.object({ ok: z.literal(true), applications: z.array(MyApplicationItem).nullable(), summary: MyApplicationsSummary, pagination: MyApplicationsPagination.nullable() });
 
 const MyApplicationsErrorResponse = z.object({ ok: z.literal(false), error: z.string() });
 
@@ -1215,6 +1217,7 @@ export const schemas = {
 	MyApplicationRole,
 	MyApplicationItem,
 	MyApplicationsSummary,
+	MyApplicationsPagination,
 	MyApplicationsResponse,
 	MyApplicationsErrorResponse,
 	MyApplicationRoleDetail,
@@ -8919,9 +8922,24 @@ const endpoints = makeApi([
 				type: "Query",
 				schema: z.enum(["all", "pending", "approved", "active", "completed", "archived"]).optional().default("all")
 			},
+			{
+				name: "limit",
+				type: "Query",
+				schema: z.number().int().gte(1).lte(50).optional()
+			},
+			{
+				name: "cursor",
+				type: "Query",
+				schema: z.string().min(1).optional()
+			},
 		],
 		response: MyApplicationsResponse,
 		errors: [
+			{
+				status: 400,
+				description: `Invalid pagination cursor`,
+				schema: MyApplicationsErrorResponse
+			},
 			{
 				status: 401,
 				description: `Unauthorized`,
@@ -12914,6 +12932,7 @@ export type MyApplicationTimeline = z.infer<typeof schemas.MyApplicationTimeline
 export type MyApplicationRole = z.infer<typeof schemas.MyApplicationRole>;
 export type MyApplicationItem = z.infer<typeof schemas.MyApplicationItem>;
 export type MyApplicationsSummary = z.infer<typeof schemas.MyApplicationsSummary>;
+export type MyApplicationsPagination = z.infer<typeof schemas.MyApplicationsPagination>;
 export type MyApplicationsResponse = z.infer<typeof schemas.MyApplicationsResponse>;
 export type MyApplicationsErrorResponse = z.infer<typeof schemas.MyApplicationsErrorResponse>;
 export type MyApplicationRoleDetail = z.infer<typeof schemas.MyApplicationRoleDetail>;

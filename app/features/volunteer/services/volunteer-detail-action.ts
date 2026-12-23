@@ -14,7 +14,10 @@ import {
   type SubmitVolunteerReportInput,
 } from "~/features/volunteer/types";
 import type { Route as VolunteerDetailRoute } from "project-types/volunteer/route/+types/volunteer.$id";
-import { AuthSessionExpiredError } from "~/lib/server/api-client.server";
+import {
+  AuthSessionExpiredError,
+  ProtectedApiError,
+} from "~/lib/server/api-client.server";
 import {
   transformActionResponse,
   errorActionResponse,
@@ -164,6 +167,12 @@ export async function VolunteerDetailAction({
         }
         return transformActionResponse(result);
       } catch (applyError) {
+        if (applyError instanceof ProtectedApiError) {
+          return {
+            ...transformActionResponse(applyError),
+            code: applyError.code,
+          };
+        }
         return transformActionResponse(applyError);
       }
     } catch (error) {
@@ -249,6 +258,12 @@ export async function VolunteerDetailAction({
         }
         return transformActionResponse(result);
       } catch (applyError) {
+        if (applyError instanceof ProtectedApiError) {
+          return {
+            ...transformActionResponse(applyError),
+            code: applyError.code,
+          };
+        }
         return transformActionResponse(applyError);
       }
     } catch (error) {

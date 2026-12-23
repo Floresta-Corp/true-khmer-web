@@ -1,5 +1,6 @@
 import { saveItem, unsaveItem } from "~/api/saved-items/saved-items.server";
 import {
+  apiRequestPublic,
   apiRequestWithOptionalSession,
   apiRequestWithSession,
   isResourceUnavailable,
@@ -121,6 +122,18 @@ export async function getOpportunityById(
     }
     throw error;
   }
+}
+
+/** Spots left per role id. Does not count as a view of the opportunity. */
+export async function getOpportunityAvailability(request: Request, id: string) {
+  const result = await apiRequestPublic<GetVolunteerOpportunityByIdResponse>(
+    request,
+    `/volunteer/public/opportunities/${encodeURIComponent(id)}?countView=false`,
+    { method: "GET", cache: "no-store" },
+  );
+  return Object.fromEntries(
+    result.data.opportunity.roles.map((role) => [role.id, role.remaining]),
+  );
 }
 
 export async function updateVolunteerOpportunity(
