@@ -1,5 +1,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { Search } from "lucide-react";
+import { Form } from "react-router";
+import { useSiteSearchSubmit } from "~/features/search/hooks/use-site-search-submit";
 
 const HERO_BACKGROUND = "/images/home-hero.png";
 
@@ -11,6 +13,7 @@ export function HomeWelcomeHeroSection({ name }: HomeWelcomeHeroSectionProps) {
   const firstName = name?.trim().split(/\s+/)[0];
   const prefersReducedMotion = useReducedMotion();
   const dur = prefersReducedMotion ? 0 : 1;
+  const handleSearchSubmit = useSiteSearchSubmit();
 
   return (
     <div className="site-container mt-6 sm:mt-10">
@@ -55,11 +58,24 @@ export function HomeWelcomeHeroSection({ name }: HomeWelcomeHeroSectionProps) {
           </p>
 
           <div className="pt-2">
-            <div className="relative flex max-w-md items-center rounded-full bg-white p-1.5 shadow-lg ring-1 shadow-slate-200/70 ring-slate-200/80 focus-within:ring-2 focus-within:ring-blue-500">
-              <Search className="ml-3.5 h-5 w-5 shrink-0 text-slate-400" />
+            {/* Searches Forum, Volunteer and Khmer Voices together. */}
+            <Form
+              method="get"
+              action="/search"
+              role="search"
+              onSubmit={handleSearchSubmit}
+              className="relative flex max-w-md items-center rounded-full bg-white p-1.5 shadow-lg ring-1 shadow-slate-200/70 ring-slate-200/80 focus-within:ring-2 focus-within:ring-blue-500"
+            >
+              <Search
+                className="ml-3.5 h-5 w-5 shrink-0 text-slate-400"
+                aria-hidden
+              />
               <input
-                type="text"
-                placeholder="opportunity"
+                type="search"
+                name="q"
+                aria-label="Search"
+                maxLength={300}
+                placeholder="Search forum, volunteering and stories"
                 className="w-full bg-transparent px-3 py-1.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
               />
               <button
@@ -67,9 +83,9 @@ export function HomeWelcomeHeroSection({ name }: HomeWelcomeHeroSectionProps) {
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-white transition-all hover:bg-blue-700 active:scale-95"
                 aria-label="Search"
               >
-                <Search className="h-4 w-4" />
+                <Search className="h-4 w-4" aria-hidden />
               </button>
-            </div>
+            </Form>
           </div>
         </div>
       </section>
