@@ -4,27 +4,37 @@ import type { Role } from "~/features/volunteer/types/opportunities";
 const REFRESH_INTERVAL_MS = 45_000;
 
 type Availability = {
-  /** The loader roles this refresh was based on. */
-  source: Role[];
+  opportunityId: string;
+  /** Server time at which this read started. */
+  readAt: number;
   remaining: Record<string, number>;
 };
 
-/**
- * Keeps each role's `remaining` count fresh while the page is visible.
- *
- * Uses a plain fetch because a failed `useFetcher` load or revalidation renders
- * the route's error boundary, which would discard an application in progress.
- * A failed refresh keeps the last known counts instead.
- */
+/** Applies refreshed counts unless the loader's own read is the newer one. */
+export function applyAvailability(
+  roles: Role[],
+  rolesReadAt: number,
+  opportunityId: string | undefined,
+  latest: Availability | null,
+) {
+  if (latest?.opportunityId !== opportunityId) return roles;
+  if (!latest || latest.readAt < rolesReadAt) return roles;
+  return roles.map((role) => ({
+    ...role,
+    remaining: latest.remaining[role.id] ?? role.remaining,
+  }));
+}
+
 export function useRoleAvailability(
   opportunityId: string | undefined,
   loaderRoles: Role[] | undefined,
+  rolesReadAt: number,
 ) {
   const [latest, setLatest] = useState<Availability | null>(null);
   const requestRef = useRef<AbortController | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!opportunityId || !loaderRoles) return;
+    if (!opportunityId) return;
     requestRef.current?.abort();
     const controller = new AbortController();
     requestRef.current = controller;
@@ -35,15 +45,16 @@ export function useRoleAvailability(
         { signal: controller.signal },
       );
       if (!response.ok) return;
-      const { remaining } = (await response.json()) as {
-        remaining: Record<string, number>;
-      };
+      const { remaining, readAt } = (await response.json()) as Omit<
+        Availability,
+        "opportunityId"
+      >;
       if (controller.signal.aborted) return;
-      setLatest({ source: loaderRoles, remaining });
+      setLatest({ opportunityId, readAt, remaining });
     } catch {
       // Offline, aborted or an unreadable response: keep the last known counts.
     }
-  }, [opportunityId, loaderRoles]);
+  }, [opportunityId]);
 
   useEffect(() => {
     const refreshIfVisible = () => {
@@ -60,15 +71,11 @@ export function useRoleAvailability(
     };
   }, [refresh]);
 
-  const roles = useMemo(() => {
-    if (!loaderRoles) return [];
-    // Newer loader data supersedes counts fetched for the previous load.
-    if (latest?.source !== loaderRoles) return loaderRoles;
-    return loaderRoles.map((role) => ({
-      ...role,
-      remaining: latest.remaining[role.id] ?? role.remaining,
-    }));
-  }, [loaderRoles, latest]);
+  const roles = useMemo(
+    () =>
+      applyAvailability(loaderRoles ?? [], rolesReadAt, opportunityId, latest),
+    [loaderRoles, rolesReadAt, opportunityId, latest],
+  );
 
   return { roles, refresh };
 }

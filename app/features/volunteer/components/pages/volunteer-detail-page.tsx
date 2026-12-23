@@ -40,12 +40,14 @@ import VolunteerReportDialog from "../dialog/volunteer-report-dialog";
 interface VolunteerDetailPageProps {}
 
 export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
-  const { userId, volunteer, reportReasons } = useLoaderData<typeof loader>();
+  const { userId, volunteer, rolesReadAt, reportReasons } =
+    useLoaderData<typeof loader>();
   const prefersReducedMotion = useReducedMotion();
   const fetcher = useFetcher();
   const { roles, refresh: refreshAvailability } = useRoleAvailability(
     volunteer?.id,
     volunteer?.roles,
+    rolesReadAt,
   );
   const isClosed = useMemo(
     () =>

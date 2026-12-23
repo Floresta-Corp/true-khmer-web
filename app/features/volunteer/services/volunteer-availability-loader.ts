@@ -6,10 +6,11 @@ export async function VolunteerAvailabilityLoader({
   request,
   params,
 }: LoaderFunctionArgs) {
+  const readAt = Date.now();
   try {
     const remaining = await getOpportunityAvailability(request, params.id!);
     return Response.json(
-      { ok: true, remaining },
+      { ok: true, remaining, readAt },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
