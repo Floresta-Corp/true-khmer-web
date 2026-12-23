@@ -25,7 +25,11 @@ export function useSiteSearchSubmit() {
       return;
     }
 
-    const to = `/search?${new URLSearchParams({ q })}`;
-    navigate(to, { replace: location.pathname + location.search === to });
+    // Compare the parsed query, not the raw URL: `%20` and `+` are the same
+    // space, and the loader trims what it shows.
+    const shownQuery = new URLSearchParams(location.search).get("q")?.trim();
+    navigate(`/search?${new URLSearchParams({ q })}`, {
+      replace: location.pathname === "/search" && shownQuery === q,
+    });
   };
 }

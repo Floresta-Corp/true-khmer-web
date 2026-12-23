@@ -2,7 +2,6 @@ import { Calendar, Clock, MapPin, MessageSquare } from "lucide-react";
 import { Link } from "react-router";
 import { AuthorAvatar } from "~/components/author-avatar";
 import { resolveBlogAuthor } from "~/lib/blog-author";
-import { stripHtml } from "~/lib/seo/text";
 import { formatDate } from "~/lib/time";
 import { cn, resolveImageURL } from "~/lib/utils";
 import type {
@@ -27,7 +26,7 @@ const VOLUNTEER_FALLBACK_IMAGE = "/images/volunteer-placeholder.svg";
 const STORY_FALLBACK_IMAGE = "/images/hero-background-image.webp";
 
 export function ForumResultCard({ question }: { question: QuestionResponse }) {
-  const excerpt = stripHtml(question.body);
+  const excerpt = question.body.trim();
   const answers = question.answerCount;
 
   return (
@@ -85,7 +84,7 @@ export function VolunteerResultCard({
         <p className={LABEL}>{opportunity.category.name}</p>
         <h3 className={TITLE}>{opportunity.title}</h3>
         {opportunity.overview ? (
-          <p className={EXCERPT}>{stripHtml(opportunity.overview)}</p>
+          <p className={EXCERPT}>{opportunity.overview}</p>
         ) : null}
         <div className={META}>
           <span className="inline-flex min-w-0 items-center gap-1.5">
