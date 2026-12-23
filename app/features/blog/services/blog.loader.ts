@@ -7,6 +7,8 @@ import {
 } from "~/api/blog/blog-public.server";
 
 const BLOGS_PAGE_SIZE = 6;
+// "Latest Stories" is a fixed four-card layout of the newest posts.
+const LATEST_STORIES_COUNT = 4;
 
 const querySchema = z.object({
   sort: z.enum(["newest", "oldest"]).optional().default("newest"),
@@ -30,8 +32,14 @@ export async function blogLoader({ request }: Route.LoaderArgs) {
     Object.fromEntries(url.searchParams.entries()),
   );
 
-  const [categoriesResult, listingResult] = await Promise.all([
+  const [categoriesResult, latestResult, listingResult] = await Promise.all([
     getPublicBlogCategories(request),
+    // Unfiltered: the newest stories stay put while "All stories" is filtered.
+    getPublicBlogPosts(request, {
+      page: 1,
+      pageSize: LATEST_STORIES_COUNT,
+      sort: "newest",
+    }),
     getPublicBlogPosts(request, {
       page: 1,
       pageSize: query.page * BLOGS_PAGE_SIZE,
@@ -49,7 +57,7 @@ export async function blogLoader({ request }: Route.LoaderArgs) {
   return data({
     categories,
     activeCategory,
-    featuredPost: listingResult.data.featuredPost,
+    latestPosts: latestResult.data.data,
     posts: listingResult.data.data,
     search: query.search ?? "",
     sort: query.sort,

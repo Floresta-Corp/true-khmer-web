@@ -1,27 +1,34 @@
-import { useLoaderData, useNavigate, useNavigation } from "react-router";
+import {
+  useLoaderData,
+  useLocation,
+  useNavigate,
+  useNavigation,
+} from "react-router";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useMemo } from "react";
 import { InfiniteScrollTrigger } from "~/components/infinite-scroll-trigger";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
 import type { blogLoader } from "../services/blog.loader";
 import { BlogCategoryNav } from "./blog-category-nav";
-import { BlogFeaturedPanel, PublicBlogHero } from "./public-blog-hero";
-import { PublicBlogCard } from "./public-blog-card";
-import { PublicBlogGridSkeleton } from "./public-blog-list-skeleton";
+import { BlogLatestStories } from "./blog-latest-stories";
+import { BlogSearchInput } from "./blog-search-input";
+import { BlogSectionHeading } from "./blog-section-heading";
+import { BlogSortMenu, type BlogSort } from "./blog-sort-menu";
+import { BlogStoryCard } from "./blog-story-card";
+import { PublicBlogHero } from "./public-blog-hero";
+import {
+  PublicBlogGridSkeleton,
+  STORY_GRID,
+} from "./public-blog-list-skeleton";
 
 const BLOGS_PAGE_SIZE = 6;
+const LIST_PATH = "/khmer-voices";
+const ALL_STORIES_ID = "all-articles";
 
 function buildBlogUrl(input: {
   page?: number;
   category?: string;
   search?: string;
-  sort?: "newest" | "oldest";
+  sort?: BlogSort;
 }) {
   const params = new URLSearchParams();
   if (input.page && input.page > 1) params.set("page", String(input.page));
@@ -29,14 +36,25 @@ function buildBlogUrl(input: {
   if (input.search) params.set("search", input.search);
   if (input.sort && input.sort !== "newest") params.set("sort", input.sort);
   const query = params.toString();
-  return query ? `/khmer-voices?${query}` : "/khmer-voices";
+  return query ? `${LIST_PATH}?${query}` : LIST_PATH;
+}
+
+function scrollToAllStories() {
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  // `scroll-mt-*` on the heading keeps it clear of the sticky navbar.
+  document.getElementById(ALL_STORIES_ID)?.scrollIntoView({
+    behavior: reduceMotion ? "auto" : "smooth",
+    block: "start",
+  });
 }
 
 export function PublicBlogListPage() {
   const {
     categories,
     activeCategory,
-    featuredPost,
+    latestPosts,
     posts,
     search,
     sort,
@@ -44,41 +62,25 @@ export function PublicBlogListPage() {
     hasMore,
   } = useLoaderData<typeof blogLoader>();
   const navigate = useNavigate();
+  const location = useLocation();
   const navigation = useNavigation();
   const prefersReducedMotion = useReducedMotion();
-  const featuredCategoryName =
-    activeCategory?.name ||
-    (featuredPost?.categoryId
-      ? categories.find((category) => category.id === featuredPost.categoryId)
-          ?.name
-      : null);
+
   const pendingParams = navigation.location
     ? new URLSearchParams(navigation.location.search)
     : null;
   const isNavigatingToList =
-    navigation.state !== "idle" &&
-    navigation.location?.pathname === "/khmer-voices";
-
+    navigation.state !== "idle" && navigation.location?.pathname === LIST_PATH;
   const isLoadingMore =
     isNavigatingToList && Number(pendingParams?.get("page") || "1") > page;
-
   const isChangingFilters = isNavigatingToList && !isLoadingMore;
-
-  const isChangingCategory =
-    isChangingFilters &&
-    (pendingParams?.get("category") || null) !== (activeCategory?.slug || null);
 
   const cardVariants = useMemo(
     () => ({
-      hidden: {
-        opacity: 0,
-        y: prefersReducedMotion ? 0 : 24,
-        scale: prefersReducedMotion ? 1 : 0.98,
-      },
+      hidden: { opacity: 0, y: prefersReducedMotion ? 0 : 24 },
       show: (index: number) => ({
         opacity: 1,
         y: 0,
-        scale: 1,
         transition: {
           duration: prefersReducedMotion ? 0 : 0.35,
           ease: "easeOut" as const,
@@ -87,7 +89,6 @@ export function PublicBlogListPage() {
       }),
       exit: {
         opacity: 0,
-        y: prefersReducedMotion ? 0 : -12,
         transition: { duration: prefersReducedMotion ? 0 : 0.15 },
       },
     }),
@@ -95,6 +96,14 @@ export function PublicBlogListPage() {
   );
 
   const gridKey = `${activeCategory?.slug ?? "all"}-${search}-${sort}`;
+
+  // "Read our stories" / "View All": drop any filters, then go to the list.
+  async function showAllStories() {
+    if (location.search) {
+      await navigate(LIST_PATH, { preventScrollReset: true });
+    }
+    scrollToAllStories();
+  }
 
   function handleLoadMore() {
     if (!hasMore || isLoadingMore) return;
@@ -109,53 +118,22 @@ export function PublicBlogListPage() {
     );
   }
 
-  const featured = {
-    featuredPost,
-    featuredCategoryName: featuredCategoryName ?? null,
-    isLoadingFeatured: isChangingCategory,
-  };
-
   return (
     <>
-      <PublicBlogHero
-        {...featured}
-        search={search}
-        category={activeCategory?.slug ?? null}
-        sort={sort}
-      />
-      <main className="bg-white pt-10 pb-14 font-sans lg:pt-12 lg:pb-16 dark:bg-slate-950">
+      <PublicBlogHero onReadStories={showAllStories} />
+
+      <main className="bg-white pt-8 pb-20 font-sans lg:pt-10">
         <div className="site-container">
-          {/* The hero hides its featured panel below lg, so show it here. */}
-          {featuredPost || isChangingCategory ? (
-            <div className="mb-8 h-80 sm:h-90 lg:hidden">
-              <BlogFeaturedPanel
-                {...featured}
-                className="rounded-[24px] shadow-[0_18px_50px_rgba(15,23,42,0.12)]"
-              />
-            </div>
-          ) : null}
+          <BlogLatestStories posts={latestPosts} onViewAll={showAllStories} />
 
-          {!featuredPost && !isChangingCategory && !search ? (
-            <div className="mb-8 rounded-[24px] border border-slate-200 bg-slate-50 px-6 py-16 text-center dark:border-white/10 dark:bg-white/5">
-              <h2 className="text-4xl font-semibold tracking-tight text-[#243d95] dark:text-slate-100">
-                No published blog posts yet
-              </h2>
-              <p className="mt-4 text-base text-slate-600 dark:text-slate-400">
-                Published stories will appear here automatically.
-              </p>
-            </div>
-          ) : null}
-
-          <motion.div
-            className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between"
-            initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: prefersReducedMotion ? 0 : 0.4,
-              delay: prefersReducedMotion ? 0 : 0.1,
-              ease: "easeOut",
-            }}
+          <BlogSectionHeading
+            id={ALL_STORIES_ID}
+            className="mb-7 scroll-mt-[calc(var(--navbar-height)+1.5rem)]"
           >
+            All stories
+          </BlogSectionHeading>
+
+          <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
             <BlogCategoryNav
               categories={categories}
               activeCategory={activeCategory}
@@ -163,12 +141,22 @@ export function PublicBlogListPage() {
                 buildBlogUrl({ category: slug, search, sort })
               }
             />
-
-            <div className="flex shrink-0 items-center gap-2 text-xs font-semibold tracking-widest text-slate-500 uppercase">
-              <span>Sort by:</span>
-              <Select
-                value={sort}
-                onValueChange={(value: "newest" | "oldest") =>
+            <div className="flex items-center gap-4 lg:contents">
+              {/* Keyed so the input resets when the URL's search changes. */}
+              <BlogSearchInput
+                key={search}
+                defaultSearch={search}
+                buildHref={(value) =>
+                  buildBlogUrl({
+                    category: activeCategory?.slug,
+                    search: value,
+                    sort,
+                  })
+                }
+              />
+              <BlogSortMenu
+                sort={sort}
+                onChange={(value) =>
                   navigate(
                     buildBlogUrl({
                       category: activeCategory?.slug,
@@ -178,30 +166,9 @@ export function PublicBlogListPage() {
                     { preventScrollReset: true },
                   )
                 }
-              >
-                <SelectTrigger
-                  aria-label="Sort blog posts"
-                  className="h-auto w-auto min-w-28 cursor-pointer gap-2 border border-transparent px-3 py-1 text-sm font-semibold text-blue-500 shadow-none ring-1 ring-blue-500/20 hover:ring-blue-500/40 focus-visible:ring-1 focus-visible:ring-blue-500 focus-visible:outline-none dark:bg-slate-800"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem
-                    value="newest"
-                    className="data-[state=checked]:text-500 cursor-pointer data-[state=checked]:text-blue-500 [&_svg]:data-[state=checked]:text-blue-500"
-                  >
-                    Newest First
-                  </SelectItem>
-                  <SelectItem
-                    value="oldest"
-                    className="data-[state=checked]:text-500 cursor-pointer data-[state=checked]:text-blue-500 [&_svg]:data-[state=checked]:text-blue-500"
-                  >
-                    Oldest First
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+              />
             </div>
-          </motion.div>
+          </div>
 
           <AnimatePresence mode="wait">
             {isChangingFilters ? (
@@ -217,7 +184,7 @@ export function PublicBlogListPage() {
             ) : posts.length > 0 ? (
               <motion.div
                 key={gridKey}
-                className="mt-8 grid grid-cols-1 gap-x-5 gap-y-12 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                className={STORY_GRID}
                 initial="hidden"
                 animate="show"
                 exit="exit"
@@ -229,29 +196,30 @@ export function PublicBlogListPage() {
                     custom={index}
                     className="h-full"
                   >
-                    <PublicBlogCard post={post} />
+                    <BlogStoryCard post={post} />
                   </motion.div>
                 ))}
               </motion.div>
-            ) : featuredPost || search ? (
-              <motion.div
+            ) : (
+              <motion.p
                 key={`empty-${gridKey}`}
-                className="mt-14 rounded-[24px] border border-slate-200 bg-slate-50 px-6 py-14 text-center text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-400"
-                initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 12 }}
-                animate={{ opacity: 1, y: 0 }}
+                className="text-sm text-[#9A9AB0]"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
               >
                 {search
-                  ? `No voices matched "${search}".`
-                  : "No blog posts matched this filter."}
-              </motion.div>
-            ) : null}
+                  ? `No articles matched "${search}".`
+                  : "No articles found."}
+              </motion.p>
+            )}
           </AnimatePresence>
+
           {!isChangingFilters ? (
             <div className="mt-8">
               {/* Keyed by page so the observer re-attaches after each load and
-                fires again if the sentinel is still on screen. */}
+                  fires again if the sentinel is still on screen. */}
               <InfiniteScrollTrigger
                 key={page}
                 hasMore={hasMore}
