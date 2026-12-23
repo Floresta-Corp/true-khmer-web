@@ -20,6 +20,7 @@ interface ApplicationSummaryProps {
   onApplyNoRoles?: () => void;
   isActiveTabOpenRoles?: boolean;
   userId?: string | null;
+  onRoleFull?: () => void;
 }
 
 export default function ApplicationSummary({
@@ -30,10 +31,11 @@ export default function ApplicationSummary({
   onApplyNoRoles,
   isActiveTabOpenRoles,
   userId,
+  onRoleFull,
 }: ApplicationSummaryProps) {
   const { selectedRoleIds, topPickRoleId, removeRole, setTopPick } =
     useVolunteerSelectedRoles();
-  const fullSeleted = volunteer.roles.filter(
+  const fullSelected = volunteer.roles.filter(
     (r) => r.remaining <= 0 && selectedRoleIds.includes(r.id),
   );
   useEffect(() => {
@@ -66,20 +68,14 @@ export default function ApplicationSummary({
         topPickRoleId={topPickRoleId}
         removeRole={removeRole}
         setTopPick={setTopPick}
-        fullSelected={fullSeleted}
-        onRemoveFull={() => fullSeleted.forEach((r) => removeRole(r.id))}
+        fullSelected={fullSelected}
+        onRemoveFull={() => fullSelected.forEach((r) => removeRole(r.id))}
       />
       <ActionButtons
         roles={volunteer.roles}
-        selectedRoleIds={selectedRoleIds.filter((id) =>
-          volunteer.roles.some((r) => r.id === id && r.remaining > 0),
-        )}
-        topPickRoleId={
-          topPickRoleId &&
-          volunteer.roles.some((r) => r.id === topPickRoleId && r.remaining > 0)
-            ? topPickRoleId
-            : null
-        }
+        selectedRoleIds={selectedRoleIds}
+        topPickRoleId={topPickRoleId}
+        onRoleFull={onRoleFull}
         disableApplyButton={disableApplyButton || hasAnyApplied}
         disableButtonMessage={disableButtonMessage}
         onApplyNoRoles={onApplyNoRoles}
@@ -156,7 +152,7 @@ function SummaryDetails({
           <div className="space-y-2">
             {fullSelected.length > 0 && (
               <div className="flex items-center justify-between gap-3 rounded-lg">
-                <span>Full roles will be shipped when you apply.</span>
+                <span>Full roles will be skipped when you apply.</span>
                 <Button
                   type="button"
                   variant="outline"
@@ -251,6 +247,7 @@ interface ActionButtonsProps {
   disableButtonMessage?: string;
   opportunityTitle: string;
   userId?: string | null;
+  onRoleFull?: () => void;
 }
 
 function ActionButtons({
@@ -263,14 +260,21 @@ function ActionButtons({
   opportunityTitle,
   disableButtonMessage,
   userId,
+  onRoleFull,
 }: ActionButtonsProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const availableRoleIds = selectedRoleIds.filter((id) =>
+    roles.some((role) => role.id === id && role.remaining > 0),
+  );
   const isNoRolesSelected = selectedRoleIds.length === 0;
+  const isNoRolesAvailable = availableRoleIds.length === 0;
 
   return (
     <div className="mt-6 space-y-3.5">
       <AnimatePresence mode="wait" initial={false}>
+        {/* Uses the full selection, not just available roles: swapping branches
+            when a role fills would unmount an open application dialog. */}
         {isNoRolesSelected && !isActiveTabOpenRoles ? (
           <motion.div
             key="button-switch"
@@ -301,9 +305,10 @@ function ActionButtons({
                 selectedRoleIds={selectedRoleIds}
                 topPickRoleId={topPickRoleId}
                 opportunityTitle={opportunityTitle}
+                onRoleFull={onRoleFull}
                 trigger={
                   <Button
-                    disabled={disableApplyButton || isNoRolesSelected}
+                    disabled={disableApplyButton || isNoRolesAvailable}
                     className="h-10 w-full gap-2 bg-[#2f6fe4] text-sm font-medium text-[#f8fafc] hover:bg-[#245fca]"
                   >
                     <Send className="size-4" />
@@ -313,7 +318,7 @@ function ActionButtons({
               />
             ) : (
               <Button
-                disabled={isNoRolesSelected}
+                disabled={isNoRolesAvailable}
                 onClick={() => {
                   const redirectTo = `${location.pathname}${location.search}`;
                   navigate(

@@ -269,6 +269,7 @@ export const formDataVolunteerInputSchema = z.object({
       id: true,
       viewerApplied: true,
       commitmentLabel: true,
+      remaining: true,
     }),
   ),
   coverImageKey: z

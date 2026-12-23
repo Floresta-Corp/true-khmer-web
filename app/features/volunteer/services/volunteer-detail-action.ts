@@ -22,9 +22,6 @@ import {
   transformActionResponse,
   errorActionResponse,
 } from "~/lib/server/action-response.server";
-import { ok } from "assert";
-import { error } from "console";
-import { codec } from "zod";
 
 export async function VolunteerDetailAction({
   request,
@@ -172,8 +169,7 @@ export async function VolunteerDetailAction({
       } catch (applyError) {
         if (applyError instanceof ProtectedApiError) {
           return {
-            ok: false,
-            error: applyError.message,
+            ...transformActionResponse(applyError),
             code: applyError.code,
           };
         }
@@ -264,8 +260,7 @@ export async function VolunteerDetailAction({
       } catch (applyError) {
         if (applyError instanceof ProtectedApiError) {
           return {
-            ok: false,
-            error: applyError.message,
+            ...transformActionResponse(applyError),
             code: applyError.code,
           };
         }

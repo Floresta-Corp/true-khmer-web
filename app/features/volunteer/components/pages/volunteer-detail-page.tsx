@@ -14,9 +14,9 @@ import {
   useSearchParams,
   useLocation,
   useNavigate,
-  useRevalidator,
 } from "react-router";
 import type { loader } from "../../route/volunteer.$id";
+import { useRoleAvailability } from "~/features/volunteer/hooks/use-role-availability";
 import { Bookmark, EllipsisVertical, Flag } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
@@ -43,17 +43,10 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
   const { userId, volunteer, reportReasons } = useLoaderData<typeof loader>();
   const prefersReducedMotion = useReducedMotion();
   const fetcher = useFetcher();
-  const revalidator = useRevalidator();
-  const revalidate = revalidator.revalidate;
-  useEffect(() => {
-    const refresh = () => revalidate();
-    window.addEventListener("focus", refresh);
-    const timer = window.setInterval(refresh, 45_000);
-    return () => {
-      window.removeEventListener("focus", refresh);
-      window.clearInterval(timer);
-    };
-  }, [revalidate]);
+  const { roles, refresh: refreshAvailability } = useRoleAvailability(
+    volunteer?.id,
+    volunteer?.roles,
+  );
   const isClosed = useMemo(
     () =>
       new Date().getTime() >=
@@ -100,7 +93,7 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
     return <EmptyPost />;
   }
 
-  const totalCapacity = volunteer.roles.reduce(
+  const totalCapacity = roles.reduce(
     (sum, role) => sum + Math.max(0, role.remaining),
     0,
   );
@@ -290,7 +283,7 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
                     <CardContent className="p-6">
                       <AvailableRolesSection
                         isClosed={isClosed}
-                        roles={volunteer.roles}
+                        roles={roles}
                         showHeader
                         hideApplyButton={hideApplyButton}
                       />
@@ -313,7 +306,8 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
               className="flex flex-col gap-6"
             >
               <ApplicationSummary
-                volunteer={volunteer}
+                volunteer={{ ...volunteer, roles }}
+                onRoleFull={refreshAvailability}
                 totalCapacity={totalCapacity}
                 disableApplyButton={hideApplyButton}
                 disableButtonMessage="You cannot apply for this opportunity as you are the organizer"

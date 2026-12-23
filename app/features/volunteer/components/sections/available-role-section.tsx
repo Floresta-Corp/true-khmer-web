@@ -100,7 +100,7 @@ function RoleCard({ role, hideApplyButton, isClosed }: RoleCardProps) {
               >
                 {isFull
                   ? "Full"
-                  : `${role.remaining} spost${role.remaining === 1 ? "" : "s"} open`}
+                  : `${role.remaining} spot${role.remaining === 1 ? "" : "s"} open`}
               </span>
             </p>
           </div>
