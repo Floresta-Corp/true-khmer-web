@@ -1,5 +1,4 @@
 import { Mail, Phone, Send } from "lucide-react";
-import { useState } from "react";
 import {
   InputGroup,
   InputGroupAddon,
@@ -9,7 +8,7 @@ import { Input } from "~/components/ui/input";
 import type { VolunteerPostPage2Errors } from "../volunteer-post-page-2";
 import type { FormDataVolunteerInput } from "~/features/volunteer/types";
 import {
-  stripCambodiaCountryCode,
+  hasInvalidPhoneCharacters,
   toLocalPhoneInput,
 } from "~/features/volunteer/lib/volunteer-phone";
 
@@ -62,8 +61,9 @@ export default function ContactDetailsForm({
   errors,
   onUpdateField,
 }: ContactDetailsFormProps) {
-  const [phoneFormatError, setPhoneFormatError] = useState("");
-  const phoneError = phoneFormatError || errors?.phone;
+  const phoneError = hasInvalidPhoneCharacters(contact.phone ?? "")
+    ? "Phone number must contain digits and spaces only."
+    : errors?.phone;
   const hasErrors = phoneError || errors?.email || errors?.telegramUsername;
 
   return (
@@ -106,13 +106,10 @@ export default function ContactDetailsForm({
               placeholder="12 345 678"
               value={contact.phone ?? ""}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                const inputValue = stripCambodiaCountryCode(e.target.value);
-                setPhoneFormatError(
-                  /[^0-9 ]/.test(inputValue)
-                    ? "Phone number must contain digits and spaces only."
-                    : "",
+                onUpdateField(
+                  "phone",
+                  toLocalPhoneInput(e.target.value) || null,
                 );
-                onUpdateField("phone", toLocalPhoneInput(inputValue) || null);
               }}
               aria-invalid={Boolean(phoneError)}
               className="text-[14px] font-medium text-[#364153] placeholder:text-[#c8d6e5]"

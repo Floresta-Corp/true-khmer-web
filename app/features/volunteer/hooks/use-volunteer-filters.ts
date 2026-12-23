@@ -5,13 +5,17 @@ import { debounce } from "~/lib/utils";
 
 const SEARCH_DELAY_MS = 300;
 
+/** The search the loader runs for these params. */
+const readSearch = (params: URLSearchParams) =>
+  normalizeVolunteerSearch(params.get("search") ?? "");
+
 /** Keeps the search box and filters in step with the URL. */
 export function useVolunteerFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigation = useNavigation();
   const { pathname } = useLocation();
-  const [searchValue, setSearchValue] = useState(
-    searchParams.get("search") ?? "",
+  const [searchValue, setSearchValue] = useState(() =>
+    readSearch(searchParams),
   );
   // The params last asked for. These run ahead of `searchParams` while a
   // navigation loads, so a second change does not undo the first.
@@ -37,7 +41,7 @@ export function useVolunteerFilters() {
       // Searching now would interrupt the navigation the user just started.
       if (isLeavingPage) return;
       const search = normalizeVolunteerSearch(searchValue);
-      if (search === (requestedParamsRef.current.get("search") ?? "")) return;
+      if (search === readSearch(requestedParamsRef.current)) return;
       updateParams({});
     };
   });
@@ -45,8 +49,8 @@ export function useVolunteerFilters() {
   useEffect(() => () => debouncedSearch.cancel(), [debouncedSearch]);
 
   useEffect(() => {
-    const requested = requestedParamsRef.current.get("search") ?? "";
-    const current = searchParams.get("search") ?? "";
+    const requested = readSearch(requestedParamsRef.current);
+    const current = readSearch(searchParams);
     requestedParamsRef.current = searchParams;
     // Only follow the URL when something other than this search box changed it,
     // otherwise a finished search would overwrite what was typed since.

@@ -5,7 +5,7 @@ const NATIONAL_DIGITS_MIN = 8;
  * "+855" in front of the field. Without a "+", "855" is only treated as the
  * country code when a full number follows it: "85 512 345" is a local number.
  */
-export function stripCambodiaCountryCode(value: string): string {
+function stripCambodiaCountryCode(value: string): string {
   const trimmed = value.trimStart();
   const withPlus = /^\+\s*855\s*/;
   if (withPlus.test(trimmed)) return trimmed.replace(withPlus, "");
@@ -20,7 +20,21 @@ export function stripCambodiaCountryCode(value: string): string {
   return value;
 }
 
-/** The digits and spaces the phone field accepts, without the country code. */
+/** Whether the phone field holds something other than digits and spaces. */
+export function hasInvalidPhoneCharacters(value: string): boolean {
+  return /[^\d ]/.test(value);
+}
+
+/**
+ * Converts a phone number to the digits and spaces the form accepts.
+ *
+ * Only separators are removed. Anything else, such as an extension or a foreign
+ * country code, is returned unchanged for the user to correct: dropping it
+ * would silently turn the value into a different number.
+ */
 export function toLocalPhoneInput(value: string): string {
-  return stripCambodiaCountryCode(value).replace(/[^\d ]/g, "");
+  const local = stripCambodiaCountryCode(value).replace(/[().\-\s]/g, (char) =>
+    /\s/.test(char) ? " " : "",
+  );
+  return hasInvalidPhoneCharacters(local) ? value : local;
 }

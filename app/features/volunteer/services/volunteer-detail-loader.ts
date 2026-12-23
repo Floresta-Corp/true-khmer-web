@@ -8,6 +8,21 @@ import type { GetReportingTypesResponse } from "~/types/api-client";
 import { getReportReasons } from "~/api/reporting";
 import { GetProfileById } from "~/api/profile/profile.server";
 
+const ORGANIZER_COUNT_TIMEOUT_MS = 1_500;
+
+/** Rejects if `promise` has not settled in time. Does not cancel its request. */
+async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`Timed out after ${ms} ms`)), ms);
+  });
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function VolunteerDetailLoader({
   request,
   params,
@@ -27,9 +42,9 @@ export async function VolunteerDetailLoader({
 
   if (volunteer?.organizer?.id) {
     try {
-      const profileResult = await GetProfileById(
-        request,
-        volunteer.organizer.id,
+      const profileResult = await withTimeout(
+        GetProfileById(request, volunteer.organizer.id),
+        ORGANIZER_COUNT_TIMEOUT_MS,
       );
       organizerVolunteerCount =
         profileResult.data?.profile.postedCounts?.volunteer;
