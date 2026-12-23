@@ -383,6 +383,10 @@ export default [
     "api/launchpad/batch-apply",
     "features/launchpad/route/launchpad.batch-apply.ts",
   ),
+  route(
+    "api/volunteer/:id/availability",
+    "features/volunteer/route/volunteer.$id.availability.ts",
+  ),
   route("api/launchpad/save", "features/launchpad/route/launchpad.save.ts"),
   route(
     "api/notifications",
