@@ -287,12 +287,17 @@ export function VolunteerAvailableOpportunities({
                 </p>
               </div>
               <Button
+                asChild={!onClearSearch}
                 variant="outline"
-                type="button"
+                type={onClearSearch ? "button" : undefined}
                 onClick={onClearSearch}
                 className="h-10 rounded-full border-[#dbe3ee] bg-white px-5 text-sm font-semibold text-[#364153] shadow-[0px_4px_14px_rgba(15,23,42,0.04)] hover:bg-[#f8fafc]"
               >
-                Clear Search &amp; Browse All
+                {onClearSearch ? (
+                  "Clear Search & Browse All"
+                ) : (
+                  <Link to="/volunteer/all">Clear Search &amp; Browse All</Link>
+                )}
               </Button>
             </div>
           </div>

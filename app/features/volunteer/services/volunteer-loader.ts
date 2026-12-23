@@ -1,5 +1,6 @@
 import type { Route as VolunteerRoute } from "project-types/volunteer/route/+types/volunteer";
 import { getUserId } from "~/lib/server/session.server";
+import { normalizeVolunteerSearch } from "~/features/volunteer/lib/volunteer-search";
 import type {
   GetVolunteerCategoriesResponse,
   GetVolunteerLocationsResponse,
@@ -20,7 +21,8 @@ export async function volunteerLoader({ request }: VolunteerRoute.LoaderArgs) {
   const locationId = url.searchParams.get("locationId") ?? undefined;
   const categoryId = url.searchParams.get("categoryId") ?? undefined;
   const limit = url.searchParams.get("limit");
-  const search = url.searchParams.get("search")?.trim() || undefined;
+  const search =
+    normalizeVolunteerSearch(url.searchParams.get("search") ?? "") || undefined;
   const timeCommitment = url.searchParams.get("commitmentLabel") ?? undefined;
   const filter = {
     cursor,

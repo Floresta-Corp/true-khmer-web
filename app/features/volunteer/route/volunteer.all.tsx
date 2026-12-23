@@ -3,12 +3,7 @@ import FilterPanelHeader from "~/components/filter-panel-header";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import {
-  useFetcher,
-  useLoaderData,
-  useNavigation,
-  useSearchParams,
-} from "react-router";
+import { useFetcher, useLoaderData, useNavigation } from "react-router";
 import { Button } from "~/components/ui/button";
 import {
   Accordion,
@@ -21,11 +16,13 @@ import { VolunteerAvailableOpportunities } from "../components/pages/section/vol
 import { volunteerLoader } from "~/features/volunteer/services/volunteer-loader";
 import { volunteerAction } from "~/features/volunteer/services/volunteer-action";
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio";
-import { cn, debounce } from "~/lib/utils";
+import { cn } from "~/lib/utils";
 import BackToButton from "~/components/back-to-button";
 import { metaOrigin, pageMeta } from "~/lib/seo";
 import { breadcrumbJsonLd } from "~/lib/seo/structured-data";
 import { countText } from "~/lib/plural";
+import { useVolunteerFilters } from "~/features/volunteer/hooks/use-volunteer-filters";
+import { VOLUNTEER_SEARCH_MAX_LENGTH } from "~/features/volunteer/lib/volunteer-search";
 import { isVolunteerOpportunityAvailable } from "~/features/volunteer/lib/volunteer-opportunity";
 
 export const loader = volunteerLoader;
@@ -57,7 +54,8 @@ export function meta(args: Route.MetaArgs) {
 export default function VolunteerAllPage() {
   const { categories, userId, locations, opportunities, pagination } =
     useLoaderData<typeof loader>();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { searchParams, searchValue, changeSearch, updateParams, clearAll } =
+    useVolunteerFilters();
   const fetcher = useFetcher();
   const navigation = useNavigation();
   const prefersReducedMotion = useReducedMotion();
@@ -76,9 +74,6 @@ export default function VolunteerAllPage() {
   const filteredPagination = pagination;
   const filteredOpportunities = opportunities;
 
-  const [searchValue, setSearchValue] = useState(
-    searchParams.get("search") || "",
-  );
   const [showAllLocations, setShowAllLocations] = useState(false);
   const ALL_SECTIONS = ["sort-by", "cause-area", "location", "time-commitment"];
   const [openFilterSections, setOpenFilterSections] =
@@ -96,26 +91,6 @@ export default function VolunteerAllPage() {
   const visibleLocations = showAllLocations
     ? (locations ?? [])
     : (locations ?? []).slice(0, 4);
-
-  useEffect(() => {
-    setSearchValue(searchParams.get("search") || "");
-  }, [searchParams]);
-
-  const debouncedSearch = useMemo(
-    () =>
-      debounce((value: string) => {
-        const params = new URLSearchParams(searchParams);
-        if (value.trim()) {
-          params.set("search", value.trim());
-        } else {
-          params.delete("search");
-        }
-        setSearchParams(params, { replace: true });
-      }, 300),
-    [searchParams, setSearchParams],
-  );
-
-  useEffect(() => () => debouncedSearch.cancel(), [debouncedSearch]);
 
   const visibleOpportunities = useMemo(() => {
     const items = [...(filteredOpportunities ?? [])]
@@ -161,68 +136,20 @@ export default function VolunteerAllPage() {
     fetcher.load(`/volunteer/all?${searchParams.toString()}`);
   }, [fetcher, searchParams]);
 
-  const loadWithParams = (params: URLSearchParams) => {
-    setSearchParams(params, { replace: true });
-  };
+  const handleLocationChange = (locationId: string | undefined) =>
+    updateParams({ locationId });
 
-  const handleSearch = () => {
-    debouncedSearch.cancel();
-    const params = new URLSearchParams(searchParams);
-    const currentSearch = searchValue.trim();
-    if (currentSearch) {
-      params.set("search", currentSearch);
-    } else {
-      params.delete("search");
-    }
-    loadWithParams(params);
-  };
+  const handleCategoryChange = (categoryId: string | undefined) =>
+    updateParams({ categoryId });
 
-  const handleLocationChange = (locationId: string | undefined) => {
-    const params = new URLSearchParams(searchParams);
-    if (locationId) {
-      params.set("locationId", locationId);
-    } else {
-      params.delete("locationId");
-    }
-    loadWithParams(params);
-  };
+  const handleSortChange = (sort: string) => updateParams({ sort });
 
-  const handleCategoryChange = (categoryId: string | undefined) => {
-    const params = new URLSearchParams(searchParams);
-    if (categoryId) {
-      params.set("categoryId", categoryId);
-    } else {
-      params.delete("categoryId");
-    }
-    loadWithParams(params);
-  };
-
-  const handleSortChange = (sortValue: string) => {
-    const params = new URLSearchParams(searchParams);
-    if (sortValue) {
-      params.set("sort", sortValue);
-    } else {
-      params.delete("sort");
-    }
-    loadWithParams(params);
-  };
-
-  const handleCommitmentChange = (commitmentLabel: string | undefined) => {
-    const params = new URLSearchParams(searchParams);
-    if (commitmentLabel) {
-      params.set("commitmentLabel", commitmentLabel);
-    } else {
-      params.delete("commitmentLabel");
-    }
-    loadWithParams(params);
-  };
+  const handleCommitmentChange = (commitmentLabel: string | undefined) =>
+    updateParams({ commitmentLabel });
 
   const handleClearAll = () => {
-    debouncedSearch.cancel();
-    setSearchValue("");
     setShowAllLocations(false);
-    const params = new URLSearchParams();
-    loadWithParams(params);
+    clearAll();
   };
 
   const handleLengthChange = useCallback((length: number) => {
@@ -279,7 +206,7 @@ export default function VolunteerAllPage() {
             }}
             onSubmit={(event) => {
               event.preventDefault();
-              handleSearch();
+              updateParams({});
             }}
             className="flex w-full max-w-md items-center rounded-full border border-[#e2e8f0] bg-white px-3 shadow-[0px_1px_2px_rgba(15,23,42,0.04)] will-change-transform lg:w-md"
           >
@@ -287,10 +214,8 @@ export default function VolunteerAllPage() {
             <Input
               type="search"
               value={searchValue}
-              onChange={(event) => {
-                setSearchValue(event.target.value);
-                debouncedSearch(event.target.value);
-              }}
+              maxLength={VOLUNTEER_SEARCH_MAX_LENGTH}
+              onChange={(event) => changeSearch(event.target.value)}
               placeholder="Search opportunities..."
               className="h-11 border-0 bg-transparent px-0 text-sm font-medium text-[#334155] placeholder:font-normal placeholder:text-[#94a3b8] focus-visible:ring-0 focus-visible:ring-offset-0"
             />

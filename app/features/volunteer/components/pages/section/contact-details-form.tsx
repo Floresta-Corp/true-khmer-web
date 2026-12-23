@@ -8,6 +8,10 @@ import {
 import { Input } from "~/components/ui/input";
 import type { VolunteerPostPage2Errors } from "../volunteer-post-page-2";
 import type { FormDataVolunteerInput } from "~/features/volunteer/types";
+import {
+  stripCambodiaCountryCode,
+  toLocalPhoneInput,
+} from "~/features/volunteer/lib/volunteer-phone";
 
 interface PaleInputProps {
   placeholder: string;
@@ -102,14 +106,13 @@ export default function ContactDetailsForm({
               placeholder="12 345 678"
               value={contact.phone ?? ""}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                const inputValue = e.target.value;
-                const digitsAndSpacesOnly = inputValue.replace(/[^\d ]/g, "");
+                const inputValue = stripCambodiaCountryCode(e.target.value);
                 setPhoneFormatError(
                   /[^0-9 ]/.test(inputValue)
                     ? "Phone number must contain digits and spaces only."
                     : "",
                 );
-                onUpdateField("phone", digitsAndSpacesOnly || null);
+                onUpdateField("phone", toLocalPhoneInput(inputValue) || null);
               }}
               aria-invalid={Boolean(phoneError)}
               className="text-[14px] font-medium text-[#364153] placeholder:text-[#c8d6e5]"
