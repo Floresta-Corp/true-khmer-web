@@ -40,8 +40,13 @@ import VolunteerReportDialog from "../dialog/volunteer-report-dialog";
 interface VolunteerDetailPageProps {}
 
 export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
-  const { userId, volunteer, rolesReadAt, reportReasons } =
-    useLoaderData<typeof loader>();
+  const {
+    userId,
+    volunteer,
+    rolesReadAt,
+    reportReasons,
+    organizerVolunteerCount,
+  } = useLoaderData<typeof loader>();
   const prefersReducedMotion = useReducedMotion();
   const fetcher = useFetcher();
   const { roles, refresh: refreshAvailability } = useRoleAvailability(
@@ -317,7 +322,11 @@ export function VolunteerDetailPage({}: VolunteerDetailPageProps) {
                 isActiveTabOpenRoles={activeTab === "open-roles"}
                 userId={userId}
               />
-              <OrganizerCard volunteer={volunteer} userId={userId ?? ""} />
+              <OrganizerCard
+                volunteer={volunteer}
+                userId={userId ?? ""}
+                volunteerCount={organizerVolunteerCount}
+              />
             </motion.div>
           </div>
         </div>

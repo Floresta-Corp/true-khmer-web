@@ -117,6 +117,7 @@ export default function VolunteerPostPage2({
   const canPublish =
     hasSavedRoles &&
     safeTrim(formData.contact?.phone) !== "" &&
+    /^[\d ]+$/.test(safeTrim(formData.contact?.phone)) &&
     safeTrim(formData.contact?.email) !== "";
   const currentRoleErrors =
     draftErrors ?? (hasSavedRoles ? undefined : errors?.roleErrors?.[0]);

@@ -19,6 +19,7 @@ import type {
 import { PublicBlogCard } from "~/features/blog/components/public-blog-card";
 import { OpportunityCard } from "~/components/opportunity-card";
 import LaunchpadProjectCard from "~/features/launchpad/components/card/launchpad-project-card";
+import { isVolunteerOpportunityAvailable } from "~/features/volunteer/lib/volunteer-opportunity";
 
 const OPPORTUNITY_PREVIEW_COUNT = 2;
 
@@ -105,14 +106,18 @@ function OpportunityColumn({
 }
 
 export function VolunteerFeed({ items }: { items: Opportunity[] }) {
-  if (items.length === 0) return null;
+  const availableItems = items
+    .filter(isVolunteerOpportunityAvailable)
+    .slice(0, 4);
+
+  if (availableItems.length === 0) return null;
 
   return (
     <FeedSection title="Volunteer opportunities" seeAllTo="/volunteer/all">
       <div
         className={`grid grid-cols-1 ${CARD_GAP} sm:grid-cols-2 lg:grid-cols-4`}
       >
-        {items.map((opportunity) => (
+        {availableItems.map((opportunity) => (
           <motion.div key={opportunity.id} variants={slideUpVariants}>
             <OpportunityCard opportunity={opportunity} />
           </motion.div>

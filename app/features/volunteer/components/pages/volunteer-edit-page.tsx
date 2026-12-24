@@ -21,6 +21,7 @@ import {
   type FormDataVolunteerInput,
 } from "~/features/volunteer/types/volunteer-types";
 import { resolveImageURL } from "~/lib/utils";
+import { toLocalPhoneInput } from "~/features/volunteer/lib/volunteer-phone";
 import type { loader } from "../../route/volunteer.edit.$id";
 import type { VolunteerPostPage1Errors } from "./volunteer-post-page-1";
 import type { VolunteerPostPage2Errors } from "./volunteer-post-page-2";
@@ -56,7 +57,7 @@ function mapOpportunityToFormData(
     contact: {
       email: (contact?.email as string) ?? "",
       telegramUsername: (contact?.telegramUsername as string) ?? null,
-      phone: (contact?.phone as string) ?? null,
+      phone: toLocalPhoneInput((contact?.phone as string) ?? "") || null,
       websiteUrl: (contact?.websiteUrl as string) ?? null,
     },
     roles: roles.map((r) => ({

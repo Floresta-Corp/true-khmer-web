@@ -4,18 +4,18 @@ import AuthorCard from "~/components/author-card";
 interface OrganizerCardProps {
   volunteer: OpportunityDetail;
   userId?: string;
+  volunteerCount?: number;
 }
 
 export default function OrganizerCard({
   volunteer,
   userId,
+  volunteerCount,
 }: OrganizerCardProps) {
   const organizer = volunteer.organizer;
-
+  const count = volunteerCount ?? organizer.opportunityCount;
   const opportunityCountLabel =
-    organizer.opportunityCount > 10
-      ? `${organizer.opportunityCount}+ volunteers posted`
-      : `${organizer.opportunityCount} volunteers posted`;
+    count === 1 ? "1 volunteer posted" : `${count} volunteers posted`;
 
   const telegramUrl = organizer.contact.telegramUsername
     ? `https://t.me/${organizer.contact.telegramUsername.replace("@", "")}`

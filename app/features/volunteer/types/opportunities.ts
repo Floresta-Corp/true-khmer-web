@@ -165,6 +165,7 @@ export const ContactInputSchema = z.object({
       // remove spaces the user may type, handle both local input (e.g. "12 345 678")
       // and full international input with +855 already present
       const cleaned = val.replace(/\s/g, "");
+      if (!/^(\+)?\d+$/.test(cleaned)) return false;
       const normalized = cleaned.startsWith("+") ? cleaned : `+855${cleaned}`;
       const parsed = parsePhoneNumberFromString(
         normalized,

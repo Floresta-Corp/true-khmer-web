@@ -15,7 +15,7 @@ import { toCourseSummary } from "~/features/education/lib/map-catalog";
 import { featuresContext } from "~/lib/server/features.server";
 
 const LAUNCHPAD_LIMIT = 4;
-const VOLUNTEER_LIMIT = 4;
+const VOLUNTEER_LIMIT = 12;
 const DISCUSSION_LIMIT = 2;
 const BLOG_POST_LIMIT = 4;
 const EVENT_LIMIT = 4;
