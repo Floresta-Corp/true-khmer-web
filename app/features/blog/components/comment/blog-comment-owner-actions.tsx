@@ -1,27 +1,76 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { EllipsisVertical, Pencil, Trash2 } from "lucide-react";
 import CommentFormDialog from "~/components/comment-form-dialog";
-import SlideToLeftHoverAnimation from "~/components/slide-to-left-hover-animation";
 import { Button } from "~/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
 import type { RepliedBlogCommentResponse } from "~/types/api-client";
 import { BLOG_COMMENT_ACTIONS } from "../../types";
 import DeleteBlogCommentDialog from "./delete-blog-comment-dialog";
 
-const ICON_BUTTON_CLASS =
-  "h-7 w-7 rounded-xl bg-[#f9fafb] text-[#99a1af] hover:bg-[#f1f5f9] hover:text-[#344256]";
-
 interface BlogCommentOwnerActionsProps {
   comment: RepliedBlogCommentResponse;
   label: string;
-  isHovered: boolean;
 }
 
 export default function BlogCommentOwnerActions({
   comment,
   label,
-  isHovered,
 }: BlogCommentOwnerActionsProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [pendingDialog, setPendingDialog] = useState<"edit" | "delete" | null>(
+    null,
+  );
+  const [activeDialog, setActiveDialog] = useState<"edit" | "delete" | null>(
+    null,
+  );
+
   return (
-    <SlideToLeftHoverAnimation isHovered={isHovered}>
+    <>
+      <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 rounded-xl text-[#99a1af] hover:bg-[#f1f5f9] hover:text-[#344256]"
+            aria-label={`${label} actions`}
+          >
+            <EllipsisVertical className="size-4" />
+          </Button>
+        </DropdownMenuTrigger>
+
+        <DropdownMenuContent
+          align="end"
+          className="min-w-36 rounded-xl p-1.5"
+          onCloseAutoFocus={(event) => {
+            if (!pendingDialog) return;
+            event.preventDefault();
+            setActiveDialog(pendingDialog);
+            setPendingDialog(null);
+          }}
+        >
+          <DropdownMenuItem
+            onSelect={() => setPendingDialog("edit")}
+            className="gap-2.5 rounded-lg px-2.5 py-2 font-medium text-[#2c2f31]"
+          >
+            <Pencil className="size-4" />
+            Edit {label}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() => setPendingDialog("delete")}
+            className="gap-2.5 rounded-lg px-2.5 py-2 font-medium text-red-600 focus:bg-red-50 focus:text-red-700"
+          >
+            <Trash2 className="size-4" />
+            Delete {label}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
       <CommentFormDialog
         entityLabel={label}
         isEditing
@@ -32,33 +81,15 @@ export default function BlogCommentOwnerActions({
           actionType: BLOG_COMMENT_ACTIONS.update,
           commentId: comment.id,
         }}
-        trigger={
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className={ICON_BUTTON_CLASS}
-            aria-label={`Edit ${label}`}
-          >
-            <Pencil size={12} />
-          </Button>
-        }
+        open={activeDialog === "edit"}
+        onOpenChange={(open) => setActiveDialog(open ? "edit" : null)}
       />
       <DeleteBlogCommentDialog
         commentId={comment.id}
         label={label}
-        trigger={
-          <Button
-            type="button"
-            variant="destructive"
-            size="icon"
-            className={ICON_BUTTON_CLASS}
-            aria-label={`Delete ${label}`}
-          >
-            <Trash2 size={12} />
-          </Button>
-        }
+        open={activeDialog === "delete"}
+        onOpenChange={(open) => setActiveDialog(open ? "delete" : null)}
       />
-    </SlideToLeftHoverAnimation>
+    </>
   );
 }

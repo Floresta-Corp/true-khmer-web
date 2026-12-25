@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Pause, Play } from "lucide-react";
+import { CirclePause, CirclePlay, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
@@ -20,7 +20,7 @@ const SILENT_WAV =
   "data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==";
 
 const BUTTON_CLASS =
-  "h-8.75 min-w-8.75 cursor-pointer gap-1.5 rounded-[16px] border-0 bg-[#f8fafb] px-3 text-[13px] font-semibold text-[#5b6b80] hover:bg-[#eff3f8] hover:text-[#475569] disabled:opacity-100";
+  "size-8.75 cursor-pointer rounded-full border-0 bg-transparent p-0 text-slate-500 hover:bg-[#eff3f8] hover:text-slate-600 disabled:opacity-100";
 
 /**
  * Reads the story aloud with the Khmer TTS service (via /api/blog/tts). The
@@ -243,18 +243,18 @@ export default function BlogListenButton({ slug }: BlogListenButtonProps) {
       aria-label={label}
       title={label}
       aria-pressed={state === "playing"}
-      className={cn(BUTTON_CLASS, state === "playing" && "text-[#1C5DD4]")}
+      className={cn(
+        BUTTON_CLASS,
+        state === "playing" && "text-[#1C5DD4] hover:text-[#1C5DD4]",
+      )}
     >
       {state === "loading" ? (
-        <Loader2 className="size-5 animate-spin md:size-4" />
+        <Loader2 className="size-4 animate-spin" />
       ) : state === "playing" ? (
-        <Pause className="size-5 md:size-4" />
+        <CirclePause className="size-4" />
       ) : (
-        <Play className="size-5 md:size-4" />
+        <CirclePlay className="size-4" />
       )}
-      <span className="hidden sm:inline">
-        {state === "playing" ? "Pause" : "Listen"}
-      </span>
     </Button>
   );
 }
