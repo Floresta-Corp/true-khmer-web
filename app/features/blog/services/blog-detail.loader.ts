@@ -1,7 +1,12 @@
 import { data, redirect } from "react-router";
 import type { Route } from "project-types/blog/route/+types/blog.$slug";
-import { getPublicBlogPostBySlug } from "~/api/blog/blog-public.server";
+import {
+  getPublicBlogPostBySlug,
+  getPublicBlogPosts,
+} from "~/api/blog/blog-public.server";
+import { GetProfileById } from "~/api/profile/profile.server";
 import { getBlogComments } from "~/api/blog/blog-comment.server";
+import { getReportReasons } from "~/api/reporting/reporting.server";
 import { isListenAvailable } from "~/api/tts/tts.server";
 import { readingMinutes } from "~/lib/reading-time";
 import {
@@ -10,6 +15,10 @@ import {
 } from "~/lib/server/api-client.server";
 import { requestWithSetCookie } from "~/lib/server/route-guards.server";
 import { getUser } from "~/lib/server/session.server";
+import type {
+  PublicBlogPostListingItemResponse,
+  PublicBlogPostResponse,
+} from "~/types/api-client";
 import { parseBlogCommentSort, type BlogCommentViewer } from "../types";
 
 export function headers({ loaderHeaders }: Route.HeadersArgs) {
@@ -38,6 +47,106 @@ function toCommentViewer(
   return { id: user.id, name: user.name, avatarKey };
 }
 
+/** `GET /v1/blog/public/posts` rejects a `pageSize` above 50. */
+const AUTHOR_POSTS_PAGE_SIZE = 50;
+/** Bound the catalog scan so a story view never fans out across every page. */
+const AUTHOR_POSTS_MAX_PAGES = 3;
+const AUTHOR_POSTS_LIMIT = 3;
+
+async function getAuthorSidebarData(
+  request: Request,
+  post: PublicBlogPostResponse,
+) {
+  const authorId = post.author?.id ?? post.authorId;
+  if (!authorId) {
+    return {
+      authorBio: null,
+      authorPosts: [] as PublicBlogPostListingItemResponse[],
+      authorStoryCount: null,
+      setCookie: undefined as string | undefined,
+    };
+  }
+
+  let authorBio: string | null = null;
+  let setCookie: string | undefined;
+  try {
+    const profileResult = await GetProfileById(request, authorId);
+    setCookie = profileResult.setCookie;
+    if (profileResult.data.access.profile) {
+      authorBio = profileResult.data.profile.profile.bio;
+    }
+  } catch (error) {
+    if (error instanceof ProtectedApiError) {
+      console.warn(
+        `[api] public author profile ${authorId} unavailable (${error.status}); rendering without author bio`,
+      );
+    } else {
+      throw error;
+    }
+  }
+
+  const authorPosts: PublicBlogPostListingItemResponse[] = [];
+  let authorStoryCount: number | null = null;
+
+  const collect = (posts: PublicBlogPostListingItemResponse[]) => {
+    for (const listingPost of posts) {
+      if (
+        (listingPost.authorId ?? listingPost.author?.id) === authorId &&
+        listingPost.id !== post.id
+      ) {
+        authorPosts.push(listingPost);
+      }
+    }
+  };
+
+  const firstPage = await readOptional("author blog posts", () =>
+    getPublicBlogPosts(request, {
+      page: 1,
+      pageSize: AUTHOR_POSTS_PAGE_SIZE,
+      sort: "newest",
+    }),
+  );
+
+  if (firstPage) {
+    collect(firstPage.data.data);
+    const totalPages = Math.max(1, firstPage.data.meta.totalPages);
+    const lastPage = Math.min(totalPages, AUTHOR_POSTS_MAX_PAGES);
+    let scannedAllPages = totalPages <= AUTHOR_POSTS_MAX_PAGES;
+
+    if (lastPage > 1) {
+      const remainingPages = await Promise.all(
+        Array.from({ length: lastPage - 1 }, (_, index) =>
+          readOptional("author blog posts", () =>
+            getPublicBlogPosts(request, {
+              page: index + 2,
+              pageSize: AUTHOR_POSTS_PAGE_SIZE,
+              sort: "newest",
+            }),
+          ),
+        ),
+      );
+      for (const pageResult of remainingPages) {
+        if (pageResult) {
+          collect(pageResult.data.data);
+        } else {
+          scannedAllPages = false;
+        }
+      }
+    }
+
+    if (scannedAllPages) {
+      authorStoryCount = authorPosts.length + 1;
+    }
+  }
+
+  return {
+    authorBio,
+    authorPosts: authorPosts.slice(0, AUTHOR_POSTS_LIMIT),
+    authorStoryCount,
+    setCookie,
+  };
+}
+
 export async function blogDetailLoader({ request, params }: Route.LoaderArgs) {
   const slug = params.slug;
   if (!slug) {
@@ -53,13 +162,17 @@ export async function blogDetailLoader({ request, params }: Route.LoaderArgs) {
     // If the post read refreshed the session, the next read must use the new
     // tokens: replaying the rotated refresh token would sign the viewer out.
     const sessionRequest = requestWithSetCookie(request, result.setCookie);
-    const [user, commentsResult] = await Promise.all([
-      getUser(sessionRequest),
-      readOptional("blog comments", () =>
-        getBlogComments(sessionRequest, result.data.post.id, commentSort),
-      ),
-    ]);
-    const setCookie = commentsResult?.setCookie ?? result.setCookie;
+    const [user, commentsResult, authorSidebar, reportReasons] =
+      await Promise.all([
+        getUser(sessionRequest),
+        readOptional("blog comments", () =>
+          getBlogComments(sessionRequest, result.data.post.id, commentSort),
+        ),
+        getAuthorSidebarData(sessionRequest, result.data.post),
+        getReportReasons(sessionRequest),
+      ]);
+    const setCookie =
+      authorSidebar.setCookie ?? commentsResult?.setCookie ?? result.setCookie;
 
     return data(
       {
@@ -71,7 +184,11 @@ export async function blogDetailLoader({ request, params }: Route.LoaderArgs) {
         commentTotal: commentsResult?.data.total ?? 0,
         commentSort,
         viewer: toCommentViewer(user),
-        listenAvailable: isListenAvailable(),
+        listenAvailable: isListenAvailable() || import.meta.env.DEV,
+        reportReasons,
+        authorBio: authorSidebar.authorBio,
+        authorPosts: authorSidebar.authorPosts,
+        authorStoryCount: authorSidebar.authorStoryCount,
       },
       setCookie ? { headers: { "Set-Cookie": setCookie } } : undefined,
     );
