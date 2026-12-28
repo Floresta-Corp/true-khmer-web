@@ -14,6 +14,7 @@ interface BlogCommentComposerProps {
   placeholder?: string;
   maxLength?: number;
   submitLabel?: string;
+  onSuccess?: () => void;
 }
 
 export default function BlogCommentComposer({
@@ -21,6 +22,7 @@ export default function BlogCommentComposer({
   placeholder = "Share your thoughts...",
   maxLength,
   submitLabel = "Comment",
+  onSuccess,
 }: BlogCommentComposerProps) {
   const fetcher = useFetcher();
   const revalidator = useRevalidator();
@@ -39,6 +41,7 @@ export default function BlogCommentComposer({
     onSuccess: () => {
       setBody("");
       setIsFocused(false);
+      onSuccess?.();
       revalidator.revalidate();
     },
   });
@@ -80,9 +83,6 @@ export default function BlogCommentComposer({
           value={body}
           onChange={(event) => setBody(event.target.value)}
           onFocus={() => setIsFocused(true)}
-          onBlur={() => {
-            if (isBodyEmpty) setIsFocused(false);
-          }}
           className={cn(
             "w-full rounded-lg border border-transparent bg-[#f4f6f9] px-4 text-sm text-[#2c2f31] shadow-none transition-all placeholder:text-[#8c93a3] focus-visible:border-[#0050d4]/40 focus-visible:bg-white focus-visible:ring-[#0050d4]/15",
             showActions
@@ -94,6 +94,18 @@ export default function BlogCommentComposer({
 
         {showActions ? (
           <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSubmitting}
+              onClick={() => {
+                setBody("");
+                setIsFocused(false);
+              }}
+              className="h-9 rounded-lg px-4 text-sm font-medium"
+            >
+              Cancel
+            </Button>
             <Button
               type="submit"
               disabled={isSubmitting || isBodyEmpty}

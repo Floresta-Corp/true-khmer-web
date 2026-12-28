@@ -52,7 +52,7 @@ export default function BlogCommentsSection({
             (reply) => reply.id === targetCommentId,
           ),
       );
-  const [showAllComments, setShowAllComments] = useState(hasHiddenTarget);
+  const [showAllComments, setShowAllComments] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const navigation = useNavigation();
   const isSorting = Boolean(
@@ -78,7 +78,7 @@ export default function BlogCommentsSection({
     <motion.section
       id="comments"
       className={cn(
-        "mt-14 flex flex-col gap-6 border-t border-slate-200 pt-8 dark:border-white/10",
+        "mt-14 flex scroll-mt-20 flex-col gap-6 border-t border-slate-200 pt-8 dark:border-white/10",
         className,
       )}
       initial={{ opacity: 0, y: 16 }}
@@ -115,6 +115,7 @@ export default function BlogCommentsSection({
             placeholder="Share your thoughts..."
             submitLabel="Comment"
             maxLength={BODY_MAX_LENGTH}
+            onSuccess={() => setShowAllComments(true)}
           />
         ) : (
           <BlogCommentSignInPrompt />

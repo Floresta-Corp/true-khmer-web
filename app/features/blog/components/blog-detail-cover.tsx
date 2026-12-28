@@ -1,24 +1,13 @@
-import { Clock, EllipsisVertical, Flag, MessageCircle } from "lucide-react";
-import { useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { Clock, MessageCircle } from "lucide-react";
+import { Link, useLocation } from "react-router";
 import AuthorCard from "~/components/author-card";
-import { Button } from "~/components/ui/button";
 import { resolveBlogAuthor } from "~/lib/blog-author";
 import { formatDate } from "~/lib/time";
 import { cn } from "~/lib/utils";
-import type {
-  GetReportingTypesResponse,
-  PublicBlogPostResponse,
-} from "~/types/api-client";
+import type { PublicBlogPostResponse } from "~/types/api-client";
 import BlogListenButton from "./blog-listen-button";
+import BlogLikeButton from "./blog-like-button";
 import BlogShareButton from "./blog-share-button";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "~/components/ui/dropdown-menu";
-import VolunteerReportDialog from "~/features/volunteer/components/dialog/volunteer-report-dialog";
 
 const FALLBACK_BLOG_IMAGE = "/images/hero-background-image.webp";
 
@@ -34,40 +23,22 @@ export default function BlogDetailCover({
   listenAvailable,
   onShare,
   isAuthenticated = false,
-  reportReasons,
 }: {
-  post: PublicBlogPostResponse;
+  post: PublicBlogPostResponse & { viewerLiked: boolean };
   readMinutes: number;
   isAuthor?: boolean;
   commentCount: number;
   listenAvailable: boolean;
   onShare: () => void;
   isAuthenticated?: boolean;
-  reportReasons?: GetReportingTypesResponse | null;
 }) {
   const author = resolveBlogAuthor(post);
-  const publishedAt = post.publishedAt || post.createdAt;
-  const navigate = useNavigate();
   const location = useLocation();
-  const [reportOpen, setReportOpen] = useState(false);
-  const redirectTo = `${location.pathname}${location.search}`;
-  const reportReasonOptions =
-    reportReasons?.reportingTypes.map((reason) => ({
-      id: reason.id,
-      reason: reason.type,
-    })) ?? [];
+  const publishedAt = post.publishedAt || post.createdAt;
   const labels = [
     post.categoryName ? { name: post.categoryName, type: "category" } : null,
     post.isFeatured ? { name: "Featured", type: "featured" } : null,
   ].filter((label) => label !== null);
-
-  const handleReport = () => {
-    if (!isAuthenticated) {
-      navigate(`/login?redirectTo=${encodeURIComponent(redirectTo)}`);
-      return;
-    }
-    setReportOpen(true);
-  };
 
   return (
     <div className="flex flex-col gap-5 sm:gap-4">
@@ -110,8 +81,8 @@ export default function BlogDetailCover({
         isAuthor={isAuthor}
         actions={
           <>
-            <a
-              href="#comments"
+            <Link
+              to={{ search: location.search, hash: "#comments" }}
               aria-label={`${commentCount} comments`}
               className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[16px] px-2 text-[13px] font-semibold text-slate-500 no-underline transition-colors hover:bg-[#eff3f8] hover:text-slate-600 hover:no-underline"
             >
@@ -119,47 +90,15 @@ export default function BlogDetailCover({
               {commentCount > 0 ? (
                 <span className="tabular-nums">{commentCount}</span>
               ) : null}
-            </a>
+            </Link>
+            <BlogLikeButton
+              postId={post.id}
+              likeCount={post.likeCount}
+              viewerLiked={post.viewerLiked}
+              isAuthenticated={isAuthenticated}
+            />
             {listenAvailable ? <BlogListenButton slug={post.slug} /> : null}
             <BlogShareButton ariaLabel="Share story" onClick={onShare} />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="More options"
-                  className="size-8.75 cursor-pointer rounded-[16px] border-0 bg-[#f8fafb] text-[#9eacc0] hover:bg-[#eff3f8] hover:text-[#65758b]"
-                >
-                  <EllipsisVertical className="size-4.5 md:size-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-40">
-                <DropdownMenuItem
-                  onSelect={(event) => {
-                    // Keep Radix from returning focus to the menu trigger while the
-                    // report dialog is mounting, which would steal focus from it.
-                    event.preventDefault();
-                    handleReport();
-                  }}
-                  className="cursor-pointer gap-2"
-                >
-                  <Flag className="size-4.5 md:size-4" />
-                  Report
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {isAuthenticated && (
-              <VolunteerReportDialog
-                opportunityId={post.id}
-                title={post.title}
-                isAuthenticated={isAuthenticated}
-                reportReasons={reportReasonOptions}
-                open={reportOpen}
-                onOpenChange={setReportOpen}
-              />
-            )}
           </>
         }
       />

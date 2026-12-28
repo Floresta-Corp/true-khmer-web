@@ -12,7 +12,6 @@ import BlogCommentsSection from "./comment/blog-comments-section";
 import BlogAuthorSidebar from "./blog-author-sidebar";
 import BlogBackButton from "./blog-back-button";
 import BlogDetailCover from "./blog-detail-cover";
-import BlogLikeButton from "./blog-like-button";
 import BlogRelatedPosts from "./blog-related-posts";
 
 /* Phones open the system share sheet, where readers reach their chat apps;
@@ -46,7 +45,6 @@ export function PublicBlogDetailPage() {
     authorBio,
     authorPosts,
     authorStoryCount,
-    reportReasons,
   } = useLoaderData<typeof blogDetailLoader>();
   const author = resolveBlogAuthor(post);
   const excerpt = post.excerpt?.trim();
@@ -72,7 +70,6 @@ export function PublicBlogDetailPage() {
                 listenAvailable={listenAvailable}
                 onShare={() => void shareStory(post.title)}
                 isAuthenticated={Boolean(viewer)}
-                reportReasons={reportReasons}
               />
               {post.coverImageCaption ? (
                 <figcaption className="mt-3 px-2 text-xs text-slate-500 italic">
