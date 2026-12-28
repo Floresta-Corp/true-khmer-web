@@ -12,6 +12,8 @@ export type OnboardingContributionOption = {
   key: OnboardingContributionKey;
   title: string;
   description: string;
+  /** Used instead of `description` while points are switched off. */
+  descriptionWithoutPoints?: string;
   iconKey: OnboardingContributionIconKey;
   layout: OnboardingContributionCardLayout;
 };
@@ -22,6 +24,8 @@ export const onboardingContributionOptions: OnboardingContributionOption[] = [
     title: "Basic Activities",
     description:
       "Browse events, join projects, search and apply for volunteering opportunities, engage in community discussions, and earn points along the way.",
+    descriptionWithoutPoints:
+      "Browse events, join projects, search and apply for volunteering opportunities, and engage in community discussions.",
     iconKey: "community_member",
     layout: "featured",
   },

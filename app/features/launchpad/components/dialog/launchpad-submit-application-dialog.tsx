@@ -30,6 +30,7 @@ import { Separator } from "~/components/ui/separator";
 import { Textarea } from "~/components/ui/textarea";
 import { cn } from "~/lib/utils";
 import { toast } from "sonner";
+import { useFeatures } from "~/hooks/use-features";
 import { useFileDropPaste } from "~/hooks/use-image-drop-paste";
 import { fileMatchesAccept } from "~/lib/file-accept";
 
@@ -170,6 +171,7 @@ export default function LaunchpadSubmitApplicationDialog({
     {},
   );
   const [documents, setDocuments] = useState<File[]>([]);
+  const { points: pointsVisible } = useFeatures();
   const [open, setOpen] = useState(false);
   const [justSubmitted, setJustSubmitted] = useState(false);
 
@@ -355,7 +357,9 @@ export default function LaunchpadSubmitApplicationDialog({
                   Your True Khmer profile will be automatically shared
                 </p>
                 <p className="text-[11px] leading-[16.5px] font-medium text-[rgba(47,111,228,0.70)]">
-                  The project owner will see your profile, tier, and details.
+                  {pointsVisible
+                    ? "The project owner will see your profile, tier, and details."
+                    : "The project owner will see your profile and details."}
                 </p>
               </div>
             </div>

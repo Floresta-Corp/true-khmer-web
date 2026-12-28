@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Form, useActionData } from "react-router";
+import { useFeatures } from "~/hooks/use-features";
 import { OnboardingBackContinueActions } from "~/routes/onboarding/components/onboarding-back-continue-actions";
 import { OnboardingFormError } from "~/routes/onboarding/components/onboarding-form-error";
 import { OnboardingPageShell } from "~/routes/onboarding/components/onboarding-page-shell";
@@ -13,7 +14,10 @@ import {
   withAuthRedirect,
 } from "~/lib/server/auth-response.server";
 import { requireOnboarding } from "~/lib/server/route-guards.server";
-import { onboardingContributionCards } from "~/routes/onboarding/domain/contribution/contribution-cards";
+import {
+  onboardingContributionCards,
+  type OnboardingContributionCard,
+} from "~/routes/onboarding/domain/contribution/contribution-cards";
 import {
   isContributionInputUnchanged,
   parseContributionForm,
@@ -85,6 +89,11 @@ export default function OnboardingContributionPage() {
     () => savedContributionKeys,
   );
   const canContinue = selected.length > 0;
+  const { points: pointsVisible } = useFeatures();
+  const describe = (card: OnboardingContributionCard) =>
+    pointsVisible
+      ? card.description
+      : (card.descriptionWithoutPoints ?? card.description);
 
   function toggleCard(key: string) {
     setSelected((prev) =>
@@ -145,7 +154,7 @@ export default function OnboardingContributionPage() {
             <SelectableContributionCard
               key={featuredContributionCard.key}
               title={featuredContributionCard.title}
-              description={featuredContributionCard.description}
+              description={describe(featuredContributionCard)}
               icon={featuredContributionCard.icon}
               selected={selected.includes(featuredContributionCard.key)}
               onClick={() => toggleCard(featuredContributionCard.key)}
@@ -159,7 +168,7 @@ export default function OnboardingContributionPage() {
               <SelectableContributionCard
                 key={card.key}
                 title={card.title}
-                description={card.description}
+                description={describe(card)}
                 icon={card.icon}
                 selected={selected.includes(card.key)}
                 onClick={() => toggleCard(card.key)}

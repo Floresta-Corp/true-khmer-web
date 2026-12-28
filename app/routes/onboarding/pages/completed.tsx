@@ -1,5 +1,6 @@
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Link } from "react-router";
+import { useFeatures } from "~/hooks/use-features";
 import { withAuthData } from "~/lib/server/auth-response.server";
 import { OnboardingPageShell } from "~/routes/onboarding/components/onboarding-page-shell";
 import { OnboardingRomdoulCorners } from "~/routes/onboarding/components/onboarding-romdoul-corners";
@@ -17,6 +18,8 @@ export function meta() {
 }
 
 export default function OnboardingCompletedPage() {
+  const { points: pointsVisible } = useFeatures();
+
   return (
     <OnboardingPageShell
       headerTitle="Setup Completed!"
@@ -41,42 +44,50 @@ export default function OnboardingCompletedPage() {
         </div>
 
         <p className="tk-fade-up-1 max-w-153.5 text-[20px] leading-7.5 font-medium text-[#65758B]">
-          Your profile is live and you&apos;ve already earned{" "}
-          <span className="font-bold text-[#2F6FE4]">50 points</span> for
-          setting up. Your journey in the{" "}
-          <span className="font-bold">
-            {STARTING_MEMBER_TIER.name} ({STARTING_MEMBER_TIER.khmerName})
-          </span>{" "}
-          tier begins now.
+          {pointsVisible ? (
+            <>
+              Your profile is live and you&apos;ve already earned{" "}
+              <span className="font-bold text-[#2F6FE4]">50 points</span> for
+              setting up. Your journey in the{" "}
+              <span className="font-bold">
+                {STARTING_MEMBER_TIER.name} ({STARTING_MEMBER_TIER.khmerName})
+              </span>{" "}
+              tier begins now.
+            </>
+          ) : (
+            "Your profile is live and your journey with True Khmer begins now."
+          )}
         </p>
 
-        <div className="tk-fade-up-2 w-full max-w-121.5 rounded-2xl border border-[#2F6FE4] bg-[#82CAFF1A] px-5 py-4">
-          <div className="flex items-center gap-3.25">
-            <div className="flex size-6 shrink-0 items-center justify-center text-[#2F6FE4]">
-              <Sparkles size={24} />
-            </div>
-
-            <div className="flex min-w-0 flex-1 items-end justify-between gap-3">
-              <div className="w-54 text-left">
-                <p className="text-sm leading-5 font-semibold text-black">
-                  50 points earned
-                </p>
-                <p className="text-xs leading-5 font-medium text-[#65758B]">
-                  Profile complete
-                </p>
+        {pointsVisible ? (
+          <div className="tk-fade-up-2 w-full max-w-121.5 rounded-2xl border border-[#2F6FE4] bg-[#82CAFF1A] px-5 py-4">
+            <div className="flex items-center gap-3.25">
+              <div className="flex size-6 shrink-0 items-center justify-center text-[#2F6FE4]">
+                <Sparkles size={24} />
               </div>
 
-              <div className="text-right">
-                <p className="text-xs leading-5 font-normal text-[#48566A]">
-                  Current tier
-                </p>
-                <p className="text-base leading-5 font-semibold text-[#2F6FE4]">
-                  {STARTING_MEMBER_TIER.name}
-                </p>
+              <div className="flex min-w-0 flex-1 items-end justify-between gap-3">
+                <div className="w-54 text-left">
+                  <p className="text-sm leading-5 font-semibold text-black">
+                    50 points earned
+                  </p>
+                  <p className="text-xs leading-5 font-medium text-[#65758B]">
+                    Profile complete
+                  </p>
+                </div>
+
+                <div className="text-right">
+                  <p className="text-xs leading-5 font-normal text-[#48566A]">
+                    Current tier
+                  </p>
+                  <p className="text-base leading-5 font-semibold text-[#2F6FE4]">
+                    {STARTING_MEMBER_TIER.name}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        ) : null}
 
         <p className="tk-fade-up-2 max-w-114.75 text-sm leading-5.25 font-normal text-[#65758B]">
           Your suggested first actions are waiting whenever you&apos;re ready.

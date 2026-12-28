@@ -1,4 +1,5 @@
 import { Form, useActionData } from "react-router";
+import { useFeatures } from "~/hooks/use-features";
 import { OnboardingBackContinueActions } from "~/routes/onboarding/components/onboarding-back-continue-actions";
 import { OnboardingCurrentTierCard } from "~/routes/onboarding/components/onboarding-current-tier-card";
 import { OnboardingFormError } from "~/routes/onboarding/components/onboarding-form-error";
@@ -43,17 +44,19 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export function meta() {
-  return [{ title: "Onboarding Tier | True Khmer" }];
+  return [{ title: "Finish Onboarding | True Khmer" }];
 }
 
 export default function OnboardingTierPage() {
   const actionData = useActionData<typeof action>();
+  // With points switched off this stays as the finish step, without the tiers.
+  const { points: pointsVisible } = useFeatures();
   const { tierName, tier, nextTierName, totalPoints } =
     useOnboardingTierProgress();
 
   return (
     <OnboardingPageShell
-      headerTitle="Your Tier"
+      headerTitle={pointsVisible ? "Your Tier" : "All Set"}
       headerTitlePosition="right"
       mainClassName="items-center justify-center px-4 py-6 sm:px-6 sm:py-8 lg:px-20"
     >
@@ -66,7 +69,7 @@ export default function OnboardingTierPage() {
         <OnboardingStepIntro
           currentStep={4}
           totalSteps={4}
-          stepLabel="Your Starting Rank"
+          stepLabel={pointsVisible ? "Your Starting Rank" : "You're All Set"}
           stepBadgeClassName="rounded-full border border-black/10 px-3 py-1.5 sm:px-3.75 sm:py-2"
           stepTextClassName="text-[10px] uppercase tracking-[0.12em] text-[#2F6FE4] sm:text-xs sm:tracking-widest"
           titleClassName="text-[22px] font-semibold leading-7 tracking-[-0.55px] text-[#1D283A] sm:text-[26.25px] sm:leading-[31.5px] sm:tracking-[-0.6563px]"
@@ -77,29 +80,37 @@ export default function OnboardingTierPage() {
             </>
           }
           description={
-            <>
-              Every True Khmer member starts at the{" "}
-              <span className="font-bold">
-                {tierName} ({tier.khmerName})
-              </span>{" "}
-              tier, &ldquo;{tier.meaning.toLowerCase()}&rdquo; in Khmer, but
-              there are greater tiers to earn. Your actions shape how fast you
-              rise.
-            </>
+            pointsVisible ? (
+              <>
+                Every True Khmer member starts at the{" "}
+                <span className="font-bold">
+                  {tierName} ({tier.khmerName})
+                </span>{" "}
+                tier, &ldquo;{tier.meaning.toLowerCase()}&rdquo; in Khmer, but
+                there are greater tiers to earn. Your actions shape how fast you
+                rise.
+              </>
+            ) : (
+              "Your profile is ready. Finish up to start exploring True Khmer."
+            )
           }
         />
 
-        <div className="tk-fade-up-1">
-          <OnboardingCurrentTierCard
-            tierName={tierName}
-            tier={tier}
-            nextTierName={nextTierName}
-            totalPoints={totalPoints}
-          />
-        </div>
-        <div className="tk-fade-up-2">
-          <OnboardingTierPathCard />
-        </div>
+        {pointsVisible ? (
+          <>
+            <div className="tk-fade-up-1">
+              <OnboardingCurrentTierCard
+                tierName={tierName}
+                tier={tier}
+                nextTierName={nextTierName}
+                totalPoints={totalPoints}
+              />
+            </div>
+            <div className="tk-fade-up-2">
+              <OnboardingTierPathCard />
+            </div>
+          </>
+        ) : null}
 
         {actionData?.errors?.form ? (
           <div className="tk-fade-up-2">

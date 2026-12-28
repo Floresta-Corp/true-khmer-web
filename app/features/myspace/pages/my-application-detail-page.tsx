@@ -29,6 +29,7 @@ import {
   isClosedBySystem,
 } from "../components/applied-role-card";
 import ApplicationStatusConfirmDialog from "../components/application-status-confirm-dialog";
+import { useFeatures } from "~/hooks/use-features";
 import { CompletedNextStepsCard } from "../components/completed-next-steps-card";
 import { DetailAndContactCard } from "../components/detail-and-contact-card";
 import { ProjectOverviewCard } from "../components/project-overview-card";
@@ -324,6 +325,7 @@ export default function MyApplicationDetailPage() {
   );
   const pendingArchiveAction = useRef<"archive" | "unarchive" | null>(null);
   const prefersReducedMotion = useReducedMotion();
+  const { points: pointsVisible } = useFeatures();
   const [copiedPostingLink, setCopiedPostingLink] = useState(false);
 
   const detail = application;
@@ -406,7 +408,9 @@ export default function MyApplicationDetailPage() {
   const roleAccent = getRoleAccent(roleStatus, closedBySystem);
   const isCompleted = roleStatus.toUpperCase() === "COMPLETED";
   const selectedRoleNumber = selectedRole ? roles.indexOf(selectedRole) + 1 : 0;
-  const rewardPoints = Number(detail.opportunity.impactRewardPoints ?? 0);
+  const rewardPoints = pointsVisible
+    ? Number(detail.opportunity.impactRewardPoints ?? 0)
+    : null;
   const scheduleLabel = [
     detail.opportunity.startDate,
     detail.opportunity.endDate,
@@ -689,7 +693,7 @@ export default function MyApplicationDetailPage() {
               >
                 <CompletedNextStepsCard
                   sourceType={sourceType}
-                  pointsEarned={detail.pointsEarned}
+                  pointsEarned={pointsVisible ? detail.pointsEarned : 0}
                 />
               </motion.div>
             ) : null}

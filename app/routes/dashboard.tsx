@@ -23,6 +23,7 @@ import {
   FileText,
 } from "lucide-react";
 import { resolveImageURL } from "~/lib/utils";
+import { useFeatures } from "~/hooks/use-features";
 
 // This loader acts as middleware — it requires auth
 export async function loader({ request }: Route.LoaderArgs) {
@@ -38,6 +39,7 @@ export function meta() {
 
 export default function DashboardPage() {
   const { user } = useLoaderData<typeof loader>();
+  const { points: pointsVisible } = useFeatures();
   const displayName = user?.name || user.email?.split("@")[0] || "User";
   const profileImage = resolveImageURL(user?.profile?.avatarKey);
   const capitalizedName =
@@ -67,16 +69,17 @@ export default function DashboardPage() {
 
           {/* Mobile: Centered stacked layout / Desktop: Side-by-side */}
           <div className="relative">
-            {/* TIER BENEFITS link - top right on mobile, repositioned on desktop */}
-            <div className="mb-4 flex justify-center md:absolute md:top-0 md:right-0 md:mb-0 md:justify-end">
-              <Link
-                to="#"
-                className="flex items-center gap-1 text-sm font-medium text-blue-600 hover:underline"
-              >
-                TIER BENEFITS
-                <ArrowUpRight className="h-3 w-3" />
-              </Link>
-            </div>
+            {pointsVisible ? (
+              <div className="mb-4 flex justify-center md:absolute md:top-0 md:right-0 md:mb-0 md:justify-end">
+                <Link
+                  to="#"
+                  className="flex items-center gap-1 text-sm font-medium text-blue-600 hover:underline"
+                >
+                  TIER BENEFITS
+                  <ArrowUpRight className="h-3 w-3" />
+                </Link>
+              </div>
+            ) : null}
 
             <div className="flex flex-col items-center justify-between gap-6 md:flex-row md:items-center">
               {/* Left: Avatar + Welcome */}
@@ -133,41 +136,43 @@ export default function DashboardPage() {
               </div>
 
               {/* Right: Stats - stacked vertically on mobile */}
-              <div className="flex w-full flex-col items-center gap-3 md:w-auto md:items-end">
-                <div className="flex w-full flex-col gap-2 sm:flex-row sm:gap-4 md:w-auto">
-                  <div className="flex items-center justify-center gap-3 rounded-xl border border-gray-100 bg-gray-50 px-4 py-3 sm:py-2.5 md:justify-start">
-                    <Trophy className="h-5 w-5 shrink-0 text-blue-500 sm:h-4 sm:w-4" />
-                    <div>
-                      <p className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">
-                        Current Tier
-                      </p>
-                      <p className="text-sm font-bold text-gray-800">
-                        Arun Tier
-                      </p>
+              {pointsVisible ? (
+                <div className="flex w-full flex-col items-center gap-3 md:w-auto md:items-end">
+                  <div className="flex w-full flex-col gap-2 sm:flex-row sm:gap-4 md:w-auto">
+                    <div className="flex items-center justify-center gap-3 rounded-xl border border-gray-100 bg-gray-50 px-4 py-3 sm:py-2.5 md:justify-start">
+                      <Trophy className="h-5 w-5 shrink-0 text-blue-500 sm:h-4 sm:w-4" />
+                      <div>
+                        <p className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">
+                          Current Tier
+                        </p>
+                        <p className="text-sm font-bold text-gray-800">
+                          Arun Tier
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center justify-center gap-3 rounded-xl border border-gray-100 bg-gray-50 px-4 py-3 sm:py-2.5 md:justify-start">
-                    <Star className="h-5 w-5 shrink-0 text-amber-500 sm:h-4 sm:w-4" />
-                    <div>
-                      <p className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">
-                        My Points
-                      </p>
-                      <p className="text-sm font-bold text-gray-800">
-                        120 Seeds
-                      </p>
+                    <div className="flex items-center justify-center gap-3 rounded-xl border border-gray-100 bg-gray-50 px-4 py-3 sm:py-2.5 md:justify-start">
+                      <Star className="h-5 w-5 shrink-0 text-amber-500 sm:h-4 sm:w-4" />
+                      <div>
+                        <p className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">
+                          My Points
+                        </p>
+                        <p className="text-sm font-bold text-gray-800">
+                          120 Seeds
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center justify-center gap-3 rounded-xl border border-gray-100 bg-gray-50 px-4 py-3 sm:py-2.5 md:justify-start">
-                    <Hash className="h-5 w-5 shrink-0 text-blue-500 sm:h-4 sm:w-4" />
-                    <div>
-                      <p className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">
-                        Global Rank
-                      </p>
-                      <p className="text-sm font-bold text-gray-800">#46</p>
+                    <div className="flex items-center justify-center gap-3 rounded-xl border border-gray-100 bg-gray-50 px-4 py-3 sm:py-2.5 md:justify-start">
+                      <Hash className="h-5 w-5 shrink-0 text-blue-500 sm:h-4 sm:w-4" />
+                      <div>
+                        <p className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">
+                          Global Rank
+                        </p>
+                        <p className="text-sm font-bold text-gray-800">#46</p>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
+              ) : null}
             </div>
           </div>
         </div>

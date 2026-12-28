@@ -26,6 +26,7 @@ export type OnboardingContributionCard = {
   key: OnboardingContributionKey;
   title: string;
   description: string;
+  descriptionWithoutPoints?: string;
   icon: LucideIcon;
   layout: OnboardingContributionCardLayout;
 };
@@ -35,6 +36,7 @@ export const onboardingContributionCards: OnboardingContributionCard[] =
     key: option.key,
     title: option.title,
     description: option.description,
+    descriptionWithoutPoints: option.descriptionWithoutPoints,
     icon: contributionIconByKey[option.iconKey],
     layout: option.layout,
   }));

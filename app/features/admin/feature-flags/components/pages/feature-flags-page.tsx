@@ -23,6 +23,8 @@ const FEATURE_DESCRIPTIONS: Record<FeatureKey, string> = {
   events: "Event pages, My Events and My Tickets.",
   launchpad: "Launchpad projects, applications and My Launchpad.",
   education: "Courses, My Classes and Course Listing.",
+  points:
+    "Points, tiers, rank and the leaderboard. Members keep earning points while this is off; they just can't see them.",
 };
 
 function formatChangedAt(value: string) {
