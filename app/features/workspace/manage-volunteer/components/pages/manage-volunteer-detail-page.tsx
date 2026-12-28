@@ -1,4 +1,4 @@
-import { useLoaderData } from "react-router";
+import { useLoaderData, useNavigation } from "react-router";
 import { CalendarRange, EyeOff, HandHeart, Share2 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { ManagePostDetailLoaderData } from "../../services/manage-volunteer-detail.loader";
@@ -8,6 +8,7 @@ import { formatDate } from "~/features/events/lib/event-formatters";
 import type { ManagePostStatus } from "~/features/workspace/manage-volunteer/types";
 import { cn } from "~/lib/utils";
 import BackToButton from "~/components/back-to-button";
+import SpacePagination from "~/components/space-pagination";
 import SuspensionNoticeDialog from "~/components/suspension-notice-dialog";
 import { useDismissibleNotice } from "~/hooks/use-dismissible-notice";
 import ManagePostOption from "../dropdown/manage-volunteer-option";
@@ -23,8 +24,9 @@ const STATUS_STYLES: Record<ManagePostStatus, string> = {
 };
 
 export default function ManagePostingDetailPage() {
-  const { postDetail, suspension } =
+  const { postDetail, pagination, suspension } =
     useLoaderData<ManagePostDetailLoaderData>();
+  const navigation = useNavigation();
   const prefersReducedMotion = useReducedMotion();
 
   const isSuspended = postDetail?.posting?.status === "SUSPENDED";
@@ -138,6 +140,18 @@ export default function ManagePostingDetailPage() {
             postingId={postDetail?.posting?.id ?? ""}
           />
         </div>
+
+        {pagination && (
+          <div className="mt-6">
+            <SpacePagination
+              total={pagination.total}
+              totalPages={pagination.totalPages}
+              pageSize={pagination.limit}
+              itemLabel="applicants"
+              disabled={navigation.state !== "idle"}
+            />
+          </div>
+        )}
       </div>
     </motion.div>
   );

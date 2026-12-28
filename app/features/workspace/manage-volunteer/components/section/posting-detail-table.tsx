@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useNavigation, useSearchParams } from "react-router";
 import { Search } from "lucide-react";
 import { Avatar, AvatarImage } from "~/components/ui/avatar";
 import { Badge } from "~/components/ui/badge";
@@ -56,6 +56,8 @@ const normalizeStatus = (status: string): ApplicantStatusAction => {
   };
   return map[status?.toUpperCase()] ?? "new";
 };
+
+const SEARCH_DEBOUNCE_MS = 400;
 
 type Props = {
   applicants: Applicant[];
@@ -115,16 +117,30 @@ export default function ManagePostingDetailTable({
     searchParams.get("search") ?? "",
   );
 
-  const handleSearch = (value: string) => {
-    const params = new URLSearchParams(searchParams);
-    params.delete("page");
-    if (value) {
-      params.set("search", value);
-    } else {
-      params.delete("search");
-    }
-    setSearchParams(params, { replace: true });
-  };
+  // Typed but not yet applied to the URL; null when there is nothing to apply.
+  const [pendingSearch, setPendingSearch] = useState<string | null>(null);
+  const { state: navigationState } = useNavigation();
+
+  // Waits for any navigation to settle, so a late search can't undo a tab
+  // change or pull the user back to a page they are leaving.
+  useEffect(() => {
+    if (pendingSearch === null || navigationState !== "idle") return;
+
+    const timer = setTimeout(() => {
+      setPendingSearch(null);
+      const params = new URLSearchParams(searchParams);
+      if ((params.get("search") ?? "") === pendingSearch) return;
+      params.delete("page");
+      if (pendingSearch) {
+        params.set("search", pendingSearch);
+      } else {
+        params.delete("search");
+      }
+      setSearchParams(params, { replace: true });
+    }, SEARCH_DEBOUNCE_MS);
+
+    return () => clearTimeout(timer);
+  }, [pendingSearch, navigationState, searchParams, setSearchParams]);
 
   const getDisplayStatus = (applicant: Applicant): ApplicantStatusAction => {
     return normalizeStatus(applicant.overallStatus);
@@ -155,7 +171,7 @@ export default function ManagePostingDetailTable({
               value={searchInput}
               onChange={(e) => {
                 setSearchInput(e.target.value);
-                handleSearch(e.target.value);
+                setPendingSearch(e.target.value);
               }}
             />
           </div>

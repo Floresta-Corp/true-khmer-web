@@ -52,20 +52,10 @@ export async function manageVolunteerDetailLoader({
 
   const candidateId = url.searchParams.get("candidateId");
 
-  const filterCompletedLocally = filter === "completed";
-  const search = url.searchParams.get("search")?.trim() ?? "";
-  const searchLower = search.toLowerCase();
-  const filterApplicantsLocally = filterCompletedLocally || search.length > 0;
   const [result, candidateNoteResult] = await Promise.all([
     getManagePostDetail(
       request,
-      {
-        // The API search currently only covers applicant names. Fetch the
-        // filtered status set and match both names and emails below.
-        search: undefined,
-        filter: filterCompletedLocally ? "all" : filter,
-        page: filterApplicantsLocally ? 1 : page,
-      },
+      { search: url.searchParams.get("search") ?? undefined, filter, page },
       params.id,
     ),
     candidateId
@@ -73,62 +63,7 @@ export async function manageVolunteerDetailLoader({
       : Promise.resolve(null),
   ]);
 
-  let postDetail = result?.data?.detail ?? null;
-
-  if (filterApplicantsLocally && postDetail) {
-    const firstPage = postDetail;
-    const remainingPages = await Promise.all(
-      Array.from(
-        { length: Math.max(0, firstPage.pagination.totalPages - 1) },
-        (_, i) =>
-          getManagePostDetail(
-            request,
-            {
-              search: undefined,
-              filter: filterCompletedLocally ? "all" : filter,
-              page: i + 2,
-              limit: firstPage.pagination.limit,
-            },
-            params.id,
-          ),
-      ),
-    );
-    const matchingApplicants = [
-      ...firstPage.applicants,
-      ...remainingPages.flatMap(
-        (pageResult) => pageResult?.data?.detail?.applicants ?? [],
-      ),
-    ].filter((applicant) => {
-      const matchesStatus =
-        !filterCompletedLocally || applicant.overallStatus === "COMPLETED";
-      const queryMatches =
-        !searchLower ||
-        applicant.candidate.name.toLowerCase().includes(searchLower) ||
-        applicant.candidate.email.toLowerCase().includes(searchLower);
-
-      return matchesStatus && queryMatches;
-    });
-    const limit = firstPage.pagination.limit;
-    const requestedPage = page ?? 1;
-    const totalPages = Math.ceil(matchingApplicants.length / limit);
-    const pagination: PostDetailPagination = {
-      ...firstPage.pagination,
-      page: requestedPage,
-      total: matchingApplicants.length,
-      totalPages,
-      hasPreviousPage: requestedPage > 1,
-      hasNextPage: requestedPage < totalPages,
-    };
-
-    postDetail = {
-      ...firstPage,
-      applicants: matchingApplicants.slice(
-        (requestedPage - 1) * limit,
-        requestedPage * limit,
-      ),
-      pagination,
-    };
-  }
+  const postDetail = result?.data?.detail ?? null;
 
   const suspension =
     postDetail?.posting?.status === "SUSPENDED"
