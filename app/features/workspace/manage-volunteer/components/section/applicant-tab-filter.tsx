@@ -8,7 +8,8 @@ type FilterType =
   | "in_review"
   | "approved"
   | "confirmed"
-  | "declined";
+  | "declined"
+  | "completed";
 
 const FILTER = [
   { label: "All", value: "all" },
@@ -17,6 +18,7 @@ const FILTER = [
   { label: "Approved", value: "approved" },
   { label: "Confirmed", value: "confirmed" },
   { label: "Declined", value: "declined" },
+  { label: "Completed", value: "completed" },
 ];
 
 const VALID_FILTER = [
@@ -26,6 +28,7 @@ const VALID_FILTER = [
   "approved",
   "confirmed",
   "declined",
+  "completed",
 ] as const;
 
 function isValidFilter(value: string | null): value is FilterType {
@@ -39,6 +42,7 @@ export default function ApplicantTabRange() {
 
   const handleTypeChange = (range: string) => {
     const params = new URLSearchParams(searchParams);
+    params.delete("page");
     if (!range || range === "all") {
       params.delete("filter");
     } else {

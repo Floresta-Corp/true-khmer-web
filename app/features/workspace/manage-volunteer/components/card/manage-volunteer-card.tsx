@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router";
-import { ClipboardList, HandHeart, Target, UsersRound } from "lucide-react";
+import { HandHeart, Target, UsersRound } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { cn, resolveImageURL } from "~/lib/utils";
 import { motion } from "motion/react";
@@ -144,26 +144,13 @@ export default function ManagePostCard({ posting, index = 0 }: Props) {
         </div>
 
         <div className="mt-5" onClick={(e) => e.stopPropagation()}>
-          {isCompleted ? (
-            <Button
-              variant="outline"
-              className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-sm font-semibold tracking-wider text-slate-600 transition-all hover:bg-blue-600 hover:text-white active:scale-[0.98]"
-              asChild
-            >
-              <Link to={cardHref}>
-                <ClipboardList className="size-4" />
-                View Report
-              </Link>
-            </Button>
-          ) : (
-            <Button
-              variant="outline"
-              className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-sm font-semibold tracking-wider text-slate-500 transition-all hover:bg-blue-600 hover:text-white active:scale-[0.98]"
-              asChild
-            >
-              <Link to={cardHref}>Review Volunteers</Link>
-            </Button>
-          )}
+          <Button
+            variant="outline"
+            className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-sm font-semibold tracking-wider text-slate-500 transition-all hover:bg-blue-600 hover:text-white active:scale-[0.98]"
+            asChild
+          >
+            <Link to={cardHref}>Review Volunteers</Link>
+          </Button>
         </div>
       </div>
     </motion.div>

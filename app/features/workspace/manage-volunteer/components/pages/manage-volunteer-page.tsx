@@ -18,7 +18,8 @@ type FilterType =
   | "in_progress"
   | "canceled"
   | "completed"
-  | "filled";
+  | "filled"
+  | "suspended";
 
 const VALID_STATUS_VALUES = [
   "all",
@@ -28,6 +29,7 @@ const VALID_STATUS_VALUES = [
   "canceled",
   "completed",
   "filled",
+  "suspended",
 ] as const;
 
 const SEARCH_DEBOUNCE_MS = 400;

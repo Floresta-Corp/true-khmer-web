@@ -22,7 +22,8 @@ const COPY: Record<
   },
   mark_complete: {
     title: "Mark as Completed",
-    description: "Mark this posting as completed. This action is irreversible.",
+    description:
+      "Mark this posting as completed. Once completed, this posting can no longer be cancelled.",
   },
 };
 

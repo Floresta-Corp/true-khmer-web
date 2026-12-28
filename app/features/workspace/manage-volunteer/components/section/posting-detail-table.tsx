@@ -117,6 +117,7 @@ export default function ManagePostingDetailTable({
 
   const handleSearch = (value: string) => {
     const params = new URLSearchParams(searchParams);
+    params.delete("page");
     if (value) {
       params.set("search", value);
     } else {
