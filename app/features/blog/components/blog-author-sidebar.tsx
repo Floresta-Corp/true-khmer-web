@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import AuthorCard from "~/components/author-card";
+import { countText } from "~/lib/plural";
 import { formatDate } from "~/lib/time";
 import type { ResolvedBlogAuthor } from "~/lib/blog-author";
 import type { PublicBlogPostListingItemResponse } from "~/types/api-client";
@@ -25,7 +26,7 @@ export default function BlogAuthorSidebar({
   const postedLabel =
     storyCount === null
       ? (author.role ?? "Author")
-      : `${storyCount} ${storyCount === 1 ? "story" : "stories"}`;
+      : countText(storyCount, "story", "stories");
 
   return (
     <AuthorCard

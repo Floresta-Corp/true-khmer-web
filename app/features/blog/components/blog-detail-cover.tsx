@@ -2,6 +2,7 @@ import { Clock, MessageCircle } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import AuthorCard from "~/components/author-card";
 import { resolveBlogAuthor } from "~/lib/blog-author";
+import { countText } from "~/lib/plural";
 import { formatDate } from "~/lib/time";
 import { cn } from "~/lib/utils";
 import type { PublicBlogPostResponse } from "~/types/api-client";
@@ -83,7 +84,7 @@ export default function BlogDetailCover({
           <>
             <Link
               to={{ search: location.search, hash: "#comments" }}
-              aria-label={`${commentCount} comments`}
+              aria-label={countText(commentCount, "comment")}
               className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[16px] px-2 text-[13px] font-semibold text-slate-500 no-underline transition-colors hover:bg-[#eff3f8] hover:text-slate-600 hover:no-underline"
             >
               <MessageCircle className="size-4" />

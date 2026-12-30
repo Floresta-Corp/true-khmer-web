@@ -41,9 +41,8 @@ export default function BlogCommentCard({
   const containsTargetReply = replies.some(
     (reply) => reply.id === targetCommentId,
   );
-  const [accordionValue, setAccordionValue] = useState<string | undefined>(
-    containsTargetReply ? "replies" : undefined,
-  );
+
+  const [accordionValue, setAccordionValue] = useState("");
   const cardRef = useRef<HTMLElement>(null);
   const isHighlighted = targetCommentId === comment.id;
   const [showAnimation, setShowAnimation] = useState(false);

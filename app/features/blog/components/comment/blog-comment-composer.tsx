@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useFetcher, useRevalidator, useRouteLoaderData } from "react-router";
+import { useFetcher, useRouteLoaderData } from "react-router";
+import { toast } from "sonner";
 import type { loader as appLayoutLoader } from "~/layout/app-layout";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
@@ -25,7 +26,6 @@ export default function BlogCommentComposer({
   onSuccess,
 }: BlogCommentComposerProps) {
   const fetcher = useFetcher();
-  const revalidator = useRevalidator();
   const appLayoutData =
     useRouteLoaderData<typeof appLayoutLoader>("layout/app-layout");
   const { displayName, initials, profileImage } = useUserDisplay(
@@ -42,8 +42,10 @@ export default function BlogCommentComposer({
       setBody("");
       setIsFocused(false);
       onSuccess?.();
-      revalidator.revalidate();
     },
+    // The text stays in the box, so the reader can try again.
+    onError: (message) =>
+      toast.error(message ?? "Could not post your comment."),
   });
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -79,6 +81,7 @@ export default function BlogCommentComposer({
           name="body"
           rows={1}
           placeholder={placeholder}
+          aria-label={placeholder}
           disabled={isSubmitting}
           value={body}
           onChange={(event) => setBody(event.target.value)}

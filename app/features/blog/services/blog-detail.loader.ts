@@ -62,25 +62,11 @@ interface AuthorSidebarData {
   setCookie: string | undefined;
 }
 
-class SidebarTimeoutError extends Error {}
-
-function emptyAuthorSidebar(): AuthorSidebarData {
-  return {
-    authorBio: null,
-    authorPosts: [],
-    authorStoryCount: null,
-    setCookie: undefined,
-  };
-}
-
 /** Rejects if `promise` has not settled in time. Does not cancel its request. */
 async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => reject(new SidebarTimeoutError(`Timed out after ${ms} ms`)),
-      ms,
-    );
+    timer = setTimeout(() => reject(new Error(`Timed out after ${ms} ms`)), ms);
   });
   try {
     return await Promise.race([promise, timeout]);
@@ -89,108 +75,82 @@ async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   }
 }
 
+async function readForSidebar<T>(
+  label: string,
+  read: Promise<T>,
+): Promise<T | null> {
+  try {
+    return await withTimeout(read, AUTHOR_SIDEBAR_TIMEOUT_MS);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    console.warn(
+      `[blog] ${label} unavailable; rendering without it: ${reason}`,
+    );
+    return null;
+  }
+}
+
+async function getAuthorStories(
+  request: Request,
+  authorId: string,
+  currentPostId: string,
+) {
+  const readPage = (page: number) =>
+    getPublicBlogPosts(request, {
+      page,
+      pageSize: AUTHOR_POSTS_PAGE_SIZE,
+      sort: "newest",
+    });
+
+  const firstPage = await readPage(1);
+  const totalPages = Math.max(1, firstPage.data.meta.totalPages);
+  const lastPage = Math.min(totalPages, AUTHOR_POSTS_MAX_PAGES);
+  const remainingPages = await Promise.all(
+    Array.from({ length: lastPage - 1 }, (_, index) =>
+      readOptional("author blog posts", () => readPage(index + 2)),
+    ),
+  );
+
+  const pages = [firstPage, ...remainingPages];
+  const otherPosts = pages
+    .flatMap((page) => page?.data.data ?? [])
+    .filter(
+      (listingPost) =>
+        listingPost.id !== currentPostId &&
+        // Same byline rule as the story: a typed name is not this account.
+        resolveBlogAuthor(listingPost).id === authorId,
+    );
+  const scannedAllPages =
+    totalPages <= AUTHOR_POSTS_MAX_PAGES && pages.every(Boolean);
+
+  return {
+    posts: otherPosts.slice(0, AUTHOR_POSTS_LIMIT),
+    storyCount: scannedAllPages ? otherPosts.length + 1 : null,
+  };
+}
+
 async function getAuthorSidebarData(
   request: Request,
   post: PublicBlogPostResponse,
 ): Promise<AuthorSidebarData> {
   const authorId = resolveBlogAuthor(post).id;
-  if (!authorId) {
-    return emptyAuthorSidebar();
-  }
-
-  const profilePromise = (async () => {
-    let authorBio: string | null = null;
-    let setCookie: string | undefined;
-    try {
-      const profileResult = await GetProfileById(request, authorId);
-      setCookie = profileResult.setCookie;
-      if (profileResult.data.access.profile) {
-        authorBio = profileResult.data.profile.profile.bio;
-      }
-    } catch (error) {
-      if (error instanceof ProtectedApiError) {
-        console.warn(
-          `[api] public author profile ${authorId} unavailable (${error.status}); rendering without author bio`,
-        );
-      } else {
-        throw error;
-      }
-    }
-    return { authorBio, setCookie };
-  })();
-
-  const listingPromise = (async () => {
-    const authorPosts: PublicBlogPostListingItemResponse[] = [];
-    let authorStoryCount: number | null = null;
-
-    const collect = (posts: PublicBlogPostListingItemResponse[]) => {
-      for (const listingPost of posts) {
-        if (
-          resolveBlogAuthor(listingPost).id === authorId &&
-          listingPost.id !== post.id
-        ) {
-          authorPosts.push(listingPost);
-        }
-      }
-    };
-
-    const firstPage = await readOptional("author blog posts", () =>
-      getPublicBlogPosts(request, {
-        page: 1,
-        pageSize: AUTHOR_POSTS_PAGE_SIZE,
-        sort: "newest",
-      }),
-    );
-
-    if (firstPage) {
-      collect(firstPage.data.data);
-      const totalPages = Math.max(1, firstPage.data.meta.totalPages);
-      const lastPage = Math.min(totalPages, AUTHOR_POSTS_MAX_PAGES);
-      let scannedAllPages = totalPages <= AUTHOR_POSTS_MAX_PAGES;
-
-      if (lastPage > 1) {
-        const remainingPages = await Promise.all(
-          Array.from({ length: lastPage - 1 }, (_, index) =>
-            readOptional("author blog posts", () =>
-              getPublicBlogPosts(request, {
-                page: index + 2,
-                pageSize: AUTHOR_POSTS_PAGE_SIZE,
-                sort: "newest",
-              }),
-            ),
-          ),
-        );
-        for (const pageResult of remainingPages) {
-          if (pageResult) {
-            collect(pageResult.data.data);
-          } else {
-            scannedAllPages = false;
-          }
-        }
-      }
-
-      if (scannedAllPages) {
-        authorStoryCount = authorPosts.length + 1;
-      }
-    }
-
-    return {
-      authorPosts: authorPosts.slice(0, AUTHOR_POSTS_LIMIT),
-      authorStoryCount,
-    };
-  })();
-
-  // Profile and listings are independent; start both before awaiting either.
-  const [profile, listing] = await Promise.all([
-    profilePromise,
-    listingPromise,
-  ]);
+  const [profile, stories] = authorId
+    ? await Promise.all([
+        readForSidebar("author profile", GetProfileById(request, authorId)),
+        readForSidebar(
+          "author stories",
+          getAuthorStories(request, authorId, post.id),
+        ),
+      ])
+    : [null, null];
 
   return {
-    authorBio: profile.authorBio,
-    authorPosts: listing.authorPosts,
-    authorStoryCount: listing.authorStoryCount,
-    setCookie: profile.setCookie,
+    authorBio: profile?.data.access.profile
+      ? profile.data.profile.profile.bio
+      : null,
+    authorPosts: stories?.posts ?? [],
+    authorStoryCount: stories?.storyCount ?? null,
+    setCookie: profile?.setCookie,
   };
 }
 
@@ -214,18 +174,7 @@ export async function blogDetailLoader({ request, params }: Route.LoaderArgs) {
       readOptional("blog comments", () =>
         getBlogComments(sessionRequest, result.data.post.id, commentSort),
       ),
-      withTimeout(
-        getAuthorSidebarData(sessionRequest, result.data.post),
-        AUTHOR_SIDEBAR_TIMEOUT_MS,
-      ).catch((error) => {
-        if (error instanceof SidebarTimeoutError) {
-          console.warn(
-            `[blog] author sidebar timed out for post ${result.data.post.id}; rendering without it`,
-          );
-          return emptyAuthorSidebar();
-        }
-        throw error;
-      }),
+      getAuthorSidebarData(sessionRequest, result.data.post),
     ]);
     const setCookie =
       authorSidebar.setCookie ?? commentsResult?.setCookie ?? result.setCookie;
@@ -240,7 +189,7 @@ export async function blogDetailLoader({ request, params }: Route.LoaderArgs) {
         commentTotal: commentsResult?.data.total ?? 0,
         commentSort,
         viewer: toCommentViewer(user),
-        listenAvailable: isListenAvailable() || import.meta.env.DEV,
+        listenAvailable: isListenAvailable(),
         authorBio: authorSidebar.authorBio,
         authorPosts: authorSidebar.authorPosts,
         authorStoryCount: authorSidebar.authorStoryCount,

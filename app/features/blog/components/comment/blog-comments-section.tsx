@@ -87,7 +87,7 @@ export default function BlogCommentsSection({
     >
       <div className="flex items-center justify-between border-t pt-10">
         <h3 className="flex gap-3 text-lg font-bold text-gray-900 md:text-xl dark:text-white">
-          Comments <span className="text-gray-900">({total})</span>
+          Comments <span>({total})</span>
         </h3>
         <div className="flex items-center gap-3">
           <p className="text-sm leading-5 font-semibold text-[#595c5e]">
