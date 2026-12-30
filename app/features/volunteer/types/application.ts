@@ -9,8 +9,11 @@ export type SupportingDocument = z.infer<typeof SupportingDocumentSchema>;
 
 export const ApplyApplicationInputSchema = z.object({
   roleId: z.string(),
-  availability: z.string(),
-  relevantExperience: z.string(),
+  availability: z
+    .string()
+    .min(1, "Availability is required")
+    .max(500, "Availability must be 500 characters or fewer"),
+  relevantExperience: z.string().min(1, "Relevant experience is required"),
   supportingDocuments: z.array(SupportingDocumentSchema).optional(),
 });
 

@@ -55,6 +55,55 @@ function getSourceTypeStyle(sourceType: Application["sourceType"]) {
   }
 }
 
+function getApplicationStatusBadge(status: string | null | undefined) {
+  switch (status?.toUpperCase()) {
+    case "SUBMITTED":
+    case "UNDER_REVIEW":
+      return {
+        label: "Pending",
+        className:
+          "border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-400",
+      };
+    case "APPROVED":
+    case "CONFIRMED":
+      return {
+        label: "Approved",
+        className:
+          "border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-400",
+      };
+    case "DECLINED":
+    case "COMPLETED":
+    case "WITHDRAWN":
+      return {
+        label: "Closed",
+        className:
+          "border border-rose-200/70 bg-rose-50/80 text-rose-600/80 dark:border-rose-900/40 dark:bg-rose-950/20 dark:text-rose-400/80",
+      };
+    default:
+      return null;
+  }
+}
+
+function ApplicationStatusBadge({
+  status,
+}: {
+  status: string | null | undefined;
+}) {
+  const badge = getApplicationStatusBadge(status);
+  if (!badge) return null;
+
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold whitespace-nowrap lg:px-3 lg:text-[11px]",
+        badge.className,
+      )}
+    >
+      {badge.label}
+    </span>
+  );
+}
+
 function formatDate(dateString: string | null): string {
   if (!dateString) return "-";
   const date = new Date(dateString);
@@ -273,6 +322,7 @@ function ApplicationGroupCard({ application }: { application: Application }) {
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-2 lg:mt-5 lg:gap-2.5">
+                <ApplicationStatusBadge status={application.status} />
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F3F4] px-2.5 py-1 text-[10px] font-bold whitespace-nowrap text-[#5F6368] lg:px-3 lg:text-[11px] dark:bg-slate-800 dark:text-slate-300">
                   <BadgeCheck className="size-3.5 shrink-0 text-blue-500" />
                   {application.totalRoleApplied} applied{" "}
@@ -381,6 +431,7 @@ function ApplicationApprovedCard({
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-2 lg:mt-5 lg:gap-2.5">
+                <ApplicationStatusBadge status={application.status} />
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F3F4] px-2.5 py-1 text-[10px] font-bold whitespace-nowrap text-[#5F6368] lg:px-3 lg:text-[11px] dark:bg-slate-800 dark:text-slate-300">
                   <BadgeCheck className="size-3.5 shrink-0 text-blue-500" />
                   {application.totalRoleApplied} applied{" "}

@@ -13,7 +13,9 @@ import {
 
 interface ApplicationStatusConfirmDialogProps {
   action: "accept" | "decline" | "withdraw";
-  trigger: ReactNode;
+  trigger?: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   onConfirm: () => void;
   isSubmitting: boolean;
   /** Withdraw only: how many roles the withdrawal covers. */
@@ -23,6 +25,8 @@ interface ApplicationStatusConfirmDialogProps {
 export default function ApplicationStatusConfirmDialog({
   action,
   trigger,
+  open,
+  onOpenChange,
   onConfirm,
   isSubmitting,
   pendingRoleCount = 1,
@@ -43,8 +47,8 @@ export default function ApplicationStatusConfirmDialog({
       : "Are you sure you want to accept this position? This will confirm your participation in the project.";
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
 
       <DialogContent className="max-w-sm rounded-2xl p-6">
         <DialogTitle className="text-xl font-bold text-[#202124] dark:text-white">
