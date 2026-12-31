@@ -71,8 +71,13 @@ function getApplicationStatusBadge(status: string | null | undefined) {
         className:
           "border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-400",
       };
-    case "DECLINED":
     case "COMPLETED":
+      return {
+        label: "Completed",
+        className:
+          "border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-400",
+      };
+    case "DECLINED":
     case "WITHDRAWN":
       return {
         label: "Closed",

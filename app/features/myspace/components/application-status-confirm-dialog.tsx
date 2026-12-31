@@ -20,6 +20,8 @@ interface ApplicationStatusConfirmDialogProps {
   isSubmitting: boolean;
   /** Withdraw only: how many roles the withdrawal covers. */
   pendingRoleCount?: number;
+  /** Withdraw only: another role has an offer, which the withdrawal keeps. */
+  keepsOffer?: boolean;
 }
 
 export default function ApplicationStatusConfirmDialog({
@@ -30,6 +32,7 @@ export default function ApplicationStatusConfirmDialog({
   onConfirm,
   isSubmitting,
   pendingRoleCount = 1,
+  keepsOffer = false,
 }: ApplicationStatusConfirmDialogProps) {
   const isDecline = action === "decline";
   const isWithdraw = action === "withdraw";
@@ -38,10 +41,15 @@ export default function ApplicationStatusConfirmDialog({
     : isDecline
       ? "Decline Application"
       : "Confirm Participation";
-  const description = isWithdraw
-    ? pendingRoleCount > 1
+  const withdrawDescription = keepsOffer
+    ? `Are you sure you want to withdraw the ${
+        pendingRoleCount > 1 ? `${pendingRoleCount} roles` : "role"
+      } still under review? Your approved role will not be affected.`
+    : pendingRoleCount > 1
       ? `Are you sure you want to withdraw this application? All ${pendingRoleCount} roles still under review will be withdrawn.`
-      : "Are you sure you want to withdraw this application?"
+      : "Are you sure you want to withdraw this application?";
+  const description = isWithdraw
+    ? withdrawDescription
     : isDecline
       ? "Are you sure you want to decline this offer? This action cannot be undone."
       : "Are you sure you want to accept this position? This will confirm your participation in the project.";

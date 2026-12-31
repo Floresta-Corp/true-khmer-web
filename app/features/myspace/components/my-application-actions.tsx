@@ -74,9 +74,12 @@ export function MyApplicationActions({
   const pendingRoles = application.roles.filter((role) =>
     ["SUBMITTED", "UNDER_REVIEW"].includes(role.status.toUpperCase()),
   );
-  const canWithdraw =
-    ["SUBMITTED", "UNDER_REVIEW"].includes(application.status.toUpperCase()) &&
-    pendingRoles.length > 0;
+  // Per role, not per group: the group reads APPROVED as soon as one role is,
+  // while the API still lets the roles under review be withdrawn.
+  const canWithdraw = pendingRoles.length > 0;
+  const keepsOffer = application.roles.some(
+    (role) => role.status.toUpperCase() === "APPROVED",
+  );
 
   function handleWithdraw() {
     const pendingRole = pendingRoles[0];
@@ -129,7 +132,7 @@ export function MyApplicationActions({
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuItem
-            disabled={!canWithdraw || pendingRoles.length === 0}
+            disabled={!canWithdraw}
             onSelect={() => setWithdrawDialogOpen(true)}
             className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-bold text-red-600 focus:bg-red-50 focus:text-red-700 dark:text-red-400 dark:focus:bg-red-950/30 dark:focus:text-red-300 data-disabled:cursor-not-allowed data-disabled:opacity-45"
           >
@@ -163,6 +166,7 @@ export function MyApplicationActions({
       <ApplicationStatusConfirmDialog
         action="withdraw"
         pendingRoleCount={pendingRoles.length || 1}
+        keepsOffer={keepsOffer}
         isSubmitting={isSubmitting}
         open={withdrawDialogOpen}
         onOpenChange={setWithdrawDialogOpen}

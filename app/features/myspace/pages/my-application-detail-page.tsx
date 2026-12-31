@@ -91,6 +91,7 @@ function StatusSummary({
   roleTitle,
   actions,
   pendingRoleCount,
+  keepsOffer,
   isSubmitting,
   canArchive,
   isArchived,
@@ -109,6 +110,7 @@ function StatusSummary({
     canWithdraw: boolean;
   };
   pendingRoleCount: number;
+  keepsOffer: boolean;
   isSubmitting: boolean;
   canArchive: boolean;
   isArchived: boolean;
@@ -270,6 +272,7 @@ function StatusSummary({
             <ApplicationStatusConfirmDialog
               action="withdraw"
               pendingRoleCount={pendingRoleCount}
+              keepsOffer={keepsOffer}
               isSubmitting={isSubmitting}
               onConfirm={() => onStatusAction("withdraw")}
               trigger={
@@ -398,6 +401,9 @@ export default function MyApplicationDetailPage() {
   const pendingRoleCount = roles.filter((role) =>
     ["SUBMITTED", "UNDER_REVIEW"].includes(role.status.toUpperCase()),
   ).length;
+  const keepsOffer = roles.some(
+    (role) => role.status.toUpperCase() === "APPROVED",
+  );
   const postingDetailHref =
     sourceType === "volunteer"
       ? `/volunteer/detail/${postingId}`
@@ -632,6 +638,7 @@ export default function MyApplicationDetailPage() {
                 roleTitle={roleTitle}
                 actions={selectedRole?.actions}
                 pendingRoleCount={pendingRoleCount}
+                keepsOffer={keepsOffer}
                 isSubmitting={isSubmitting}
                 canArchive={detail.canArchive}
                 isArchived={detail.archived}

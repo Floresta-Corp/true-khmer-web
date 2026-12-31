@@ -25,7 +25,11 @@ export function useMyApplicationStatusAction() {
   } | null>(null);
 
   useEffect(() => {
-    if (fetcher.state !== "idle" || !fetcher.data || !pendingAction.current) {
+    if (
+      fetcher.state === "submitting" ||
+      !fetcher.data ||
+      !pendingAction.current
+    ) {
       return;
     }
 
