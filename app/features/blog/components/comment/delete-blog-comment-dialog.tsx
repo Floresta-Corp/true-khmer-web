@@ -21,6 +21,8 @@ interface DeleteBlogCommentDialogProps {
   trigger?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Set where focus goes on close when there is no `trigger`. */
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
 export default function DeleteBlogCommentDialog({
@@ -29,6 +31,7 @@ export default function DeleteBlogCommentDialog({
   trigger,
   open: controlledOpen,
   onOpenChange,
+  onCloseAutoFocus,
 }: DeleteBlogCommentDialogProps) {
   const fetcher = useFetcher();
   const isDeleting = fetcher.state !== "idle";
@@ -51,7 +54,10 @@ export default function DeleteBlogCommentDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
-      <DialogContent className="max-w-sm rounded-2xl">
+      <DialogContent
+        className="max-w-sm rounded-2xl"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <DialogTitle>Delete {label}?</DialogTitle>
         <DialogDescription>
           This action cannot be undone. Your {label} will be permanently

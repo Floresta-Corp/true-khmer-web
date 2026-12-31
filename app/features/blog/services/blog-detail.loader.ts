@@ -59,7 +59,6 @@ interface AuthorSidebarData {
   authorBio: string | null;
   authorPosts: PublicBlogPostListingItemResponse[];
   authorStoryCount: number | null;
-  setCookie: string | undefined;
 }
 
 /** Rejects if `promise` has not settled in time. Does not cancel its request. */
@@ -150,7 +149,6 @@ async function getAuthorSidebarData(
       : null,
     authorPosts: stories?.posts ?? [],
     authorStoryCount: stories?.storyCount ?? null,
-    setCookie: profile?.setCookie,
   };
 }
 
@@ -166,8 +164,8 @@ export async function blogDetailLoader({ request, params }: Route.LoaderArgs) {
 
   try {
     const result = await getPublicBlogPostBySlug(request, slug);
-    // If the post read refreshed the session, the next read must use the new
-    // tokens: replaying the rotated refresh token would sign the viewer out.
+    // If the post read refreshed the session, reuse its new access token so the
+    // next reads do not each refresh again.
     const sessionRequest = requestWithSetCookie(request, result.setCookie);
     const [user, commentsResult, authorSidebar] = await Promise.all([
       getUser(sessionRequest),
@@ -176,8 +174,10 @@ export async function blogDetailLoader({ request, params }: Route.LoaderArgs) {
       ),
       getAuthorSidebarData(sessionRequest, result.data.post),
     ]);
-    const setCookie =
-      authorSidebar.setCookie ?? commentsResult?.setCookie ?? result.setCookie;
+    // The sidebar's cookie is left out on purpose: if its refresh fails, that
+    // cookie clears the session, and optional data must not sign the viewer out.
+    // Dropping a good one is safe, as the API does not rotate refresh tokens.
+    const setCookie = commentsResult?.setCookie ?? result.setCookie;
 
     return data(
       {

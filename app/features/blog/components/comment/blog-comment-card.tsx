@@ -52,7 +52,7 @@ export default function BlogCommentCard({
 
   useEffect(() => {
     if (containsTargetReply) setAccordionValue("replies");
-  }, [containsTargetReply]);
+  }, [containsTargetReply, targetCommentId]);
 
   useEffect(() => {
     if (!isHighlighted || !cardRef.current) return;

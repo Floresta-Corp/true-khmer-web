@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { EllipsisVertical, Pencil, Trash2 } from "lucide-react";
 import CommentFormDialog from "~/components/comment-form-dialog";
 import { Button } from "~/components/ui/button";
@@ -21,6 +21,7 @@ export default function BlogCommentOwnerActions({
   comment,
   label,
 }: BlogCommentOwnerActionsProps) {
+  const actionsButtonRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [pendingDialog, setPendingDialog] = useState<"edit" | "delete" | null>(
     null,
@@ -29,11 +30,21 @@ export default function BlogCommentOwnerActions({
     null,
   );
 
+  // The dialogs have no trigger of their own, so Radix would drop focus to the
+  // page body. After a delete the button is gone; use the comments section.
+  const restoreFocus = (event: Event) => {
+    event.preventDefault();
+    const target =
+      actionsButtonRef.current ?? document.getElementById("comments");
+    target?.focus({ preventScroll: true });
+  };
+
   return (
     <>
       <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
         <DropdownMenuTrigger asChild>
           <Button
+            ref={actionsButtonRef}
             type="button"
             variant="ghost"
             size="icon"
@@ -83,12 +94,14 @@ export default function BlogCommentOwnerActions({
         }}
         open={activeDialog === "edit"}
         onOpenChange={(open) => setActiveDialog(open ? "edit" : null)}
+        onCloseAutoFocus={restoreFocus}
       />
       <DeleteBlogCommentDialog
         commentId={comment.id}
         label={label}
         open={activeDialog === "delete"}
         onOpenChange={(open) => setActiveDialog(open ? "delete" : null)}
+        onCloseAutoFocus={restoreFocus}
       />
     </>
   );
