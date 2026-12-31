@@ -26,6 +26,7 @@ export const PostingFilterSchema = z.enum([
   "canceled",
   "completed",
   "filled",
+  "suspended",
 ]);
 export type PostingFilter = z.infer<typeof PostingFilterSchema>;
 
@@ -128,6 +129,7 @@ export const PostingApplicantFilter = z.enum([
   "approved",
   "confirmed",
   "declined",
+  "completed",
 ]);
 export type ApplicantFilter = z.infer<typeof PostingApplicantFilter>;
 

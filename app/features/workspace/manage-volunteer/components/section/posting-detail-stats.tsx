@@ -98,6 +98,7 @@ export default function ManagePostingDetailStats() {
             </span>
           ) : (
             <span className="text-xs font-semibold text-amber-500">
+              {totalApplicant} confirmed/completed ·{" "}
               {remaining > 0 ? remaining : 0} to go
             </span>
           )}

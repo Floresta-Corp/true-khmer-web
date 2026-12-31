@@ -10,7 +10,8 @@ type FilterType =
   | "in_progress"
   | "canceled"
   | "completed"
-  | "filled";
+  | "filled"
+  | "suspended";
 const STATUS_TABS = [
   { label: "All", value: "all" },
   { label: "Draft", value: "draft" },
@@ -18,6 +19,7 @@ const STATUS_TABS = [
   { label: "In-progress", value: "in_progress" },
   { label: "Completed", value: "completed" },
   { label: "Cancelled", value: "canceled" },
+  { label: "Suspended", value: "suspended" },
 ] as const;
 type Props = {
   filter: FilterType;
