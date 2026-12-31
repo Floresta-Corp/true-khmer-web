@@ -182,7 +182,9 @@ export default function VolunteerApplicationDialog({
       const fieldErrors: Record<string, string> = {};
       validationResult.error.issues.forEach((issue) => {
         const path = issue.path[0] as string;
-        fieldErrors[path] = issue.message;
+        if (!fieldErrors[path]) {
+          fieldErrors[path] = issue.message;
+        }
       });
       setErrors(fieldErrors);
       return;
@@ -286,7 +288,10 @@ export default function VolunteerApplicationDialog({
               htmlFor="availability"
               className="ml-1 text-xs font-black tracking-widest text-gray-400 uppercase"
             >
-              Why do you want to join this project?
+              Why do you want to join this project?{" "}
+              <span className="text-red-500" aria-hidden="true">
+                *
+              </span>
             </label>
             <Textarea
               id="availability"
@@ -303,11 +308,17 @@ export default function VolunteerApplicationDialog({
                 });
               }}
               aria-invalid={!!errors.availability}
+              aria-required="true"
               placeholder="e.g. Weekend only, 2-4 hours per week..."
-              className="h-21 w-full resize-none rounded-lg border border-transparent bg-[#f8fafc] px-3 py-3 text-sm font-medium text-[#364153] placeholder:text-[#65758b] focus-visible:border-[#2f6fe4] focus-visible:ring-0"
+              className={cn(
+                "h-21 w-full resize-none rounded-lg border bg-[#f8fafc] px-3 py-3 text-sm font-medium text-[#364153] placeholder:text-[#65758b] focus-visible:ring-0",
+                errors.availability
+                  ? "border-red-500 focus-visible:border-red-500"
+                  : "border-transparent focus-visible:border-[#2f6fe4]",
+              )}
             />
             {errors.availability && (
-              <p className="text-[11px] font-medium text-red-500">
+              <p className="text-[11px] font-medium text-red-500" role="alert">
                 {errors.availability}
               </p>
             )}
@@ -318,7 +329,10 @@ export default function VolunteerApplicationDialog({
               htmlFor="experience"
               className="ml-1 text-xs font-black tracking-widest text-gray-400 uppercase"
             >
-              Relevant experience
+              Relevant experience{" "}
+              <span className="text-red-500" aria-hidden="true">
+                *
+              </span>
             </label>
             <Textarea
               id="experience"
@@ -335,11 +349,17 @@ export default function VolunteerApplicationDialog({
                 });
               }}
               aria-invalid={!!errors.relevantExperience}
+              aria-required="true"
               placeholder="Briefly describe your experience relevant to this role..."
-              className="h-23.75 w-full resize-none rounded-lg border border-transparent bg-[#f8fafc] px-3 py-3 text-sm font-medium text-[#364153] placeholder:text-[#65758b] focus-visible:border-[#2f6fe4] focus-visible:ring-0"
+              className={cn(
+                "h-23.75 w-full resize-none rounded-lg border bg-[#f8fafc] px-3 py-3 text-sm font-medium text-[#364153] placeholder:text-[#65758b] focus-visible:ring-0",
+                errors.relevantExperience
+                  ? "border-red-500 focus-visible:border-red-500"
+                  : "border-transparent focus-visible:border-[#2f6fe4]",
+              )}
             />
             {errors.relevantExperience && (
-              <p className="text-[11px] font-medium text-red-500">
+              <p className="text-[11px] font-medium text-red-500" role="alert">
                 {errors.relevantExperience}
               </p>
             )}
@@ -362,13 +382,13 @@ export default function VolunteerApplicationDialog({
                 accept={DOCUMENT_ACCEPT}
                 multiple
               />
-              <p className={`text-sm leading-5.25 font-medium`}>
+              <p className="text-sm leading-5.25 font-medium">
                 Supporting Documents (Optional)
               </p>
               <Button
                 type="button"
                 variant="ghost"
-                className={`text-sm leading-4.5 font-semibold`}
+                className="text-sm leading-4.5 font-semibold"
                 onClick={handleTriggerUpload}
               >
                 + Add
@@ -379,7 +399,7 @@ export default function VolunteerApplicationDialog({
               Add, or drag and drop files here
             </p>
             {errors.files && (
-              <p className="text-[11px] font-medium text-red-500">
+              <p className="text-[11px] font-medium text-red-500" role="alert">
                 {errors.files}
               </p>
             )}

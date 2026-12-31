@@ -34,6 +34,7 @@ import { CompletedNextStepsCard } from "../components/completed-next-steps-card"
 import { DetailAndContactCard } from "../components/detail-and-contact-card";
 import { ProjectOverviewCard } from "../components/project-overview-card";
 import { StatusTimeline } from "../components/status-timeline";
+import { useMyApplicationStatusAction } from "../hooks/use-my-application-status-action";
 import type { loader } from "../route/my-application.$sourceType.$postingId";
 import type { MyApplicationStatusGroup, Timeline } from "../types";
 import type { VolunteerStatusFilter } from "~/features/admin/manage-content/types";
@@ -91,6 +92,7 @@ function StatusSummary({
   roleTitle,
   actions,
   pendingRoleCount,
+  keepsOffer,
   isSubmitting,
   canArchive,
   isArchived,
@@ -109,6 +111,7 @@ function StatusSummary({
     canWithdraw: boolean;
   };
   pendingRoleCount: number;
+  keepsOffer: boolean;
   isSubmitting: boolean;
   canArchive: boolean;
   isArchived: boolean;
@@ -270,6 +273,7 @@ function StatusSummary({
             <ApplicationStatusConfirmDialog
               action="withdraw"
               pendingRoleCount={pendingRoleCount}
+              keepsOffer={keepsOffer}
               isSubmitting={isSubmitting}
               onConfirm={() => onStatusAction("withdraw")}
               trigger={
@@ -318,11 +322,8 @@ export default function MyApplicationDetailPage() {
   const { application, applicationTitle, postingId, statusLabel, sourceType } =
     useLoaderData<typeof loader>();
   const location = useLocation();
-  const fetcher = useFetcher();
   const archiveFetcher = useFetcher();
-  const pendingStatusAction = useRef<"confirm" | "decline" | "withdraw" | null>(
-    null,
-  );
+  const { isSubmitting, submitStatusAction } = useMyApplicationStatusAction();
   const pendingArchiveAction = useRef<"archive" | "unarchive" | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const { points: pointsVisible } = useFeatures();
@@ -339,31 +340,6 @@ export default function MyApplicationDetailPage() {
   useEffect(() => {
     setSelectedApplicationId(initialSelectedApplicationId);
   }, [initialSelectedApplicationId]);
-
-  useEffect(() => {
-    if (
-      fetcher.state !== "idle" ||
-      !fetcher.data ||
-      !pendingStatusAction.current
-    ) {
-      return;
-    }
-
-    const action = pendingStatusAction.current;
-    pendingStatusAction.current = null;
-
-    if (fetcher.data.ok) {
-      const successMessages = {
-        confirm: "Participation confirmed.",
-        decline: "Offer declined.",
-        withdraw: "Application withdrawn.",
-      };
-      toast.success(successMessages[action]);
-      return;
-    }
-
-    toast.error(fetcher.data.error ?? "Unable to update this application.");
-  }, [fetcher.data, fetcher.state]);
 
   useEffect(() => {
     if (
@@ -429,6 +405,9 @@ export default function MyApplicationDetailPage() {
   const pendingRoleCount = roles.filter((role) =>
     ["SUBMITTED", "UNDER_REVIEW"].includes(role.status.toUpperCase()),
   ).length;
+  const keepsOffer = roles.some(
+    (role) => role.status.toUpperCase() === "APPROVED",
+  );
   const postingDetailHref =
     sourceType === "volunteer"
       ? `/volunteer/detail/${postingId}`
@@ -437,18 +416,8 @@ export default function MyApplicationDetailPage() {
   function handleStatusAction(
     statusAction: "confirm" | "decline" | "withdraw",
   ) {
-    if (!selectedRole || fetcher.state !== "idle") return;
-
-    const formData = new FormData();
-    formData.set("actionType", "change-status");
-    formData.set("sourceType", sourceType);
-    formData.set("applicationId", selectedRole.applicationId);
-    formData.set("statusAction", statusAction);
-    pendingStatusAction.current = statusAction;
-
-    fetcher.submit(formData, {
-      method: "POST",
-    });
+    if (!selectedRole || isSubmitting) return;
+    submitStatusAction(sourceType, selectedRole.applicationId, statusAction);
   }
 
   function handleArchive() {
@@ -673,7 +642,8 @@ export default function MyApplicationDetailPage() {
                 roleTitle={roleTitle}
                 actions={selectedRole?.actions}
                 pendingRoleCount={pendingRoleCount}
-                isSubmitting={fetcher.state !== "idle"}
+                keepsOffer={keepsOffer}
+                isSubmitting={isSubmitting}
                 canArchive={detail.canArchive}
                 isArchived={detail.archived}
                 isArchiving={archiveFetcher.state !== "idle"}
