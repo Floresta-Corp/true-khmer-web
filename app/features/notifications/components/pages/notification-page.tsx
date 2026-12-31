@@ -10,6 +10,7 @@ import NotificationsList, {
   type NotificationItem,
 } from "~/features/notifications/components/notifications-list";
 import NotificationFilterSidebar from "../notification-filter-sidebar";
+import { hasMoreNotifications } from "~/features/notifications/lib/notification-visibility";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import { useNotifications } from "~/context/notification-context";
 import {
@@ -115,8 +116,7 @@ export default function NotificationPage() {
     });
   }, [pageFetcher.data]);
 
-  const hasMore =
-    !!data && !loadMoreFailed && data.notifications.length < data.total;
+  const hasMore = !!data && !loadMoreFailed && hasMoreNotifications(data);
   const isLoadingMore = pageFetcher.state !== "idle";
 
   const handleLoadMore = useCallback(() => {
