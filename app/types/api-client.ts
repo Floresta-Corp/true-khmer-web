@@ -300,7 +300,7 @@ const AdminLaunchpadPostResponse = z.object({ ok: z.literal(true), launchpad: Ad
 
 const AdminSuspendLaunchpadPostResponse = z.object({ ok: z.literal(true), status: z.enum(["DRAFT", "LIVE", "IN_PROGRESS", "COMPLETED", "CANCELED", "SUSPENDED", "DELETED"]) });
 
-const FeatureKey = z.enum(["forum", "volunteer", "khmer_voices", "events", "launchpad", "education"]);
+const FeatureKey = z.enum(["forum", "volunteer", "khmer_voices", "events", "launchpad", "education", "points"]);
 
 const AdminFeatureFlag = z.object({ key: FeatureKey, enabled: z.boolean(), updatedAt: z.string().nullable(), updatedBy: z.object({ id: z.string(), name: z.string() }).nullable() });
 
@@ -465,7 +465,7 @@ const PublicStatsResponse = z.object({ ok: z.literal(true), stats: z.object({ ac
 
 const PublicStatsErrorResponse = z.object({ ok: z.literal(false), error: z.string() });
 
-const FeatureMap = z.object({ forum: z.boolean(), volunteer: z.boolean(), khmer_voices: z.boolean(), events: z.boolean(), launchpad: z.boolean(), education: z.boolean() });
+const FeatureMap = z.object({ forum: z.boolean(), volunteer: z.boolean(), khmer_voices: z.boolean(), events: z.boolean(), launchpad: z.boolean(), education: z.boolean(), points: z.boolean() });
 
 const PublicFeaturesResponse = z.object({ ok: z.literal(true), features: FeatureMap });
 

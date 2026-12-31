@@ -27,6 +27,7 @@ import type {
   ApiNotification,
   NotificationIconName,
 } from "~/features/notifications/types";
+import { useFeatures } from "~/hooks/use-features";
 import { countText } from "~/lib/plural";
 
 export type { ApiNotification } from "~/features/notifications/types";
@@ -135,6 +136,12 @@ export function NotificationProvider({ children, enabled = true }: Props) {
   const attemptRef = useRef(0);
   const seenRef = useRef<Set<string>>(new Set());
   const navigate = useNavigate();
+  const { points: pointsVisible } = useFeatures();
+  // Read through a ref so a switch change doesn't reopen the stream.
+  const pointsVisibleRef = useRef(pointsVisible);
+  useEffect(() => {
+    pointsVisibleRef.current = pointsVisible;
+  }, [pointsVisible]);
 
   // Fetch initial unread count
   useEffect(() => {
@@ -162,6 +169,8 @@ export function NotificationProvider({ children, enabled = true }: Props) {
       es.addEventListener("notification", (e) => {
         try {
           const notif = JSON.parse(e.data) as ApiNotification;
+          // Points are switched off: the card would link to a 404 page.
+          if (notif.type === "points" && !pointsVisibleRef.current) return;
           // Ignore events the server replays after a reconnect so we don't
           // double-toast or over-count the unread badge.
           if (seenRef.current.has(notif.id)) return;

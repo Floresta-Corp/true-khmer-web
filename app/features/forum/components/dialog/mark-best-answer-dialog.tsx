@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
+import { useFeatures } from "~/hooks/use-features";
 import { readActionResult } from "~/lib/action-result";
 import { Button } from "~/components/ui/button";
 import {
@@ -25,6 +26,8 @@ const COPY: Record<
     actionType: string;
     title: string;
     description: string;
+    /** Used instead of `description` while points are switched off. */
+    descriptionWithoutPoints?: string;
     confirm: string;
     pending: string;
     success: string;
@@ -46,6 +49,8 @@ const COPY: Record<
     title: "Change best answer?",
     description:
       "This answer will replace your current best answer, and the best-answer points move to its author.",
+    descriptionWithoutPoints:
+      "This answer will replace your current best answer.",
     confirm: "Change",
     pending: "Changing...",
     success: "Best answer changed.",
@@ -56,6 +61,8 @@ const COPY: Record<
     title: "Unmark best answer?",
     description:
       "This answer will no longer be highlighted as the best solution, and its author loses the best-answer points.",
+    descriptionWithoutPoints:
+      "This answer will no longer be highlighted as the best solution.",
     confirm: "Unmark",
     pending: "Unmarking...",
     success: "Best answer unmarked.",
@@ -119,6 +126,10 @@ export default function MarkBestAnswerDialog({
   onOpenChange,
 }: MarkBestAnswerDialogProps) {
   const copy = COPY[mode];
+  const { points: pointsVisible } = useFeatures();
+  const description = pointsVisible
+    ? copy.description
+    : (copy.descriptionWithoutPoints ?? copy.description);
   const fetcher = useFetcher({ key: BEST_ANSWER_FETCHER_KEY });
   const isSubmitting = fetcher.state !== "idle";
   const wasSubmitting = useRef(false);
@@ -156,7 +167,7 @@ export default function MarkBestAnswerDialog({
 
       <DialogContent className="max-w-sm">
         <DialogTitle>{copy.title}</DialogTitle>
-        <DialogDescription>{copy.description}</DialogDescription>
+        <DialogDescription>{description}</DialogDescription>
 
         <DialogFooter>
           <DialogClose asChild>

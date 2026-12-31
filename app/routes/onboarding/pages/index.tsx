@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 import IndependenceMonument from "~/components/icons/independenceMonument";
+import { useFeatures } from "~/hooks/use-features";
 import { OnboardingPageShell } from "~/routes/onboarding/components/onboarding-page-shell";
 import { OnboardingRomdoulCorners } from "~/routes/onboarding/components/onboarding-romdoul-corners";
 
@@ -9,6 +10,8 @@ export function meta() {
 }
 
 export default function OnboardingWelcomePage() {
+  const { points: pointsVisible } = useFeatures();
+
   return (
     <OnboardingPageShell
       headerTitle="Welcome"
@@ -43,8 +46,8 @@ export default function OnboardingWelcomePage() {
         </h1>
 
         <p className="tk-fade-up-2 max-w-md text-xl leading-8 font-medium text-[#62748E]">
-          Let&apos;s take 2 minutes to set up your profile and get you earning
-          your first points.
+          Let&apos;s take 2 minutes to set up your profile and get you{" "}
+          {pointsVisible ? "earning your first points." : "started."}
         </p>
 
         <Link

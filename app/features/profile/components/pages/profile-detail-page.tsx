@@ -6,6 +6,7 @@ import {
 } from "react-router";
 import type { profileLoader } from "../../services/profile.loader";
 import { motion, useReducedMotion } from "motion/react";
+import { useFeatures } from "~/hooks/use-features";
 import BackToButton from "~/components/back-to-button";
 import ProfileAboutCard, {
   hasContactDetails,
@@ -80,6 +81,7 @@ export default function ProfileDetailPage() {
   const access = data.kind === "profile" ? data.access : null;
   const certificates = data.kind === "profile" ? data.certificates : [];
   const prefersReducedMotion = useReducedMotion();
+  const { points: pointsVisible } = useFeatures();
 
   // Contributions default to visible when talking to an older API that
   // doesn't send `access` yet.
@@ -126,7 +128,7 @@ export default function ProfileDetailPage() {
           profileImage={profile.profile.avatarKey ?? ""}
           profileName={profile.user.displayName ?? ""}
           occupation={profile.user.occupation ?? ""}
-          tierName={profile.tier?.name}
+          tierName={pointsVisible ? profile.tier?.name : undefined}
           cityName={profile.profile.city?.name}
           countryName={profile.profile.country?.name}
           email={profile.user.email ?? ""}

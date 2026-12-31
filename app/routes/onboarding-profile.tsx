@@ -21,6 +21,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { cn } from "~/lib/utils";
+import { useFeatures } from "~/hooks/use-features";
 import { STARTING_MEMBER_TIER } from "~/lib/tiers";
 import { useState } from "react";
 import type { Route } from "./+types/onboarding-profile";
@@ -47,6 +48,7 @@ type TabId = (typeof profileTabs)[number]["id"];
 
 export default function onBoardingProfilePage() {
   const { user } = useLoaderData<typeof loader>();
+  const { points: pointsVisible } = useFeatures();
   const [activeTab, setActiveTab] = useState<TabId>("info");
 
   const displayName = user.name?.split("@")[0] || "User";
@@ -138,9 +140,11 @@ export default function onBoardingProfilePage() {
               <h1 className="text-xl font-bold text-gray-900 sm:text-3xl">
                 {fullName}
               </h1>
-              <Badge className="border-0 bg-blue-600 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase">
-                {STARTING_MEMBER_TIER.name} Tier
-              </Badge>
+              {pointsVisible ? (
+                <Badge className="border-0 bg-blue-600 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase">
+                  {STARTING_MEMBER_TIER.name} Tier
+                </Badge>
+              ) : null}
             </div>
             <p className="mt-1 text-xs text-gray-500 sm:text-sm">
               Senior Cultural Strategist & Weaver at Takeo Silk Collective

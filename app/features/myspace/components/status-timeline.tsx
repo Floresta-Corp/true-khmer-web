@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { Card, CardContent } from "~/components/ui/card";
+import { useFeatures } from "~/hooks/use-features";
 import { cn } from "~/lib/utils";
 import { formatDate as formatDateValue } from "~/lib/time";
 import type { Timeline } from "~/features/myspace/types";
@@ -38,6 +39,7 @@ export function StatusTimeline({
   opportunityStatus,
 }: StatusTimelineProps) {
   const prefersReducedMotion = useReducedMotion();
+  const { points: pointsVisible } = useFeatures();
   const normalizedStatus = status?.toUpperCase() ?? "";
   const isWithdrawn = normalizedStatus === "WITHDRAWN";
   const hasEvaluationStep = Boolean(timeline?.underReview);
@@ -86,7 +88,7 @@ export function StatusTimeline({
     },
     {
       label: "Completed",
-      subtext: "Rewards issued",
+      subtext: pointsVisible ? "Rewards issued" : "Participation completed",
       date: formatDate(timeline?.completed),
       icon: Star,
     },

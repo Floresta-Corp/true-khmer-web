@@ -21,6 +21,7 @@ import { OpportunityCard } from "~/components/opportunity-card";
 import OpportunityCardSkeleton from "~/features/volunteer/components/sections/opportunity-card-skeleton";
 import LaunchpadProjectCard from "~/features/launchpad/components/card/launchpad-project-card";
 import LaunchpadProjectCardSkeleton from "~/features/launchpad/components/card/launchpad-project-card-skeleton";
+import { useFeatures } from "~/hooks/use-features";
 import type { QuestionResponse } from "~/types/api-client";
 
 export const loader = myspaceLoader;
@@ -31,6 +32,7 @@ export function meta() {
 
 export default function MySpacePage({ loaderData }: Route.ComponentProps) {
   const { me, userId, certificates } = loaderData;
+  const { points: pointsVisible } = useFeatures();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const postedFetcher = useFetcher<any>();
@@ -117,7 +119,7 @@ export default function MySpacePage({ loaderData }: Route.ComponentProps) {
               profileImage={me.profile.avatarKey ?? ""}
               profileName={displayName}
               occupation={me.user.occupation ?? ""}
-              tierName={me.progress.tier.name}
+              tierName={pointsVisible ? me.progress.tier.name : undefined}
               cityName={me.profile?.city?.name ?? ""}
               countryName={me.profile?.country?.name ?? ""}
               email={me.user.email}
@@ -302,7 +304,7 @@ export default function MySpacePage({ loaderData }: Route.ComponentProps) {
                   .join(", ") || null
               }
               email={me.user.email}
-              tier={me.progress.tier.name}
+              tier={pointsVisible ? me.progress.tier.name : null}
               socialLinks={me.socialLinks}
             />
           </div>
@@ -319,15 +321,17 @@ export default function MySpacePage({ loaderData }: Route.ComponentProps) {
 
         <aside className="col-span-1 lg:col-span-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-1 lg:grid-cols-1">
-            <div className="w-full min-w-0">
-              <CommunityStandingCard
-                totalPoints={me.progress.totalPoints}
-                tier={me.progress.tier}
-                rank={me.progress.rank}
-                nextTier={me.progress.nextTier}
-                pointsUntilNextTier={me.progress.pointsUntilNextTier}
-              />
-            </div>
+            {pointsVisible ? (
+              <div className="w-full min-w-0">
+                <CommunityStandingCard
+                  totalPoints={me.progress.totalPoints}
+                  tier={me.progress.tier}
+                  rank={me.progress.rank}
+                  nextTier={me.progress.nextTier}
+                  pointsUntilNextTier={me.progress.pointsUntilNextTier}
+                />
+              </div>
+            ) : null}
 
             <div className="w-full min-w-0">
               <MyAchievementsCard badges={me.badges} />

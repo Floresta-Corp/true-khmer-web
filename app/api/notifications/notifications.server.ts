@@ -1,4 +1,6 @@
 import { apiRequestWithSession } from "~/lib/server/api-client.server";
+import { getFeatures } from "~/lib/server/features.server";
+import { hidePointsNotifications } from "~/features/notifications/lib/notification-visibility";
 import type { NotificationsResult } from "~/features/notifications/types";
 
 export type MarkAsReadResult = {
@@ -20,12 +22,15 @@ export async function getNotifications(
   if (type !== undefined) params.append("type", type);
   if (archived !== undefined) params.append("archived", String(archived));
 
-  const result = await apiRequestWithSession<NotificationsResult>(
-    request,
-    `/notifications?${params.toString()}`,
-  );
+  const [result, features] = await Promise.all([
+    apiRequestWithSession<NotificationsResult>(
+      request,
+      `/notifications?${params.toString()}`,
+    ),
+    getFeatures(request),
+  ]);
 
-  return result.data;
+  return features.points ? result.data : hidePointsNotifications(result.data);
 }
 
 export async function markNotificationsRead(

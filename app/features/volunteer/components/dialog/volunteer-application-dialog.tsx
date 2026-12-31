@@ -14,6 +14,7 @@ import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
 import ApplicationSubmitSuccessDialog from "./application-submit-success-dialog";
 import { cn } from "~/lib/utils";
+import { useFeatures } from "~/hooks/use-features";
 import { useFileDropPaste } from "~/hooks/use-image-drop-paste";
 import { fileMatchesAccept } from "~/lib/file-accept";
 import { APPLICATION_DOCUMENT_MAX_SIZE_MB } from "~/features/volunteer/lib/volunteer-validation";
@@ -50,6 +51,7 @@ export default function VolunteerApplicationDialog({
 }: VolunteerApplicationDialogProps & { disableApplyButton?: boolean }) {
   const { id: opportunityId } = useParams();
   const fetcher = useFetcher();
+  const { points: pointsVisible } = useFeatures();
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     availability: "",
@@ -237,7 +239,9 @@ export default function VolunteerApplicationDialog({
                 Your True Khmer profile will be automatically shared
               </p>
               <p className="text-[11px] leading-[16.5px] font-medium text-[rgba(47,111,228,0.7)]">
-                The project owner will see your profile, tier, and details.
+                {pointsVisible
+                  ? "The project owner will see your profile, tier, and details."
+                  : "The project owner will see your profile and details."}
               </p>
             </div>
           </div>

@@ -9,7 +9,8 @@ import { resolveImageURL } from "~/lib/utils";
 export interface DetailAndContactCardProps {
   date: string;
   location: string;
-  rewardPoints: number;
+  /** Null hides the row, while points are switched off. */
+  rewardPoints: number | null;
   organizer: {
     avatar: string;
     name: string;
@@ -95,17 +96,19 @@ export function DetailAndContactCard({
               </p>
             </div>
           </div>
-          <div className="flex items-start gap-3">
-            <Star className="mt-0.5 size-4 shrink-0 fill-current text-amber-500" />
-            <div>
-              <p className="text-[10px] font-black tracking-widest text-slate-400 uppercase">
-                Impact Points
-              </p>
-              <p className="mt-0.5 text-[13px] leading-snug font-bold text-slate-800 dark:text-slate-200">
-                {rewardPoints > 0 ? `${rewardPoints} PTS` : "Not specified"}
-              </p>
+          {rewardPoints !== null ? (
+            <div className="flex items-start gap-3">
+              <Star className="mt-0.5 size-4 shrink-0 fill-current text-amber-500" />
+              <div>
+                <p className="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+                  Impact Points
+                </p>
+                <p className="mt-0.5 text-[13px] leading-snug font-bold text-slate-800 dark:text-slate-200">
+                  {rewardPoints > 0 ? `${rewardPoints} PTS` : "Not specified"}
+                </p>
+              </div>
             </div>
-          </div>
+          ) : null}
         </div>
 
         <Separator className="bg-[#EEF2F7]" />

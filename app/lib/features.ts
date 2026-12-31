@@ -10,6 +10,9 @@ export const FEATURE_KEYS = [
   "events",
   "launchpad",
   "education",
+  // Points, tiers, rank and the leaderboard. Off only hides them: the API keeps
+  // awarding points and moving members between tiers.
+  "points",
 ] as const;
 
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
@@ -22,6 +25,7 @@ export const FEATURE_LABELS: Record<FeatureKey, string> = {
   events: "Events",
   launchpad: "Launchpad",
   education: "Education",
+  points: "Points & Tiers",
 };
 
 /**
@@ -35,6 +39,7 @@ export const FALLBACK_FEATURES: FeatureMap = {
   events: false,
   launchpad: false,
   education: false,
+  points: false,
 };
 
 /**
@@ -99,6 +104,9 @@ const FEATURE_PATHS: Record<
       "/sitemap-education.xml",
     ],
   },
+  points: {
+    prefixes: ["/community-standing"],
+  },
 };
 
 function matchesPrefix(pathname: string, prefix: string) {
@@ -156,7 +164,10 @@ export function normalizeFeatureMap(
   const features = {} as FeatureMap;
   for (const key of FEATURE_KEYS) {
     // A key the API doesn't send yet is on, matching the API's own default.
-    features[key] = typeof raw?.[key] === "boolean" ? raw[key] : true;
+    // Points are the exception: an API that predates the switch must not make
+    // them appear.
+    features[key] =
+      typeof raw?.[key] === "boolean" ? raw[key] : key !== "points";
   }
   return features;
 }
