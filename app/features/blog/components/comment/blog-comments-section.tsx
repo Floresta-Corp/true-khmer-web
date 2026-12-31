@@ -80,7 +80,7 @@ export default function BlogCommentsSection({
       // Takes focus when a deleted comment leaves no button to return to.
       tabIndex={-1}
       className={cn(
-        "mt-14 flex scroll-mt-20 flex-col gap-6 border-t border-slate-200 pt-8 outline-none dark:border-white/10",
+        "mt-14 flex scroll-mt-20 flex-col gap-6 border-t border-slate-200 pt-8 dark:border-white/10",
         className,
       )}
       initial={{ opacity: 0, y: 16 }}
