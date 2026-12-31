@@ -21,7 +21,6 @@ export default function BlogCommentReplyCard({
   reply,
   viewer,
 }: BlogCommentReplyCardProps) {
-  const [isHovered, setIsHovered] = useState(false);
   const location = useLocation();
   const cardRef = useRef<HTMLElement>(null);
   const isHighlighted = getBlogCommentIdFromHash(location.hash) === reply.id;
@@ -57,8 +56,6 @@ export default function BlogCommentReplyCard({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 6 }}
       transition={{ duration: 0.18, ease: "easeOut" }}
-      onHoverStart={() => setIsHovered(true)}
-      onHoverEnd={() => setIsHovered(false)}
       className={cn(
         "w-full rounded-xl border border-slate-200 bg-[#fffefe] px-5 py-5 shadow-[0px_1px_2px_rgba(15,23,42,0.04)]",
         showAnimation && highlightBlogCommentClassName,
@@ -68,11 +65,7 @@ export default function BlogCommentReplyCard({
         <BlogCommentAuthor comment={reply} isOwner={isOwner} isReply />
 
         {isOwner && reply.status !== "SUSPENDED" ? (
-          <BlogCommentOwnerActions
-            comment={reply}
-            label="reply"
-            isHovered={isHovered}
-          />
+          <BlogCommentOwnerActions comment={reply} label="reply" />
         ) : null}
       </div>
 

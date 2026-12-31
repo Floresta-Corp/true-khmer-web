@@ -34,6 +34,8 @@ export interface CommentFormDialogProps {
   onSuccess?: (message?: string) => void;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Set where focus goes on close when `open` is controlled (no trigger). */
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
 export default function CommentFormDialog({
@@ -49,6 +51,7 @@ export default function CommentFormDialog({
   onSuccess,
   open: controlledOpen,
   onOpenChange,
+  onCloseAutoFocus,
 }: CommentFormDialogProps) {
   const fetcher = useFetcher();
   const location = useLocation();
@@ -138,6 +141,7 @@ export default function CommentFormDialog({
 
       <DialogContent
         showCloseButton={false}
+        onCloseAutoFocus={onCloseAutoFocus}
         // Radix would park focus on the close button; send it to the textarea so
         // the field is live (and visibly focused) the moment the dialog opens.
         onOpenAutoFocus={(event) => {

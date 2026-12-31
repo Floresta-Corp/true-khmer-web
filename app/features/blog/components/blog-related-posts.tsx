@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 import type { PublicBlogPostListingItemResponse } from "~/types/api-client";
 import { PublicBlogCard } from "./public-blog-card";
@@ -17,13 +18,14 @@ export default function BlogRelatedPosts({
           id="related-stories"
           className="text-xl font-semibold tracking-[-0.44px] text-[#030213] sm:text-2xl dark:text-slate-100"
         >
-          More stories
+          Related stories
         </h2>
         <Link
           to="/khmer-voices"
-          className="text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400"
+          className="group inline-flex items-center justify-center gap-1.5 text-sm font-bold text-slate-900 no-underline transition-colors hover:text-[#2f6fe4] hover:no-underline dark:text-slate-100 dark:hover:text-blue-400"
         >
-          View all
+          <span>All stories</span>
+          <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
         </Link>
       </div>
 
