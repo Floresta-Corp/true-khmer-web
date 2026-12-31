@@ -121,6 +121,15 @@ export default function ManagePostingDetailTable({
   const [pendingSearch, setPendingSearch] = useState<string | null>(null);
   const { state: navigationState } = useNavigation();
 
+  // Back/Forward can change the applied search; follow it unless the user is
+  // still typing.
+  const urlSearch = searchParams.get("search") ?? "";
+  const [lastUrlSearch, setLastUrlSearch] = useState(urlSearch);
+  if (urlSearch !== lastUrlSearch) {
+    setLastUrlSearch(urlSearch);
+    if (pendingSearch === null) setSearchInput(urlSearch);
+  }
+
   // Waits for any navigation to settle, so a late search can't undo a tab
   // change or pull the user back to a page they are leaving.
   useEffect(() => {

@@ -136,6 +136,7 @@ export default function ManagePostingDetailPage() {
 
         <div className="mt-6 overflow-x-auto">
           <ManagePostingDetailTable
+            key={postDetail?.posting?.id ?? ""}
             applicants={postDetail?.applicants ?? []}
             postingId={postDetail?.posting?.id ?? ""}
           />
